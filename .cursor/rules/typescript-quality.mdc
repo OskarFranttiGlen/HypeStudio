@@ -1,0 +1,21 @@
+---
+description: Strict TypeScript and maintainability requirements
+globs: "**/*.{ts,svelte}"
+alwaysApply: false
+---
+
+# TypeScript Quality
+
+- Never introduce implicit or explicit `any`; use `unknown` and narrow it.
+- Preserve every strict flag in `tsconfig.json`.
+- Prefer interfaces for object contracts and union literals over enums.
+- Add return types to exported functions.
+- Validate untrusted input at runtime; types do not validate network data.
+- Handle nullable and indexed access explicitly.
+- Do not use `@ts-ignore`; use `@ts-expect-error` only with a reason and test.
+- Keep pure domain logic outside components and server route handlers.
+- Server-only code stays under `$lib/server`.
+
+Run `npm run check` after TypeScript changes. Fix errors at their source; never
+weaken compiler settings or add broad casts to silence them.
+

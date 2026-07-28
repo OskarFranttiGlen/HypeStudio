@@ -1,0 +1,22 @@
+---
+description: Svelte 5 component size, structure, and composition rules
+globs: "**/*.svelte"
+alwaysApply: false
+---
+
+# Svelte Components
+
+- Hard limit: 100 logical lines per `.svelte` file. ESLint enforces this.
+- Route files orchestrate only; extract sections into `$lib/components/<feature>/`.
+- Move shared interfaces/constants to adjacent `.ts` files.
+- Move large style blocks to adjacent `.css` files or Tailwind utilities.
+- One primary responsibility per component.
+- Prefer named, feature-scoped components over generic abstractions.
+- Use Svelte 5 runes: `$props`, `$state`, `$derived`; avoid legacy syntax.
+- Use keyed `{#each}` blocks with stable domain keys.
+- Avoid `$effect` unless synchronizing an external system.
+- Components with behavior require Testing Library tests.
+
+When a component approaches 80 lines, extract before adding more behavior.
+Do not evade the limit with compressed formatting or disabling lint rules.
+

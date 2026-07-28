@@ -1,25 +1,26 @@
 # Roadmap
 
-Project scaffolded. Feature work not yet started. Build in this order to keep vertical slices shippable.
+Scaffold + TDD tooling done. Build features in this order for shippable slices.
 
 ## Phase 0 — Foundations ✅
 
 - [x] SvelteKit + TS scaffold
-- [x] Docs (architecture, hype engine, overlay protocol, sentiment, OAuth, DB, design tokens)
-- [x] CLAUDE.md
+- [x] Docs (architecture, hype engine, overlay protocol, sentiment, OAuth, DB, design tokens, testing)
+- [x] CLAUDE.md + `.cursor/rules` (TDD, 100-line Svelte limit, TypeScript quality)
 - [x] KICK design tokens in `src/app.css` + pixel fonts in `app.html`
-- [ ] Git init + initial commit
-- [ ] `.env.example`
-- [ ] Tailwind + shadcn-svelte install + theme mapping (kick-green → `--primary`)
+- [x] Git init + commits
+- [x] `.env.example`
+- [x] Tailwind CSS v4 + shadcn-svelte foundation + theme mapping
+- [x] Vitest + Testing Library + `npm run validate` + CI
+- [x] Kick OAuth tester (`custom:kick`) on `/` and `/test`
+- [x] Component extraction under `src/lib/components/` (≤100 lines)
 
 ## Phase 1 — Auth & Sessions
 
-- [ ] Supabase project provisioned (local + remote)
-- [ ] `0001_init.sql` migration (users, channels, sessions, auth_sessions)
-- [ ] `hooks.server.ts` session lookup
-- [ ] `/auth/login` + PKCE generation
-- [ ] `/auth/callback` token exchange + session row insert
-- [ ] `/auth/logout` revoke + cleanup
+- [ ] Apply migrations to Supabase (fix RLS `auth_user_id` first)
+- [ ] Generate `Database` TypeScript types
+- [ ] `/auth/logout` + dashboard gate
+- [ ] Persist channel/session after Kick login
 - [ ] KICK webhook subscription on first auth
 - [ ] Dashboard landing page (gated, shows logged-in user)
 
@@ -75,7 +76,7 @@ Project scaffolded. Feature work not yet started. Build in this order to keep ve
 - [ ] Accessory animations (sunglasses, hearts, flames)
 - [ ] Onboarding wizard for new streamers
 - [ ] "Add to OBS" copy-to-clipboard with one-click URL
-- [ ] Marketing landing page (`/`)
+- [ ] Marketing landing page polish
 
 ## Out of Scope (for now)
 
@@ -84,3 +85,4 @@ Project scaffolded. Feature work not yet started. Build in this order to keep ve
 - Paid tiers / billing
 - Public API for third parties
 - Real-time chat moderation tooling
+- Playwright E2E (hackathon: Vitest + manual QA)

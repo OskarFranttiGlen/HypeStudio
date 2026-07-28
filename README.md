@@ -81,11 +81,19 @@ HypeStudio/
 
 ## 🚀 Getting Started
 
-> **Note:** Project is scaffolded but feature work has not begun. See `docs/ROADMAP.md`.
+> **Note:** Foundations + TDD tooling ready. Next: Phase 1 auth/dashboard. See `docs/ROADMAP.md`.
 
 ```bash
 npm install
+cp .env.example .env   # fill PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_ANON_KEY
 npm run dev -- --open
+```
+
+TDD loop and quality gates:
+
+```bash
+npm run test:watch      # red → green → refactor
+npm run validate        # format, lint, types, coverage, build
 ```
 
 ## 📚 Documentation
@@ -97,6 +105,7 @@ npm run dev -- --open
 - [Kick OAuth 2.1 Integration](docs/KICK_OAUTH.md)
 - [Database Schema](docs/DATABASE.md)
 - [Design Tokens & UI Kit](docs/DESIGN_TOKENS.md)
+- [Testing Strategy](docs/TESTING.md)
 - [Roadmap](docs/ROADMAP.md)
 
 ## 🎨 Visual Identity

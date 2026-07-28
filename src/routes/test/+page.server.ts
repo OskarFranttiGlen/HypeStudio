@@ -23,7 +23,7 @@ export const actions: Actions = {
 			options: {
 				redirectTo,
 				// Pass-through query params if your custom provider needs them.
-				queryParams: scope ? { scope } : undefined
+				...(scope ? { queryParams: { scope } } : {})
 			}
 		});
 

@@ -12,6 +12,7 @@ const DOCS = [
 	'KICK_OAUTH',
 	'DATABASE',
 	'DESIGN_TOKENS',
+	'TESTING',
 	'ROADMAP'
 ] as const;
 

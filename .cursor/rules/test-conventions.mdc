@@ -1,0 +1,19 @@
+---
+description: Vitest and Testing Library test conventions
+globs: "**/*.{test,spec}.ts"
+alwaysApply: false
+---
+
+# Test Conventions
+
+- Name tests by behavior: `it('returns idle below the activity threshold')`.
+- Follow Arrange → Act → Assert with one behavioral outcome per test.
+- Prefer real domain values and small builders over large fixtures.
+- Mock only process boundaries: network, time, randomness, storage.
+- Reset mocks automatically; do not share mutable state between tests.
+- Use deterministic clocks and IDs.
+- Testing Library queries: role/name first, then label/text, test ID last.
+- Never call live KICK, Gemini, or production Supabase from automated tests.
+- Cover happy path, boundary values, and failure path for domain logic.
+
+Keep unit and component tests colocated with the code under test.

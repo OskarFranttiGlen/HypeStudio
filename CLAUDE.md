@@ -1,58 +1,76 @@
 # CLAUDE.md
 
-Single Source of Truth for AI agents working in this repo. Keep this concise and authoritative.
+Authoritative instructions for humans and AI agents working in Hype Studio.
 
 ## Project
 
-**Hype Studio** — real-time stream companion for KICK streamers. See `README.md` for the full product concept.
+Real-time KICK stream companion: reactive overlay pet, weighted hype scoring,
+Gemini summaries, and clip timestamps. Product context lives in `README.md`.
 
 ## Stack
 
-- **Framework:** SvelteKit 2.x (Svelte 5 runes mode, enforced in `vite.config.ts`)
-- **Language:** TypeScript (strict)
-- **UI:** Tailwind + shadcn-svelte (planned; see `docs/DESIGN_TOKENS.md`)
-- **Fonts:** Press Start 2P + Silkscreen (Google Fonts, loaded in `app.html`) — retro accents / overlay only
-- **Backend/Realtime:** Supabase (Postgres + Realtime Broadcasts)
-- **AI:** Gemini 2.5 Flash Lite via Supabase Edge Functions (Deno runtime)
-- **Auth:** Kick OAuth 2.1 custom provider
-- **Package manager:** npm
+- SvelteKit 2, Svelte 5 runes mode, strict TypeScript
+- Tailwind CSS v4 + shadcn-svelte foundation
+- Supabase Auth, Postgres, Realtime, Edge Functions
+- Gemini 2.5 Flash Lite; Kick OAuth provider `custom:kick`
+- Vitest + Testing Library; npm
+
+## Required Workflow: TDD
+
+Use Red → Green → Refactor for every behavior change:
+
+1. Add a failing test for observable behavior.
+2. Confirm it fails for the expected reason.
+3. Add the smallest implementation that passes.
+4. Refactor while tests stay green.
+5. Run `npm run validate` before handoff.
+
+Bug fixes require regression tests. Never weaken assertions to pass a test.
+Use unit tests for domain logic and Testing Library for components.
 
 ## Commands
 
 ```bash
-npm install            # install deps
-npm run dev            # dev server (http://localhost:5173)
-npm run build          # production build
-npm run preview        # preview production build
-npm run check          # svelte-check typecheck
-npm run check:watch    # typecheck watch mode
+npm run dev            # dev server
+npm run test:watch     # TDD unit/component loop
+npm run test           # unit/component tests once
+npm run test:coverage  # coverage with enforced thresholds
+npm run check          # Svelte + TypeScript
+npm run lint           # ESLint
+npm run validate       # format, lint, check, coverage, build
 ```
+
+## Non-Negotiable Code Limits
+
+- `.svelte` files: maximum 100 logical lines; ESLint enforces this.
+- Begin extraction near 80 lines. Never compress formatting to evade the limit.
+- Route components orchestrate; feature components live in
+  `src/lib/components/<feature>/`.
+- One responsibility per component. Move domain logic to pure `.ts` modules.
+- No implicit or explicit `any`, `@ts-ignore`, disabled strict flags, or enums.
+- Exported functions require return types. Validate untrusted input at runtime.
+
+## Svelte Standards
+
+- Runes only: `$props`, `$state`, `$derived`; avoid legacy syntax.
+- Use `$state` only for reactive values and avoid `$effect` when derived state works.
+- Use keyed `{#each}` blocks with stable domain keys.
+- Use event properties (`onclick`), not legacy directives (`on:click`).
+- Behavioral components require Testing Library tests using role/name queries.
+- Use KICK tokens from `src/app.css`; preserve responsive mobile-first behavior.
 
 ## Architecture Boundaries
 
-- `/overlay/[sessionId]` — transparent OBS browser source. MUST stay lightweight, no auth wall, reads state via Supabase Realtime subscription only.
-- `/dashboard/*` — streamer-facing authenticated UI.
-- `/auth/*` — Kick OAuth 2.1 callback + token exchange.
-- `/api/*` — SvelteKit endpoints for webhooks (Kick chat events) and AI triggers.
-- `src/lib/server/*` — server-only. Never import into client code.
-- `src/lib/stores/*` — Svelte 5 rune-based stores (`$state`, `$derived`).
-- `supabase/` — migrations (`supabase/migrations/*.sql`), edge functions (`supabase/functions/*`).
+- `/overlay/[sessionId]`: public transparent OBS source; Realtime only, minimal bundle.
+- `/dashboard/*`: authenticated streamer UI.
+- `/auth/*`: Supabase/Kick OAuth flow.
+- `/api/*`: webhooks and server endpoints.
+- `src/lib/server/*`: server-only; never import into browser code.
+- `supabase/`: migrations and Edge Functions.
 
-## Style
+## Repository Rules
 
-- Svelte 5 runes mode only. No legacy `let` reactivity, no `on:click` (use `onclick`).
-- Prefer interfaces over types. No enums — use maps / union types.
-- Functional components with TypeScript interfaces.
-- Server components by default; mark client-only islands with `<script>` context if needed.
-- Design tokens: KICK palette + Shadcn mapping live in `src/app.css` (`:root` vars). Pixel fonts via `app.html`. See `docs/DESIGN_TOKENS.md`.
-- Tailwind + shadcn-svelte: install when UI work begins (Phase 0 finalization or Phase 1).
-
-## Conventions
-
-- Branch naming: `feat/<scope>`, `fix/<scope>`, `docs/<scope>`
-- Commit messages: conventional commits (`feat:`, `fix:`, `docs:`, `chore:`)
-- Never commit secrets. Use `.env.local` (gitignored) for local Supabase + Gemini keys.
-
-## Current Status
-
-Project scaffolded. **No features implemented yet.** See `docs/ROADMAP.md` for build order.
+- Never commit secrets. Use gitignored `.env`; keep `.env.example` current.
+- Do not call live KICK, Gemini, or production Supabase from automated tests.
+- Conventional commits; branches: `feat/*`, `fix/*`, `docs/*`.
+- Read `.cursor/rules/` before implementation; rules are enforceable requirements.

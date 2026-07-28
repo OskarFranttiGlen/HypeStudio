@@ -8,6 +8,17 @@ export default ts.config(
 	...ts.configs.recommended,
 	...svelte.configs['flat/recommended'],
 	{
+		files: ['**/*.svelte'],
+		languageOptions: {
+			parserOptions: {
+				parser: ts.parser
+			}
+		},
+		rules: {
+			'max-lines': ['error', { max: 100, skipBlankLines: true, skipComments: true }]
+		}
+	},
+	{
 		rules: {
 			'svelte/no-at-html-tags': 'off',
 			'svelte/no-navigation-without-resolve': 'off',
@@ -23,6 +34,7 @@ export default ts.config(
 	{
 		ignores: [
 			'build/',
+			'coverage/',
 			'.svelte-kit/',
 			'node_modules/',
 			'supabase/functions/',

@@ -1,0 +1,24 @@
+---
+description: Test-driven development workflow required for feature and bug work
+alwaysApply: true
+---
+
+# TDD Workflow
+
+Use Red → Green → Refactor for behavior changes.
+
+1. Write or update a failing test that describes observable behavior.
+2. Run the narrowest relevant test and confirm failure for the expected reason.
+3. Implement the smallest change that passes.
+4. Refactor only while tests remain green.
+5. Run `npm run validate` before handoff.
+
+## Test Levels
+
+- Pure logic: colocated Vitest test (`foo.test.ts` beside `foo.ts`).
+- Svelte UI: Testing Library; query by role/name, not CSS classes.
+- Supabase integration: test against local Supabase or an isolated test project.
+
+Never weaken assertions to make tests pass. Never test implementation details.
+Every bug fix requires a regression test. New behavior without a test needs an
+explicit reason in the handoff.
