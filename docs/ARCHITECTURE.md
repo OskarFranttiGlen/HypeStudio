@@ -30,6 +30,7 @@
 ## Components
 
 ### 1. Chat Ingest (Edge Function: `chat-ingest`)
+
 - Receives KICK chat webhooks (per-channel).
 - Validates webhook signature.
 - Inserts raw messages into `messages` table.
@@ -37,6 +38,7 @@
 - Broadcasts `hype_state` change via Supabase Realtime channel `hype:<sessionId>`.
 
 ### 2. Hype Metric Engine (Edge Function logic + Postgres)
+
 - Rolling window (e.g., 30s) of weighted message score.
 - User weight = `base_role_weight × tenure_multiplier × subscriber_boost`.
   - `base_role_weight`: moderator > VIP > subscriber > viewer
@@ -49,6 +51,7 @@
   - `feral`: score ≥ T3
 
 ### 3. Sentiment Pipeline (Edge Function: `sentiment-analyze`)
+
 - Triggered on hype spike (transition into `hyped` or `feral`).
 - Pulls last N messages from `messages` table.
 - Calls Gemini 2.5 Flash Lite with structured prompt → returns `{ sentiment, summary, topics[] }`.
@@ -56,6 +59,7 @@
 - Async / non-blocking; failure does not affect realtime overlay.
 
 ### 4. Overlay Route (`/overlay/[sessionId]`)
+
 - Public, unauthenticated (sessionId is the unguessable secret).
 - Transparent body, no scrollbars, fixed canvas (e.g., 800×600).
 - Subscribes to Supabase Realtime channel `hype:<sessionId>`.
@@ -63,33 +67,35 @@
 - No polling. No DB reads. Realtime only — target <100ms latency.
 
 ### 5. Dashboard (`/dashboard`)
+
 - Authenticated via Kick OAuth 2.1 session cookie.
 - Live hype chart (Realtime subscription).
 - Post-stream timeline with peak markers + clip-ability scores.
 - Click peak → jump to VOD timestamp (KICK VOD link).
 
 ### 6. Auth (`/auth`)
+
 - Kick OAuth 2.1 Authorization Code + PKCE.
 - Callback at `/auth/callback` exchanges code for tokens.
 - Stores refresh token (encrypted) in `auth_sessions` table; access token in HTTP-only session cookie.
 
 ## Realtime Channels
 
-| Channel                | Payload                          | Subscribers          |
-|------------------------|----------------------------------|----------------------|
-| `hype:<sessionId>`     | `{ state, score, ts }`           | overlay, dashboard   |
-| `sentiment:<sessionId>`| `{ summary, topics, ts }`        | dashboard           |
-| `chat:<sessionId>`     | raw message (for live view)      | dashboard only      |
+| Channel                 | Payload                     | Subscribers        |
+| ----------------------- | --------------------------- | ------------------ |
+| `hype:<sessionId>`      | `{ state, score, ts }`      | overlay, dashboard |
+| `sentiment:<sessionId>` | `{ summary, topics, ts }`   | dashboard          |
+| `chat:<sessionId>`      | raw message (for live view) | dashboard only     |
 
 ## Latency Budget
 
-| Hop                          | Target  |
-|------------------------------|---------|
-| KICK webhook → ingest        | < 50ms  |
-| Ingest → Postgres write      | < 20ms  |
-| Postgres → Realtime broadcast| < 30ms  |
-| Realtime → overlay render    | < 30ms  |
-| **End-to-end**               | **< 100ms** |
+| Hop                           | Target      |
+| ----------------------------- | ----------- |
+| KICK webhook → ingest         | < 50ms      |
+| Ingest → Postgres write       | < 20ms      |
+| Postgres → Realtime broadcast | < 30ms      |
+| Realtime → overlay render     | < 30ms      |
+| **End-to-end**                | **< 100ms** |
 
 ## Failure Modes
 

@@ -7,17 +7,18 @@ KICK OAuth 2.1 (custom provider — not a standard OIDC). Docs: KICK developer p
 ## Flow
 
 **Authorization Code with PKCE** — chosen over implicit/client-credentials because:
+
 - Streamers are end-users (need user-context tokens).
 - PKCE removes the need to ship a client secret in the browser.
 - 2.1 mandates PKCE for public clients.
 
 ## Endpoints (placeholders — fill from KICK dev docs)
 
-| Purpose          | URL                              |
-|------------------|----------------------------------|
-| Authorize        | `https://kick.com/oauth/authorize`|
-| Token            | `https://kick.com/oauth/token`   |
-| Userinfo / Me    | `https://kick.com/api/v2/user`    |
+| Purpose       | URL                                |
+| ------------- | ---------------------------------- |
+| Authorize     | `https://kick.com/oauth/authorize` |
+| Token         | `https://kick.com/oauth/token`     |
+| Userinfo / Me | `https://kick.com/api/v2/user`     |
 
 > ⚠️ Verify all URLs against current KICK developer docs before implementation.
 
@@ -30,12 +31,12 @@ KICK OAuth 2.1 (custom provider — not a standard OIDC). Docs: KICK developer p
 
 ## Routes
 
-| Route              | Purpose                                              |
-|--------------------|------------------------------------------------------|
-| `/auth/login`      | Redirects to KICK authorize URL with PKCE challenge  |
-| `/auth/callback`   | Receives `code`, exchanges for tokens, sets session  |
-| `/auth/logout`     | Destroys server session, revokes KICK token         |
-| `/auth/refresh`    | Refreshes access token if expired (server-side)      |
+| Route            | Purpose                                             |
+| ---------------- | --------------------------------------------------- |
+| `/auth/login`    | Redirects to KICK authorize URL with PKCE challenge |
+| `/auth/callback` | Receives `code`, exchanges for tokens, sets session |
+| `/auth/logout`   | Destroys server session, revokes KICK token         |
+| `/auth/refresh`  | Refreshes access token if expired (server-side)     |
 
 ## PKCE
 
@@ -67,25 +68,27 @@ KICK OAuth 2.1 (custom provider — not a standard OIDC). Docs: KICK developer p
 ## Webhook Subscription
 
 After first successful auth, register KICK chat webhook for the channel:
+
 - POST to KICK webhook subscription endpoint with channel_id + callback URL (`/api/webhooks/kick/chat`).
 - Store subscription id in `channels` table for later cleanup on logout.
 
 ## Token Revocation
 
 On logout:
+
 1. POST to KICK token revocation endpoint with `refresh_token`.
 2. Delete `auth_sessions` row.
 3. Clear cookie.
 
 ## Error Handling
 
-| Error                          | Action                                            |
-|--------------------------------|---------------------------------------------------|
-| `invalid_grant` on callback    | Redirect to `/auth/login?error=invalid_grant`     |
-| Token refresh fails            | Force re-auth; clear session                      |
-| KICK returns 401 on userinfo   | Force re-auth                                     |
-| PKCE mismatch                  | Reject, log to `security_events`                  |
-| State mismatch                 | Reject, log to `security_events`                  |
+| Error                        | Action                                        |
+| ---------------------------- | --------------------------------------------- |
+| `invalid_grant` on callback  | Redirect to `/auth/login?error=invalid_grant` |
+| Token refresh fails          | Force re-auth; clear session                  |
+| KICK returns 401 on userinfo | Force re-auth                                 |
+| PKCE mismatch                | Reject, log to `security_events`              |
+| State mismatch               | Reject, log to `security_events`              |
 
 ## State Parameter
 

@@ -1,0 +1,6 @@
+build/
+.svelte-kit/
+node_modules/
+supabase/functions/
+src/lib/assets/logo.svg
+package-lock.json

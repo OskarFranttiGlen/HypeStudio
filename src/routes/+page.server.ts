@@ -1,4 +1,3 @@
-import { redirect } from '@sveltejs/kit';
 import { env } from '$env/dynamic/public';
 import type { PageServerLoad, Actions } from './$types';
 

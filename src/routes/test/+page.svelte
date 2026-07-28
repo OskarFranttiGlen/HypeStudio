@@ -33,19 +33,25 @@
 	{#if !session}
 		<section class="card">
 			<h2>Not signed in</h2>
-			<p class="muted">Click below to start the Kick OAuth flow via your Supabase custom provider.</p>
+			<p class="muted">
+				Click below to start the Kick OAuth flow via your Supabase custom provider.
+			</p>
 
-			<form method="POST" action="?/signIn" use:enhance={() => {
-				signingIn = true;
-				return async ({ update }) => {
-					await update();
-					signingIn = false;
-					// `form` prop is updated by update(); redirect to OAuth URL on success.
-					if (form?.ok && form.url) {
-						window.location.href = form.url;
-					}
-				};
-			}}>
+			<form
+				method="POST"
+				action="?/signIn"
+				use:enhance={() => {
+					signingIn = true;
+					return async ({ update }) => {
+						await update();
+						signingIn = false;
+						// `form` prop is updated by update(); redirect to OAuth URL on success.
+						if (form?.ok && form.url) {
+							window.location.href = form.url;
+						}
+					};
+				}}
+			>
 				<label for="scope">Scopes (space-separated)</label>
 				<input id="scope" name="scope" type="text" bind:value={scope} />
 				<input type="hidden" name="redirectTo" value={callbackUrl} />
@@ -58,11 +64,26 @@
 		<section class="card">
 			<h2>Signed in ✓</h2>
 			<dl class="info">
-				<div><dt>User ID</dt><dd>{user?.id ?? '—'}</dd></div>
-				<div><dt>Email</dt><dd>{user?.email ?? '—'}</dd></div>
-				<div><dt>Provider</dt><dd>{user?.app_metadata.provider ?? '—'}</dd></div>
-				<div><dt>Provider ID</dt><dd>{user?.app_metadata.provider_id ?? '—'}</dd></div>
-				<div><dt>Expires</dt><dd>{session.expires_at ? new Date(session.expires_at * 1000).toISOString() : '—'}</dd></div>
+				<div>
+					<dt>User ID</dt>
+					<dd>{user?.id ?? '—'}</dd>
+				</div>
+				<div>
+					<dt>Email</dt>
+					<dd>{user?.email ?? '—'}</dd>
+				</div>
+				<div>
+					<dt>Provider</dt>
+					<dd>{user?.app_metadata.provider ?? '—'}</dd>
+				</div>
+				<div>
+					<dt>Provider ID</dt>
+					<dd>{user?.app_metadata.provider_id ?? '—'}</dd>
+				</div>
+				<div>
+					<dt>Expires</dt>
+					<dd>{session.expires_at ? new Date(session.expires_at * 1000).toISOString() : '—'}</dd>
+				</div>
 			</dl>
 
 			<details>
@@ -75,24 +96,37 @@
 			</details>
 			<details>
 				<summary>Raw session (tokens)</summary>
-				<pre>{JSON.stringify({ access_token: session.access_token?.slice(0, 20) + '…', refresh_token: session.refresh_token?.slice(0, 20) + '…', expires_at: session.expires_at, token_type: session.token_type }, null, 2)}</pre>
+				<pre>{JSON.stringify(
+						{
+							access_token: session.access_token?.slice(0, 20) + '…',
+							refresh_token: session.refresh_token?.slice(0, 20) + '…',
+							expires_at: session.expires_at,
+							token_type: session.token_type
+						},
+						null,
+						2
+					)}</pre>
 			</details>
 
-			<form method="POST" action="?/signOut" use:enhance={() => {
-				signingOut = true;
-				return async ({ update }) => {
-					await update();
-					signingOut = false;
-				};
-			}}>
+			<form
+				method="POST"
+				action="?/signOut"
+				use:enhance={() => {
+					signingOut = true;
+					return async ({ update }) => {
+						await update();
+						signingOut = false;
+					};
+				}}
+			>
 				<button type="submit" class="danger" disabled={signingOut}>Sign out</button>
 			</form>
 		</section>
 	{/if}
 
 	<p class="hint">
-		Provider name <code>custom:kick</code> must match the identifier configured in your
-		Supabase project (Auth → Providers → Custom Providers). The <code>custom:</code> prefix is required.
+		Provider name <code>custom:kick</code> must match the identifier configured in your Supabase
+		project (Auth → Providers → Custom Providers). The <code>custom:</code> prefix is required.
 	</p>
 </main>
 

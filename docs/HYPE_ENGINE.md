@@ -23,7 +23,7 @@ hype_score(session) = Σ weight(m) for m in W
 ### Role Weights (baseline, tunable per session)
 
 | Role            | base_weight |
-|-----------------|-------------|
+| --------------- | ----------- |
 | Broadcaster     | 5.0         |
 | Moderator       | 3.0         |
 | VIP             | 2.0         |
@@ -31,7 +31,7 @@ hype_score(session) = Σ weight(m) for m in W
 | Subscriber T1   | 1.2         |
 | Verified        | 1.1         |
 | Viewer          | 1.0         |
-| Anonymous / new  | 0.5         |
+| Anonymous / new | 0.5         |
 
 ### Tenure Multiplier
 
@@ -43,12 +43,12 @@ Caps at 2.0. Rewards long-time community members.
 
 ### Subscriber Boost
 
-| Tier | boost |
-|------|-------|
-| T1   | 1.1   |
-| T2   | 1.25  |
-| T3   | 1.5   |
-| Founder | 1.75 |
+| Tier    | boost |
+| ------- | ----- |
+| T1      | 1.1   |
+| T2      | 1.25  |
+| T3      | 1.5   |
+| Founder | 1.75  |
 
 ### Recency Multiplier
 
@@ -62,12 +62,12 @@ recency_mult(m) = 0.2 + 0.8 × (1 - (age_seconds / window_seconds))
 
 Adaptive per session, initialized from a 24h rolling baseline of the channel.
 
-| State   | Condition                          |
-|---------|------------------------------------|
-| `idle`  | score < T1                         |
-| `active`| T1 ≤ score < T2                    |
-| `hyped` | T2 ≤ score < T3                    |
-| `feral` | score ≥ T3                         |
+| State    | Condition       |
+| -------- | --------------- |
+| `idle`   | score < T1      |
+| `active` | T1 ≤ score < T2 |
+| `hyped`  | T2 ≤ score < T3 |
+| `feral`  | score ≥ T3      |
 
 Default cold-start (tuned later from observed data):
 
@@ -76,6 +76,7 @@ Default cold-start (tuned later from observed data):
 - T3 = 180
 
 Adaptive update: every 5 minutes, recompute thresholds as percentiles of the session's score distribution:
+
 - T1 = P40
 - T2 = P80
 - T3 = P97

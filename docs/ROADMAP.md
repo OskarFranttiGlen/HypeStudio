@@ -3,6 +3,7 @@
 Project scaffolded. Feature work not yet started. Build in this order to keep vertical slices shippable.
 
 ## Phase 0 — Foundations ✅
+
 - [x] SvelteKit + TS scaffold
 - [x] Docs (architecture, hype engine, overlay protocol, sentiment, OAuth, DB, design tokens)
 - [x] CLAUDE.md
@@ -12,6 +13,7 @@ Project scaffolded. Feature work not yet started. Build in this order to keep ve
 - [ ] Tailwind + shadcn-svelte install + theme mapping (kick-green → `--primary`)
 
 ## Phase 1 — Auth & Sessions
+
 - [ ] Supabase project provisioned (local + remote)
 - [ ] `0001_init.sql` migration (users, channels, sessions, auth_sessions)
 - [ ] `hooks.server.ts` session lookup
@@ -22,6 +24,7 @@ Project scaffolded. Feature work not yet started. Build in this order to keep ve
 - [ ] Dashboard landing page (gated, shows logged-in user)
 
 ## Phase 2 — Chat Ingest
+
 - [ ] Edge function `chat-ingest` (Deno)
 - [ ] KICK webhook signature verification
 - [ ] `messages` insert + `users` upsert
@@ -29,6 +32,7 @@ Project scaffolded. Feature work not yet started. Build in this order to keep ve
 - [ ] `hype_states` upsert + Realtime broadcast
 
 ## Phase 3 — Overlay
+
 - [ ] `/overlay/[sessionId]` route, transparent body
 - [ ] Supabase Realtime subscription (`hype:<sessionId>`)
 - [ ] 4-state sprite (placeholder SVGs first)
@@ -38,6 +42,7 @@ Project scaffolded. Feature work not yet started. Build in this order to keep ve
 - [ ] Bundle size budget < 50kb gzipped
 
 ## Phase 4 — Sentiment Pipeline
+
 - [ ] Edge function `sentiment-analyze`
 - [ ] Spike detection trigger (pg_cron or direct invoke)
 - [ ] Gemini 2.5 Flash Lite client
@@ -47,6 +52,7 @@ Project scaffolded. Feature work not yet started. Build in this order to keep ve
 - [ ] Live caption toggle in overlay (off by default)
 
 ## Phase 5 — Dashboard Analytics
+
 - [ ] Live hype chart (Realtime subscription)
 - [ ] Post-stream timeline view (per-minute clip_score)
 - [ ] Peak markers + click → VOD timestamp link
@@ -55,6 +61,7 @@ Project scaffolded. Feature work not yet started. Build in this order to keep ve
 - [ ] Settings: hype_config tuning per session
 
 ## Phase 6 — Hardening
+
 - [ ] Adaptive thresholds (P40/P80/P97, 5min recompute)
 - [ ] Token encryption at rest (AES-256-GCM)
 - [ ] Rate-limiting on Realtime subscriptions
@@ -63,6 +70,7 @@ Project scaffolded. Feature work not yet started. Build in this order to keep ve
 - [ ] Load test: 1k msg/s sustained ingest
 
 ## Phase 7 — Polish
+
 - [ ] Real 8-bit sprite art (replace placeholders)
 - [ ] Accessory animations (sunglasses, hearts, flames)
 - [ ] Onboarding wizard for new streamers
@@ -70,6 +78,7 @@ Project scaffolded. Feature work not yet started. Build in this order to keep ve
 - [ ] Marketing landing page (`/`)
 
 ## Out of Scope (for now)
+
 - Multi-platform support (Twitch, YouTube)
 - Mobile app
 - Paid tiers / billing

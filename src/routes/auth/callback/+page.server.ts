@@ -8,7 +8,8 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ url, locals }) => {
 	const code = url.searchParams.get('code');
 	const next = url.searchParams.get('next') ?? '/test';
-	const errorDescription = url.searchParams.get('error_description') ?? url.searchParams.get('error');
+	const errorDescription =
+		url.searchParams.get('error_description') ?? url.searchParams.get('error');
 
 	if (errorDescription) {
 		throw redirect(303, `/test?error=${encodeURIComponent(errorDescription)}`);

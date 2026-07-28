@@ -20,33 +20,33 @@ Brand tokens. Defined as CSS custom properties in `src/app.css` and mirrored in 
 
 ```css
 :root {
-  --kick-green: #53FC18;     /* signature accent green */
-  --kick-dark-bg: #0B0E0F;   /* primary dark background */
-  --kick-card-bg: #191B1F;   /* secondary surface / card background */
-  --kick-text-gray: #A1A8B3; /* muted text color */
+	--kick-green: #53fc18; /* signature accent green */
+	--kick-dark-bg: #0b0e0f; /* primary dark background */
+	--kick-card-bg: #191b1f; /* secondary surface / card background */
+	--kick-text-gray: #a1a8b3; /* muted text color */
 }
 ```
 
-| Token             | Hex       | Usage                              |
-|-------------------|-----------|------------------------------------|
-| `--kick-green`    | `#53FC18` | Primary accent, CTAs, active state |
-| `--kick-dark-bg`  | `#0B0E0F` | App background                     |
-| `--kick-card-bg`  | `#191B1F` | Cards, panels, modals              |
-| `--kick-text-gray`| `#A1A8B3` | Secondary text, captions            |
+| Token              | Hex       | Usage                              |
+| ------------------ | --------- | ---------------------------------- |
+| `--kick-green`     | `#53FC18` | Primary accent, CTAs, active state |
+| `--kick-dark-bg`   | `#0B0E0F` | App background                     |
+| `--kick-card-bg`   | `#191B1F` | Cards, panels, modals              |
+| `--kick-text-gray` | `#A1A8B3` | Secondary text, captions           |
 
 Derived (used by Shadcn theme mapping):
 
-| Token                  | Value            | Notes                              |
-|------------------------|------------------|------------------------------------|
-| `--background`         | `#0B0E0F`        | → `--kick-dark-bg`                 |
-| `--foreground`         | `#F4F4F5`        | Primary text                       |
-| `--card`               | `#191B1F`        | → `--kick-card-bg`                 |
-| `--card-foreground`    | `#F4F4F5`        |                                    |
-| `--primary`            | `#53FC18`        | → `--kick-green`                   |
-| `--primary-foreground` | `#0B0E0F`        | Dark text on green                 |
-| `--muted-foreground`   | `#A1A8B3`        | → `--kick-text-gray`               |
-| `--border`             | `#27272A`        | Subtle dividers                    |
-| `--ring`               | `#53FC18`        | Focus ring                         |
+| Token                  | Value     | Notes                |
+| ---------------------- | --------- | -------------------- |
+| `--background`         | `#0B0E0F` | → `--kick-dark-bg`   |
+| `--foreground`         | `#F4F4F5` | Primary text         |
+| `--card`               | `#191B1F` | → `--kick-card-bg`   |
+| `--card-foreground`    | `#F4F4F5` |                      |
+| `--primary`            | `#53FC18` | → `--kick-green`     |
+| `--primary-foreground` | `#0B0E0F` | Dark text on green   |
+| `--muted-foreground`   | `#A1A8B3` | → `--kick-text-gray` |
+| `--border`             | `#27272A` | Subtle dividers      |
+| `--ring`               | `#53FC18` | Focus ring           |
 
 ## Retro / 8-Bit Typography (Hype Studio Theme)
 
@@ -56,15 +56,15 @@ Pixel fonts loaded via Google Fonts in `src/app.html`:
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
-  href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
-  rel="stylesheet"
+	href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
+	rel="stylesheet"
 />
 ```
 
-| Font             | Use case                                   |
-|------------------|--------------------------------------------|
-| `Press Start 2P` | Overlay sprite captions, big hype numbers  |
-| `Silkscreen`     | Body text in retro contexts, badges, tags  |
+| Font             | Use case                                  |
+| ---------------- | ----------------------------------------- |
+| `Press Start 2P` | Overlay sprite captions, big hype numbers |
+| `Silkscreen`     | Body text in retro contexts, badges, tags |
 
 Body / dashboard UI uses the default Shadcn system stack — pixel fonts are reserved for the pet overlay and retro accents only, to preserve readability.
 
@@ -76,22 +76,22 @@ Body / dashboard UI uses the default Shadcn system stack — pixel fonts are res
 import type { Config } from 'tailwindcss';
 
 export default {
-  theme: {
-    extend: {
-      colors: {
-        kick: {
-          green: '#53FC18',
-          'dark-bg': '#0B0E0F',
-          'card-bg': '#191B1F',
-          'text-gray': '#A1A8B3',
-        },
-      },
-      fontFamily: {
-        pixel: ['"Press Start 2P"', 'monospace'],
-        silk: ['Silkscreen', 'monospace'],
-      },
-    },
-  },
+	theme: {
+		extend: {
+			colors: {
+				kick: {
+					green: '#53FC18',
+					'dark-bg': '#0B0E0F',
+					'card-bg': '#191B1F',
+					'text-gray': '#A1A8B3'
+				}
+			},
+			fontFamily: {
+				pixel: ['"Press Start 2P"', 'monospace'],
+				silk: ['Silkscreen', 'monospace']
+			}
+		}
+	}
 } satisfies Config;
 ```
 

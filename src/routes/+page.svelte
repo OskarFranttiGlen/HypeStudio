@@ -43,7 +43,10 @@
 
 <svelte:head>
 	<title>Hype Studio — Real-time stream companion for KICK</title>
-	<meta name="description" content="Turn chaotic chat activity into a living visual character on-stream, with pinpoint analytics on when your stream was most clippable." />
+	<meta
+		name="description"
+		content="Turn chaotic chat activity into a living visual character on-stream, with pinpoint analytics on when your stream was most clippable."
+	/>
 	<meta property="og:title" content="Hype Studio" />
 	<meta property="og:description" content="Real-time stream companion for KICK streamers." />
 </svelte:head>
@@ -67,11 +70,15 @@
 		<section class="hero">
 			<img class="hero-logo" src={logo} alt="Hype Studio" width="2400" height="1309" />
 			<h1 class="hero-title">Real-time stream companion<br /><span>for KICK streamers.</span></h1>
-			<p class="hero-sub">Turn chaotic chat activity into a living visual character on-stream — and get pinpoint analytics on when your stream was most clippable.</p>
+			<p class="hero-sub">
+				Turn chaotic chat activity into a living visual character on-stream — and get pinpoint
+				analytics on when your stream was most clippable.
+			</p>
 
 			{#if form && !form.ok}
 				<div class="alert" role="alert">
-					<strong>Sign-in failed.</strong> {form.error}
+					<strong>Sign-in failed.</strong>
+					{form.error}
 				</div>
 			{/if}
 
@@ -80,16 +87,20 @@
 					<a class="btn primary" href="/test">Go to dashboard →</a>
 					<p class="cta-meta">Signed in as {user?.email ?? user?.id}</p>
 				{:else}
-					<form method="POST" action="?/signIn" use:enhance={() => {
-						signingIn = true;
-						return async ({ update }) => {
-							await update();
-							signingIn = false;
-							if (form?.ok && form.url) {
-								window.location.href = form.url;
-							}
-						};
-					}}>
+					<form
+						method="POST"
+						action="?/signIn"
+						use:enhance={() => {
+							signingIn = true;
+							return async ({ update }) => {
+								await update();
+								signingIn = false;
+								if (form?.ok && form.url) {
+									window.location.href = form.url;
+								}
+							};
+						}}
+					>
 						<input type="hidden" name="redirectTo" value={callbackUrl} />
 						<button type="submit" class="btn primary" disabled={signingIn}>
 							{signingIn ? 'Redirecting…' : 'Sign in with Kick'}
@@ -122,7 +133,10 @@
 	</main>
 
 	<footer class="footer">
-		<p>Built for KICK streamers · <a href="/docs/ROADMAP.md">Roadmap</a> · <a href="/test">OAuth Tester</a></p>
+		<p>
+			Built for KICK streamers · <a href="/docs/ROADMAP.md">Roadmap</a> ·
+			<a href="/test">OAuth Tester</a>
+		</p>
 	</footer>
 </div>
 
@@ -245,7 +259,10 @@
 		border: none;
 		cursor: pointer;
 		text-decoration: none;
-		transition: filter 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+		transition:
+			filter 0.15s ease,
+			transform 0.1s ease,
+			border-color 0.15s ease;
 	}
 	.btn.primary {
 		background: var(--kick-green);
@@ -332,7 +349,9 @@
 		border: 1px solid var(--border);
 		border-radius: 0.75rem;
 		padding: 1.5rem;
-		transition: border-color 0.15s ease, transform 0.15s ease;
+		transition:
+			border-color 0.15s ease,
+			transform 0.15s ease;
 	}
 	.feature-card:hover {
 		border-color: color-mix(in srgb, var(--kick-green) 40%, var(--border));

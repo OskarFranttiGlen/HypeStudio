@@ -1,0 +1,62 @@
+# Supabase project config.
+# Docs: https://supabase.com/docs/guides/local-development
+project_id = "hypestudio"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.pooler]
+enabled = true
+port = 54329
+pool_mode = "transaction"
+default_pool_size = 20
+max_client_conn = 100
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/auth/callback", "http://localhost:5174/auth/callback", "http://localhost:5175/auth/callback"]
+jwt_expiry = 3600
+refresh_token_rotation_enabled = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enable_signup = false
+double_confirm_changes = false
+enable_confirmations = false
+
+# Custom OAuth provider (kick) is configured via the Supabase Dashboard, not config.toml.
+# See docs/KICK_OAUTH.md and docs/DESIGN_TOKENS.md.
+
+[analytics]
+enabled = false
+
+[experimental]
+[experimental.webhooks]
+enabled = false

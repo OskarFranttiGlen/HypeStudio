@@ -5,6 +5,7 @@ Postgres on Supabase. Migrations live in `supabase/migrations/` and are numbered
 ## Tables
 
 ### `users`
+
 Mirror of KICK user identity (denormalized for fast joins).
 
 ```sql
@@ -26,6 +27,7 @@ CREATE TABLE users (
 ```
 
 ### `channels`
+
 One row per KICK channel.
 
 ```sql
@@ -39,6 +41,7 @@ CREATE TABLE channels (
 ```
 
 ### `sessions`
+
 One row per stream session (a "go-live" → "stop-live" window).
 
 ```sql
@@ -56,6 +59,7 @@ CREATE INDEX idx_sessions_channel_started ON sessions(channel_id, started_at DES
 ```
 
 ### `messages`
+
 Raw chat messages. High write volume; partition by day if needed.
 
 ```sql
@@ -73,6 +77,7 @@ CREATE INDEX idx_messages_session_created ON messages(session_id, created_at);
 ```
 
 ### `hype_scores`
+
 Time-series of hype_score samples (1 per second per session).
 
 ```sql
@@ -88,6 +93,7 @@ CREATE INDEX idx_hype_scores_session_time ON hype_scores(session_id, sampled_at)
 ```
 
 ### `hype_states`
+
 Latest state per session (single row, upserted). Drives Realtime broadcast.
 
 ```sql
@@ -133,9 +139,11 @@ CREATE TABLE sentiment_errors (
 ```
 
 ### `auth_sessions`
+
 See `docs/KICK_OAUTH.md`.
 
 ### `hype_config`
+
 Per-session tuning overrides.
 
 ```sql
@@ -176,6 +184,7 @@ CREATE TABLE security_events (
 ## Realtime
 
 Publication configured via Supabase dashboard / migration:
+
 - `hype_states` → broadcast on UPDATE → channel `hype:<overlay_session_id>`.
 - `sentiment_summaries` → broadcast on INSERT → channel `sentiment:<overlay_session_id>`.
 

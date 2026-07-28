@@ -13,7 +13,8 @@ function isGreenDominant(hex) {
 	return g > r + 30 && g > b + 30 && g > 80;
 }
 
-const re = /(<path d="[^"]*"\s+fill="#)([0-9A-Fa-f]+)(" transform="translate\(([-\d.]+),([-\d.]+)\)"\/>)/g;
+const re =
+	/(<path d="[^"]*"\s+fill="#)([0-9A-Fa-f]+)(" transform="translate\(([-\d.]+),([-\d.]+)\)"\/>)/g;
 
 let count = 0;
 svg = svg.replace(re, (match, pre, fill, post, _xStr, _yStr) => {

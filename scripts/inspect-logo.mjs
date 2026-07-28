@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 const svg = readFileSync('src/lib/assets/logo.svg', 'utf8');
 
 // Match paths with decimal-capable translate. Attributes can be in any order; here d-first then fill then transform.
-const re = /<path d="([^"]*)"\s+fill="#([0-9A-Fa-f]+)"\s+transform="translate\(([-\d.]+),([-\d.]+)\)"\/>/g;
+const re =
+	/<path d="([^"]*)"\s+fill="#([0-9A-Fa-f]+)"\s+transform="translate\(([-\d.]+),([-\d.]+)\)"\/>/g;
 
 const paths = [];
 let m;
@@ -23,7 +24,7 @@ function lum(hex) {
 	return r + g + b;
 }
 
-const dark = paths.filter(p => lum(p.fill) < 90);
+const dark = paths.filter((p) => lum(p.fill) < 90);
 console.log('dark paths:', dark.length);
 dark.sort((a, b) => a.x - b.x);
 for (const p of dark) {

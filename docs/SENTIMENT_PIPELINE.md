@@ -19,16 +19,16 @@ Last N messages (default 50, max 200) from `messages` table for the session, ord
 
 ```ts
 interface SentimentInput {
-  session_id: string;
-  messages: Array<{
-    content: string;
-    author: string;
-    role: 'broadcaster' | 'moderator' | 'vip' | 'subscriber' | 'viewer';
-    created_at: string;
-  }>;
-  stream_started_at: string;
-  current_hype_score: number;
-  current_state: HypeState;
+	session_id: string;
+	messages: Array<{
+		content: string;
+		author: string;
+		role: 'broadcaster' | 'moderator' | 'vip' | 'subscriber' | 'viewer';
+		created_at: string;
+	}>;
+	stream_started_at: string;
+	current_hype_score: number;
+	current_state: HypeState;
 }
 ```
 
@@ -69,13 +69,13 @@ Do not include any text outside the JSON object.
 
 ## Failure Modes
 
-| Failure                  | Action                                            |
-|--------------------------|---------------------------------------------------|
-| Gemini 429 (rate limit)  | Backoff 60s, skip cycle, resume next window       |
-| Gemini 5xx               | Retry once with 2s delay, then skip               |
-| Parse error              | Log raw to `sentiment_errors`, skip write          |
-| Empty messages window    | Skip call entirely (no spike, no summary)         |
-| Edge function timeout    | 25s budget; abort + log if exceeded                |
+| Failure                 | Action                                      |
+| ----------------------- | ------------------------------------------- |
+| Gemini 429 (rate limit) | Backoff 60s, skip cycle, resume next window |
+| Gemini 5xx              | Retry once with 2s delay, then skip         |
+| Parse error             | Log raw to `sentiment_errors`, skip write   |
+| Empty messages window   | Skip call entirely (no spike, no summary)   |
+| Edge function timeout   | 25s budget; abort + log if exceeded         |
 
 ## Future: Streaming Responses
 
