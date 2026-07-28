@@ -1,0 +1,36 @@
+/* Hype Studio — global styles & KICK design tokens.
+   Tailwind will be layered on top in Phase 0 finalization. */
+
+:root {
+	/* KICK brand */
+	--kick-green: #53fc18;
+	--kick-dark-bg: #0b0e0f;
+	--kick-card-bg: #191b1f;
+	--kick-text-gray: #a1a8b3;
+
+	/* Shadcn-compatible mapping */
+	--background: var(--kick-dark-bg);
+	--foreground: #f4f4f5;
+	--card: var(--kick-card-bg);
+	--card-foreground: #f4f4f5;
+	--primary: var(--kick-green);
+	--primary-foreground: var(--kick-dark-bg);
+	--muted-foreground: var(--kick-text-gray);
+	--border: #27272a;
+	--ring: var(--kick-green);
+
+	/* Retro fonts (loaded via app.html) */
+	--font-pixel: 'Press Start 2P', ui-monospace, monospace;
+	--font-silk: 'Silkscreen', ui-monospace, monospace;
+	--font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html,
+body {
+	margin: 0;
+	background: var(--background);
+	color: var(--foreground);
+	font-family: var(--font-sans);
+}
+
+/* Overlay route opts out of body background — handled in /overlay/[sessionId]/+layout.svelte */
