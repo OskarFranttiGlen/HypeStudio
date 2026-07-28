@@ -57,8 +57,8 @@
 			<img src={logo} alt="Hype Studio" width="2400" height="1309" />
 		</a>
 		<nav class="header-nav" aria-label="Primary">
-			<a href="/docs/ARCHITECTURE.md">Docs</a>
-			<a href="/docs/ROADMAP.md">Roadmap</a>
+			<a href="/docs/ARCHITECTURE">Docs</a>
+			<a href="/docs/ROADMAP">Roadmap</a>
 			<a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a>
 			{#if session}
 				<a class="nav-cta" href="/test">Dashboard</a>
@@ -106,7 +106,7 @@
 							{signingIn ? 'Redirecting…' : 'Sign in with Kick'}
 						</button>
 					</form>
-					<a class="btn ghost" href="/docs/ARCHITECTURE.md">How it works</a>
+					<a class="btn ghost" href="/docs/ARCHITECTURE">How it works</a>
 				{/if}
 			</div>
 
@@ -134,7 +134,7 @@
 
 	<footer class="footer">
 		<p>
-			Built for KICK streamers · <a href="/docs/ROADMAP.md">Roadmap</a> ·
+			Built for KICK streamers · <a href="/docs/ROADMAP">Roadmap</a> ·
 			<a href="/test">OAuth Tester</a>
 		</p>
 	</footer>
