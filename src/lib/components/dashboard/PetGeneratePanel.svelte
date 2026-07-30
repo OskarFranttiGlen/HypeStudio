@@ -10,7 +10,7 @@
 	async function generate(): Promise<void> {
 		if (busy) return;
 		busy = true;
-		message = 'Generating… this can take ~15–40s per sprite';
+		message = 'Generating base pet, then editing poses + animation frames… ~2–4 min for all states';
 		try {
 			const states = scope === 'all' ? [...HYPE_STATES] : [scope];
 			const response = await fetch('/api/studio/pets/generate', {
@@ -31,7 +31,7 @@
 			};
 			if (!response.ok || !payload.ok || !payload.pets) {
 				message =
-					payload.error === 'generation_failed'
+					payload.error?.startsWith('base_failed') || payload.error === 'generation_failed'
 						? 'Generation failed — check GEMINI_API_KEY / image model access'
 						: (payload.error ?? `Failed (${response.status})`);
 				return;
@@ -43,7 +43,7 @@
 			const failed = Object.keys(payload.errors ?? {}).length;
 			message = payload.partial
 				? `Applied with ${failed} state(s) failed — retry those`
-				: 'Applied — save settings when ready';
+				: 'Applied animated pets — save settings when ready';
 		} catch {
 			message = 'Network error — try again';
 		} finally {
@@ -55,7 +55,7 @@
 <section class="dash-card pet-generate" aria-label="Generate pets with Gemini">
 	<h2>Generate with Gemini</h2>
 	<p class="dash-muted">
-		Describe a character — we generate reliable 8-bit sprites per hype state.
+		One base character → edited into each hype pose → 4-frame animated loops (GIF).
 	</p>
 	<div class="field">
 		<label for="pet-gen-style">Character style</label>

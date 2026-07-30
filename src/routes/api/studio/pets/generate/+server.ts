@@ -2,12 +2,13 @@ import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { HYPE_STATES, type HypeState } from '$lib/components/dashboard/studio-config';
 import { isAuthBypassEnabled } from '$lib/server/auth-bypass';
-import { generatePetImage } from '$lib/server/gemini/pet-image';
+import { generatePetPack } from '$lib/server/gemini/pet-pipeline';
 import { allowRate } from '$lib/server/gemini/rate-limit';
 
 const STATE_SET = new Set<string>(HYPE_STATES);
 const MAX_STYLE = 180;
-const RATE_LIMIT = 12;
+/** Full pack ≈ 1 base + 4 states × 4 frames = 17 calls — allow a few packs/hour. */
+const RATE_LIMIT = 4;
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 
 interface GenerateBody {
@@ -55,27 +56,18 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const states = parseStates(body.states);
 	if (!states) throw error(400, 'Invalid states');
 
-	const pets: Partial<Record<HypeState, { dataUrl: string; mime: string }>> = {};
-	const errors: Partial<Record<HypeState, string>> = {};
-
-	for (const state of states) {
-		const result = await generatePetImage({ petName, style, state });
-		if (result.ok) {
-			pets[state] = { dataUrl: result.dataUrl, mime: result.mime };
-		} else {
-			errors[state] = result.error;
-		}
-	}
-
-	const generated = Object.keys(pets).length;
-	if (generated === 0) {
-		return json({ ok: false as const, error: 'generation_failed', errors, pets }, { status: 502 });
+	const pack = await generatePetPack({ petName, style, states });
+	if (!pack.ok) {
+		return json(
+			{ ok: false as const, error: pack.error, errors: pack.errors, pets: {} },
+			{ status: 502 }
+		);
 	}
 
 	return json({
 		ok: true as const,
-		pets,
-		errors,
-		partial: generated < states.length
+		pets: pack.pets,
+		errors: pack.errors,
+		partial: pack.partial
 	});
 };

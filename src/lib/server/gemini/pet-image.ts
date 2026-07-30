@@ -1,7 +1,5 @@
 import { env } from '$env/dynamic/private';
-import type { HypeState } from '$lib/components/dashboard/studio-config';
 import { imageToDataUrl, validateImageBytes } from './image-validate';
-import { buildPetPrompt } from './pet-prompt';
 
 const DEFAULT_IMAGE_MODEL = 'gemini-2.5-flash-image';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -9,8 +7,13 @@ const MAX_ATTEMPTS = 3;
 const REQUEST_TIMEOUT_MS = 45_000;
 
 export type PetImageResult =
-	| { ok: true; dataUrl: string; mime: string; attempts: number }
+	| { ok: true; dataUrl: string; mime: string; bytes: Buffer; attempts: number }
 	| { ok: false; error: string; attempts: number };
+
+export interface ReferenceImage {
+	mime: string;
+	bytes: Buffer;
+}
 
 interface GeminiInlineData {
 	mimeType?: string;
@@ -27,6 +30,15 @@ interface GeminiImageResponse {
 	candidates?: Array<{ content?: { parts?: GeminiInlinePart[] } }>;
 }
 
+export interface GenerateImageOptions {
+	fetchImpl?: typeof fetch;
+	maxAttempts?: number;
+	apiKey?: string;
+	model?: string;
+	sleepImpl?: (ms: number) => Promise<void>;
+	reference?: ReferenceImage;
+}
+
 function sleep(ms: number): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -35,12 +47,10 @@ function backoffMs(attempt: number): number {
 	return Math.min(8_000, 500 * 2 ** attempt);
 }
 
-function readInlineMime(
-	inline: { mimeType?: string; data?: string } | { mime_type?: string; data?: string } | undefined
-): string {
+function readInlineMime(inline: GeminiInlineData | undefined): string {
 	if (!inline) return 'image/png';
-	if ('mimeType' in inline && typeof inline.mimeType === 'string') return inline.mimeType;
-	if ('mime_type' in inline && typeof inline.mime_type === 'string') return inline.mime_type;
+	if (typeof inline.mimeType === 'string') return inline.mimeType;
+	if (typeof inline.mime_type === 'string') return inline.mime_type;
 	return 'image/png';
 }
 
@@ -63,11 +73,22 @@ async function callImageModel(
 	apiKey: string,
 	model: string,
 	prompt: string,
-	fetchImpl: typeof fetch
+	fetchImpl: typeof fetch,
+	reference?: ReferenceImage
 ): Promise<PetImageResult> {
 	const url = `${GEMINI_BASE}/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+	const parts: Array<Record<string, unknown>> = [{ text: prompt }];
+	if (reference) {
+		parts.push({
+			inline_data: {
+				mime_type: reference.mime,
+				data: reference.bytes.toString('base64')
+			}
+		});
+	}
 
 	try {
 		const response = await fetchImpl(url, {
@@ -75,7 +96,7 @@ async function callImageModel(
 			headers: { 'Content-Type': 'application/json' },
 			signal: controller.signal,
 			body: JSON.stringify({
-				contents: [{ role: 'user', parts: [{ text: prompt }] }],
+				contents: [{ role: 'user', parts }],
 				generationConfig: {
 					responseModalities: ['TEXT', 'IMAGE'],
 					imageConfig: { aspectRatio: '1:1' }
@@ -103,6 +124,7 @@ async function callImageModel(
 			ok: true,
 			dataUrl: imageToDataUrl(validated.bytes, validated.mime),
 			mime: validated.mime,
+			bytes: validated.bytes,
 			attempts: 1
 		};
 	} catch (err) {
@@ -123,15 +145,10 @@ function isRetryable(error: string): boolean {
 	);
 }
 
-export async function generatePetImage(
-	input: { petName: string; style: string; state: HypeState },
-	options?: {
-		fetchImpl?: typeof fetch;
-		maxAttempts?: number;
-		apiKey?: string;
-		model?: string;
-		sleepImpl?: (ms: number) => Promise<void>;
-	}
+/** Text→image or image+text edit with retries. */
+export async function generateImageFromPrompt(
+	prompt: string,
+	options?: GenerateImageOptions
 ): Promise<PetImageResult> {
 	const apiKey = options?.apiKey ?? env.GEMINI_API_KEY;
 	if (!apiKey) return { ok: false, error: 'missing_api_key', attempts: 0 };
@@ -144,11 +161,10 @@ export async function generatePetImage(
 	const fetchImpl = options?.fetchImpl ?? fetch;
 	const sleepImpl = options?.sleepImpl ?? sleep;
 	const maxAttempts = options?.maxAttempts ?? MAX_ATTEMPTS;
-	const prompt = buildPetPrompt(input);
 
 	let last: PetImageResult = { ok: false, error: 'unknown', attempts: 0 };
 	for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-		const result = await callImageModel(apiKey, model, prompt, fetchImpl);
+		const result = await callImageModel(apiKey, model, prompt, fetchImpl, options?.reference);
 		last = { ...result, attempts: attempt + 1 };
 		if (result.ok) return last;
 		if (!isRetryable(result.error) || attempt === maxAttempts - 1) return last;
