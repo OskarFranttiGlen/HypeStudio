@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { env } from '$env/dynamic/public';
+import { resolveKickOAuthScopes } from '$lib/kick-oauth';
 import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -14,7 +15,7 @@ export const actions: Actions = {
 		const body = await request.formData();
 		const fallback = `${env.PUBLIC_APP_URL ?? 'http://localhost:5173'}/auth/callback`;
 		const redirectTo = (body.get('redirectTo') as string) || fallback;
-		const scope = body.get('scope') as string | null;
+		const scope = resolveKickOAuthScopes(body.get('scope') as string | null);
 
 		const { data, error } = await locals.supabase.auth.signInWithOAuth({
 			// Supabase custom providers use the `custom:` prefix (lowercase).
@@ -22,8 +23,7 @@ export const actions: Actions = {
 			provider: 'custom:kick',
 			options: {
 				redirectTo,
-				// Pass-through query params if your custom provider needs them.
-				...(scope ? { queryParams: { scope } } : {})
+				queryParams: { scope }
 			}
 		});
 

@@ -11,23 +11,23 @@
 	const features: Feature[] = [
 		{
 			icon: PawPrint,
-			title: 'Hype Pet',
-			body: 'An 8-bit retro companion sprite on your overlay that reacts instantly to chat sentiment and volume.'
+			title: 'Living overlay pet',
+			body: 'A character on your stream that reacts when chat gets loud — viewers see the energy, not just the chat scroll.'
 		},
 		{
 			icon: Zap,
-			title: 'Weighted Hype Engine',
-			body: 'Not just raw velocity. Mods, subs, and long-time chatters carry the weight that actually matters.'
+			title: 'Smart hype scoring',
+			body: 'Mods, subs, and regulars move the meter more than spam. Real heat, not empty velocity.'
 		},
 		{
 			icon: Brain,
-			title: 'AI Sentiment',
-			body: 'Gemini 2.5 Flash Lite explains why chat is reacting — "clutch play in Round 5" — during hype spikes.'
+			title: 'Instant vibe reads',
+			body: 'When chat spikes, get a one-line read on why — so you know what to lean into mid-stream.'
 		},
 		{
 			icon: Clapperboard,
-			title: 'Clip Timestamps',
-			body: 'Post-stream analytics pinpoints exactly when your stream was most clippable. No more VOD scrubbing.'
+			title: 'Clip-ready moments',
+			body: 'After the stream, jump straight to the peaks. Skip the VOD scrub.'
 		}
 	];
 </script>

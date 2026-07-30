@@ -2,94 +2,65 @@
 
 ## Provider
 
-KICK OAuth 2.1 (custom provider — not a standard OIDC). Docs: KICK developer portal (URL TBD on launch).
+KICK OAuth 2.1 (custom provider — not standard OIDC). OAuth host: **id.kick.com**. API host: **api.kick.com**.
 
-## Flow
+## Supabase custom provider (`custom:kick`)
 
-**Authorization Code with PKCE** — chosen over implicit/client-credentials because:
+Configure in Supabase Dashboard → Auth → Providers → Custom Providers.
 
-- Streamers are end-users (need user-context tokens).
-- PKCE removes the need to ship a client secret in the browser.
-- 2.1 mandates PKCE for public clients.
+| Field | Value |
+| --- | --- |
+| Identifier | `custom:kick` |
+| Authorization URL | `https://id.kick.com/oauth/authorize` |
+| Token URL | `https://id.kick.com/oauth/token` |
+| **UserInfo URL** | `https://YOUR-PUBLIC-APP-URL/api/auth/kick/userinfo` |
+| PKCE | Enabled |
+| Email optional | Enabled (Kick may omit email) |
+| Scopes | `user:read channel:read chat:read events:subscribe` |
 
-## Endpoints (placeholders — fill from KICK dev docs)
+### Why the userinfo proxy?
 
-| Purpose       | URL                                |
-| ------------- | ---------------------------------- |
-| Authorize     | `https://kick.com/oauth/authorize` |
-| Token         | `https://kick.com/oauth/token`     |
-| Userinfo / Me | `https://kick.com/api/v2/user`     |
+Kick has no OIDC userinfo endpoint. Supabase requires a `sub` claim during token exchange. Without it you get:
 
-> ⚠️ Verify all URLs against current KICK developer docs before implementation.
+`error=server_error&error_description=error+missing+provider+id`
+
+Our app exposes **`GET /api/auth/kick/userinfo`**, which:
+
+1. Accepts `Authorization: Bearer <access_token>` (called by Supabase Auth)
+2. Fetches `GET https://api.kick.com/public/v1/users`
+3. Returns OIDC-shaped JSON with `sub` = Kick `user_id`
+
+### Local development
+
+Supabase (hosted) must reach your userinfo URL over the public internet. `localhost` will not work.
+
+1. Run the app: `npm run dev`
+2. Expose with Cloudflare Tunnel or ngrok, e.g. `https://abc.trycloudflare.com`
+3. Set Supabase UserInfo URL to `https://abc.trycloudflare.com/api/auth/kick/userinfo`
+4. Add the tunnel origin to Supabase Auth → URL config redirect allowlist if needed
+
+Kick developer portal redirect URI remains the Supabase callback:
+
+`https://YOUR-PROJECT.supabase.co/auth/v1/callback`
 
 ## Scopes
 
-- `user:read` — read user identity (username, id, avatar)
-- `channel:read` — read channel metadata
-- `chat:read` — receive chat messages (via webhook subscription)
-- `analytics:read` — read stream analytics (for VOD timestamp linking)
+- `user:read` — user identity
+- `channel:read` — channel metadata
+- `chat:read` — chat via webhooks
+- `events:subscribe` — webhook subscriptions
 
-## Routes
+## App routes
 
-| Route            | Purpose                                             |
-| ---------------- | --------------------------------------------------- |
-| `/auth/login`    | Redirects to KICK authorize URL with PKCE challenge |
-| `/auth/callback` | Receives `code`, exchanges for tokens, sets session |
-| `/auth/logout`   | Destroys server session, revokes KICK token         |
-| `/auth/refresh`  | Refreshes access token if expired (server-side)     |
+| Route | Purpose |
+| --- | --- |
+| `/` | Sign in with Kick |
+| `/auth/callback` | Exchange code, provision channel |
+| `/auth/logout` | Sign out |
+| `/api/auth/kick/userinfo` | Supabase userinfo shim (public) |
 
-## PKCE
+## Error: missing provider id
 
-- `code_verifier`: 64-char cryptographically random string (Web Crypto API).
-- `code_challenge`: `base64url(sha256(code_verifier))`.
-- `code_challenge_method`: `S256`.
-
-## Session Storage
-
-- Server-side session table `auth_sessions`:
-  ```sql
-  CREATE TABLE auth_sessions (
-    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    kick_user_id text NOT NULL,
-    access_token text NOT NULL,         -- encrypted at rest
-    refresh_token text NOT NULL,        -- encrypted at rest
-    expires_at timestamptz NOT NULL,
-    created_at timestamptz DEFAULT now(),
-    last_seen_at timestamptz DEFAULT now()
-  );
-  ```
-- Browser: HTTP-only, Secure, SameSite=Lax cookie containing only the session `id` (signed).
-- Token encryption: AES-256-GCM with key from `AUTH_ENCRYPTION_KEY` env var.
-
-## Hooks
-
-- `hooks.server.ts`: on every request, look up session by cookie → attach `event.locals.user`. Refresh access token if `expires_at - now() < 60s`.
-
-## Webhook Subscription
-
-After first successful auth, register KICK chat webhook for the channel:
-
-- POST to KICK webhook subscription endpoint with channel_id + callback URL (`/api/webhooks/kick/chat`).
-- Store subscription id in `channels` table for later cleanup on logout.
-
-## Token Revocation
-
-On logout:
-
-1. POST to KICK token revocation endpoint with `refresh_token`.
-2. Delete `auth_sessions` row.
-3. Clear cookie.
-
-## Error Handling
-
-| Error                        | Action                                        |
-| ---------------------------- | --------------------------------------------- |
-| `invalid_grant` on callback  | Redirect to `/auth/login?error=invalid_grant` |
-| Token refresh fails          | Force re-auth; clear session                  |
-| KICK returns 401 on userinfo | Force re-auth                                 |
-| PKCE mismatch                | Reject, log to `security_events`              |
-| State mismatch               | Reject, log to `security_events`              |
-
-## State Parameter
-
-Random 32-char string stored in signed cookie before redirect; verified on callback to prevent CSRF.
+1. UserInfo URL in Supabase must point to `/api/auth/kick/userinfo` (not `api.kick.com/public/v1/users`)
+2. URL must be publicly reachable from Supabase servers
+3. Authorization/token URLs must use `id.kick.com`, not `kick.com`

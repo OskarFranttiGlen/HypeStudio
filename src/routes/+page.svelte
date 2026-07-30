@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import LandingFeatures from '$lib/components/landing/LandingFeatures.svelte';
-	import LandingFooter from '$lib/components/landing/LandingFooter.svelte';
 	import LandingHeader from '$lib/components/landing/LandingHeader.svelte';
 	import LandingHero from '$lib/components/landing/LandingHero.svelte';
 	import '$lib/components/landing/landing.css';
 
 	let { data, form } = $props();
-	const callbackUrl = $derived(`${page.url.origin}/auth/callback`);
+	const callbackUrl = $derived(`${page.url.origin}/auth/callback?next=/dashboard`);
 </script>
 
 <svelte:head>
@@ -21,10 +20,20 @@
 </svelte:head>
 
 <div class="landing-page">
-	<LandingHeader isSignedIn={Boolean(data.session)} />
+	<LandingHeader
+		isSignedIn={Boolean(data.session) || data.authBypass}
+		{callbackUrl}
+		{form}
+	/>
 	<main>
-		<LandingHero session={data.session} user={data.user} {form} {callbackUrl} />
+		<LandingHero
+			session={data.session}
+			user={data.user}
+			{form}
+			{callbackUrl}
+			authError={data.authError}
+			authBypass={data.authBypass}
+		/>
 		<LandingFeatures />
 	</main>
-	<LandingFooter />
 </div>

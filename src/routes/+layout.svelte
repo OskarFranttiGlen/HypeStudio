@@ -1,15 +1,20 @@
 <script lang="ts">
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
+	import { page } from '$app/state';
 	import '../app.css';
 
 	let { children } = $props();
+
+	const showFooter = $derived(!page.url.pathname.startsWith('/dashboard'));
 </script>
 
 <div class="app-shell">
 	<div class="app-main">
 		{@render children()}
 	</div>
-	<SiteFooter />
+	{#if showFooter}
+		<SiteFooter />
+	{/if}
 </div>
 
 <style>

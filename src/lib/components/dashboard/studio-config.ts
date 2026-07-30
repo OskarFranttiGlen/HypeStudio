@@ -274,3 +274,32 @@ export function isAllowedPetFile(file: File): boolean {
 export function cloneConfig<T>(value: T): T {
 	return JSON.parse(JSON.stringify(value)) as T;
 }
+
+export type HypePreset = 'default' | 'relaxed' | 'sensitive';
+
+export const HYPE_PRESET_OPTIONS: readonly { id: HypePreset; label: string; hint: string }[] = [
+	{ id: 'default', label: 'Balanced', hint: 'Works for most streams' },
+	{ id: 'relaxed', label: 'Chill', hint: 'Harder to hit hyped/feral' },
+	{ id: 'sensitive', label: 'Spicy', hint: 'Pet reacts faster' }
+] as const;
+
+export function hypePresetScores(preset: HypePreset): Record<HypeState, number> {
+	switch (preset) {
+		case 'relaxed':
+			return { idle: 0, active: 25, hyped: 90, feral: 240 };
+		case 'sensitive':
+			return { idle: 0, active: 10, hyped: 40, feral: 120 };
+		default:
+			return { idle: 0, active: 15, hyped: 60, feral: 180 };
+	}
+}
+
+export function applyHypePreset(
+	levels: Record<HypeState, LevelConfig>,
+	preset: HypePreset
+): Record<HypeState, LevelConfig> {
+	const scores = hypePresetScores(preset);
+	return Object.fromEntries(
+		HYPE_STATES.map((state) => [state, { ...levels[state], minScore: scores[state] }])
+	) as Record<HypeState, LevelConfig>;
+}

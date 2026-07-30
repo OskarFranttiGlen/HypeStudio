@@ -1,15 +1,13 @@
 import { createServerClient } from '@supabase/ssr';
 import { env as envPublic } from '$env/dynamic/public';
+import type { Database } from '$lib/database.types';
 import type { Cookies } from '@sveltejs/kit';
 
 /**
  * Server-side Supabase client. Use in +page.server.ts / +server.ts / hooks.server.ts.
- * Reads cookies from the request and writes refreshed session cookies back.
- *
- * Note: PUBLIC_* vars are read from $env/dynamic/public (SvelteKit convention).
  */
 export function createSupabaseServerClient(cookies: Cookies) {
-	return createServerClient(
+	return createServerClient<Database>(
 		envPublic.PUBLIC_SUPABASE_URL ?? '',
 		envPublic.PUBLIC_SUPABASE_ANON_KEY ?? '',
 		{

@@ -13,7 +13,7 @@
 
 <section class="dash-card">
 	<h2>Pets</h2>
-	<p class="dash-muted">Each pet plays when hype score or AI chat vibe matches.</p>
+	<p class="dash-muted">Defaults work for most streams — drag sliders only if you want to tune.</p>
 	<div class="field">
 		<label for="pet-name">Pet name</label>
 		<input id="pet-name" value={studio.config.petName} oninput={onPetNameInput} />

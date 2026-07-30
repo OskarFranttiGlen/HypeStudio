@@ -1,8 +1,9 @@
 <script lang="ts">
-	import HypeStateIcon from './HypeStateIcon.svelte';
-	import PetVibeChips from './PetVibeChips.svelte';
+	import RangeControl from './RangeControl.svelte';
 	import { petSrcFor, type HypeState } from './studio-config';
 	import { clearPetUpload, studio, updateLevelMinScore, uploadPet } from './studio-store.svelte';
+	import PetVibeChips from './PetVibeChips.svelte';
+	import HypeStateIcon from './HypeStateIcon.svelte';
 
 	interface Props {
 		petState: HypeState;
@@ -11,13 +12,9 @@
 	let { petState }: Props = $props();
 
 	let uploadError = $state('');
-
+	const scoreMax = $derived(Math.max(300, studio.config.levels.feral.minScore + 40));
 	const level = $derived(studio.config.levels[petState]);
 	const pet = $derived(level.pet);
-
-	function onMinScore(event: Event): void {
-		updateLevelMinScore(petState, Number((event.currentTarget as HTMLInputElement).value));
-	}
 
 	async function onUpload(event: Event): Promise<void> {
 		const input = event.currentTarget as HTMLInputElement;
@@ -36,30 +33,21 @@
 	<div class="pet-slot-preview" data-state={petState}>
 		<img class="pet-slot-anim" src={petSrcFor(pet)} alt="{petState} pet" />
 	</div>
-	<div class="field pet-score-field">
-		<label for="pet-score-{petState}">Plays from score</label>
-		<input
-			id="pet-score-{petState}"
-			type="number"
-			min="0"
-			step="1"
-			disabled={petState === 'idle'}
-			aria-label="{level.label} plays from score"
-			value={level.minScore}
-			oninput={onMinScore}
-		/>
-	</div>
+	<RangeControl
+		id="pet-score-{petState}"
+		label="{level.label} plays from score"
+		value={level.minScore}
+		min={0}
+		max={scoreMax}
+		step={5}
+		disabled={petState === 'idle'}
+		hint={petState === 'idle' ? 'Always on from zero' : 'Drag to set when this pet appears'}
+		onchange={(value) => updateLevelMinScore(petState, value)}
+	/>
 	<PetVibeChips {petState} label={level.label} vibes={level.vibes} />
-	<p class="dash-muted">
-		{petState === 'idle'
-			? 'Always on from 0'
-			: pet.mode === 'custom'
-				? (pet.customName ?? 'Custom upload')
-				: 'Score or vibe triggers this pet'}
-	</p>
 	<div class="pet-slot-actions">
 		<label class="ghost-btn primary file-btn">
-			Upload
+			Upload custom sprite
 			<input type="file" accept="image/*" onchange={onUpload} />
 		</label>
 		{#if pet.mode === 'custom'}

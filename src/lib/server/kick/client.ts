@@ -1,0 +1,90 @@
+import { getKickApiBaseUrl } from '$lib/server/env';
+import type {
+	KickApiListResponse,
+	KickChannel,
+	KickEventSubscription,
+	KickLivestream,
+	KickUser
+} from '$lib/server/kick/types';
+
+async function kickFetch<T>(
+	path: string,
+	accessToken: string,
+	init?: RequestInit
+): Promise<T> {
+	const base = getKickApiBaseUrl().replace(/\/$/, '');
+	const response = await fetch(`${base}${path}`, {
+		...init,
+		headers: {
+			Accept: 'application/json',
+			'Content-Type': 'application/json',
+			Authorization: `Bearer ${accessToken}`,
+			...(init?.headers ?? {})
+		}
+	});
+
+	if (!response.ok) {
+		const body = await response.text();
+		throw new Error(`Kick API ${path} failed (${response.status}): ${body}`);
+	}
+
+	return (await response.json()) as T;
+}
+
+export async function fetchKickCurrentUser(accessToken: string): Promise<KickUser> {
+	const payload = await kickFetch<KickApiListResponse<KickUser>>('/public/v1/users', accessToken);
+	const user = payload.data?.[0];
+	if (!user) throw new Error('Kick user payload missing');
+	return user;
+}
+
+export async function fetchKickChannel(accessToken: string): Promise<KickChannel> {
+	const payload = await kickFetch<KickApiListResponse<KickChannel>>(
+		'/public/v1/channels',
+		accessToken
+	);
+	const channel = payload.data?.[0];
+	if (!channel) throw new Error('Kick channel payload missing');
+	return channel;
+}
+
+export async function fetchKickLivestreams(
+	accessToken: string,
+	broadcasterUserId: number
+): Promise<KickLivestream[]> {
+	const payload = await kickFetch<KickApiListResponse<KickLivestream>>(
+		`/public/v1/users/livestreams?user_id=${broadcasterUserId}`,
+		accessToken
+	);
+	return payload.data ?? [];
+}
+
+export async function subscribeKickChatEvents(
+	accessToken: string,
+	broadcasterUserId?: number
+): Promise<KickEventSubscription[]> {
+	const body: Record<string, unknown> = {
+		method: 'webhook',
+		events: [{ name: 'chat.message.sent', version: 1 }]
+	};
+	if (broadcasterUserId) body.broadcaster_user_id = broadcasterUserId;
+
+	const payload = await kickFetch<KickApiListResponse<KickEventSubscription>>(
+		'/public/v1/events/subscriptions',
+		accessToken,
+		{ method: 'POST', body: JSON.stringify(body) }
+	);
+	return payload.data ?? [];
+}
+
+export async function listKickEventSubscriptions(
+	accessToken: string,
+	broadcasterUserId?: number
+): Promise<KickEventSubscription[]> {
+	const query = broadcasterUserId ? `?broadcaster_user_id=${broadcasterUserId}` : '';
+	const payload = await kickFetch<KickApiListResponse<KickEventSubscription>>(
+		`/public/v1/events/subscriptions${query}`,
+		accessToken
+	);
+	return payload.data ?? [];
+}

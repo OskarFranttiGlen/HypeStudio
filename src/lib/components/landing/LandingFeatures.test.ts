@@ -8,9 +8,10 @@ describe('LandingFeatures', () => {
 
 		const features = screen.getByRole('region', { name: 'Features' });
 		expect(within(features).getAllByRole('article')).toHaveLength(4);
-		expect(within(features).getByRole('heading', { name: 'Hype Pet' })).toBeVisible();
-		expect(within(features).getByRole('heading', { name: 'Weighted Hype Engine' })).toBeVisible();
-		expect(within(features).getByRole('heading', { name: 'AI Sentiment' })).toBeVisible();
-		expect(within(features).getByRole('heading', { name: 'Clip Timestamps' })).toBeVisible();
+		expect(within(features).getByRole('heading', { name: 'Living overlay pet' })).toBeVisible();
+		expect(within(features).getByRole('heading', { name: 'Smart hype scoring' })).toBeVisible();
+		expect(within(features).getByRole('heading', { name: 'Instant vibe reads' })).toBeVisible();
+		expect(within(features).getByRole('heading', { name: 'Clip-ready moments' })).toBeVisible();
+		expect(features.textContent?.toLowerCase()).not.toContain('gemini');
 	});
 });

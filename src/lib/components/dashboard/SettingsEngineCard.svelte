@@ -1,4 +1,6 @@
 <script lang="ts">
+	import RangeControl from './RangeControl.svelte';
+	import ScoreSimulatorCard from './ScoreSimulatorCard.svelte';
 	import { studio } from './studio-store.svelte';
 
 	const roleFields: { key: keyof typeof studio.config.roleWeights; label: string }[] = [
@@ -16,75 +18,68 @@
 		{ key: 'raids', label: 'Raids' }
 	];
 
-	function onWindowInput(event: Event): void {
+	function onRoleWeight(key: keyof typeof studio.config.roleWeights, value: number): void {
 		studio.config = {
 			...studio.config,
-			windowSeconds: Number((event.currentTarget as HTMLInputElement).value)
+			roleWeights: { ...studio.config.roleWeights, [key]: value }
 		};
 	}
 
-	function onRoleWeight(key: keyof typeof studio.config.roleWeights, event: Event): void {
+	function onEventWeight(key: keyof typeof studio.config.eventWeights, value: number): void {
 		studio.config = {
 			...studio.config,
-			roleWeights: {
-				...studio.config.roleWeights,
-				[key]: Number((event.currentTarget as HTMLInputElement).value)
-			}
-		};
-	}
-
-	function onEventWeight(key: keyof typeof studio.config.eventWeights, event: Event): void {
-		studio.config = {
-			...studio.config,
-			eventWeights: {
-				...studio.config.eventWeights,
-				[key]: Number((event.currentTarget as HTMLInputElement).value)
-			}
+			eventWeights: { ...studio.config.eventWeights, [key]: value }
 		};
 	}
 </script>
 
+<ScoreSimulatorCard />
+
 <section class="dash-card">
 	<h2>Hype engine</h2>
-	<div class="field">
-		<label for="window-seconds">Rolling window (seconds)</label>
-		<input
-			id="window-seconds"
-			type="number"
-			min="5"
-			max="120"
-			value={studio.config.windowSeconds}
-			oninput={onWindowInput}
-		/>
-	</div>
-	<h3>Role weights</h3>
-	{#each roleFields as field (field.key)}
-		<div class="field">
-			<label for="role-{field.key}">{field.label}</label>
-			<input
-				id="role-{field.key}"
-				type="number"
-				min="0"
-				max="10"
-				step="0.1"
-				value={studio.config.roleWeights[field.key]}
-				oninput={(e) => onRoleWeight(field.key, e)}
-			/>
+	<p class="dash-muted">Most streamers can leave these on defaults.</p>
+	<RangeControl
+		id="window-seconds"
+		label="Chat memory window"
+		hint="How far back chat counts toward hype"
+		value={studio.config.windowSeconds}
+		min={10}
+		max={120}
+		step={5}
+		format={(value) => `${value}s`}
+		onchange={(value) => {
+			studio.config = { ...studio.config, windowSeconds: value };
+		}}
+	/>
+	<details class="settings-advanced">
+		<summary>Advanced weight tuning</summary>
+		<div class="settings-advanced-body">
+			<h3>Who counts more</h3>
+			{#each roleFields as field (field.key)}
+				<RangeControl
+					id="role-{field.key}"
+					label={field.label}
+					value={studio.config.roleWeights[field.key]}
+					min={0}
+					max={10}
+					step={0.5}
+					format={(value) => `${value.toFixed(1)}×`}
+					onchange={(value) => onRoleWeight(field.key, value)}
+				/>
+			{/each}
+			<h3>What counts more</h3>
+			{#each eventFields as field (field.key)}
+				<RangeControl
+					id="event-{field.key}"
+					label={field.label}
+					value={studio.config.eventWeights[field.key]}
+					min={0}
+					max={10}
+					step={0.5}
+					format={(value) => `${value.toFixed(1)}×`}
+					onchange={(value) => onEventWeight(field.key, value)}
+				/>
+			{/each}
 		</div>
-	{/each}
-	<h3>Event weights</h3>
-	{#each eventFields as field (field.key)}
-		<div class="field">
-			<label for="event-{field.key}">{field.label}</label>
-			<input
-				id="event-{field.key}"
-				type="number"
-				min="0"
-				max="10"
-				step="0.5"
-				value={studio.config.eventWeights[field.key]}
-				oninput={(e) => onEventWeight(field.key, e)}
-			/>
-		</div>
-	{/each}
+	</details>
 </section>

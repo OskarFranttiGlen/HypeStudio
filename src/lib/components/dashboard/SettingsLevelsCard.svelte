@@ -1,83 +1,82 @@
 <script lang="ts">
 	import HypeStateIcon from './HypeStateIcon.svelte';
-	import { HYPE_STATES, cloneConfig, validateLevelThresholds, type HypeState } from './studio-config';
-	import { currentHypeState, flashSaved, studio } from './studio-store.svelte';
+	import RangeControl from './RangeControl.svelte';
 	import ScoreSimulatorCard from './ScoreSimulatorCard.svelte';
-
-	let draft = $state(cloneConfig(studio.config.levels));
-	let errors = $state<string[]>([]);
+	import {
+		applyHypePreset,
+		HYPE_PRESET_OPTIONS,
+		HYPE_STATES,
+		type HypePreset,
+		type HypeState
+	} from './studio-config';
+	import { currentHypeState, studio, updateLevelMinScore } from './studio-store.svelte';
 
 	const previewState = $derived(currentHypeState());
 	const previewLevel = $derived(studio.config.levels[previewState]);
+	const scoreMax = $derived(Math.max(300, studio.config.levels.feral.minScore + 40));
+	let activePreset = $state<HypePreset>('default');
 
-	function patchDraft(
-		state: HypeState,
-		field: 'label' | 'hint' | 'minScore',
-		value: string | number
-	): void {
-		draft = {
-			...draft,
-			[state]: {
-				...draft[state],
-				[field]: field === 'minScore' ? Number(value) : value,
-				...(state === 'idle' && field === 'minScore' ? { minScore: 0 } : {})
-			}
+	function applyPreset(preset: HypePreset): void {
+		activePreset = preset;
+		studio.config = {
+			...studio.config,
+			levels: applyHypePreset(studio.config.levels, preset)
 		};
+		studio.levelErrors = [];
 	}
 
-	function apply(): void {
-		const check = validateLevelThresholds(draft);
-		errors = check.errors;
-		if (!check.ok) return;
-		studio.config = { ...studio.config, levels: cloneConfig(draft) };
-		studio.levelErrors = [];
-		flashSaved();
+	function onThreshold(state: HypeState, value: number): void {
+		activePreset = 'default';
+		updateLevelMinScore(state, value);
 	}
 </script>
 
 <section class="dash-card">
-	<h2>Hype levels</h2>
+	<h2>Hype sensitivity</h2>
+	<p class="dash-muted">Defaults work for most streams. Pick a vibe preset or drag the bars.</p>
+	<div class="preset-row" role="group" aria-label="Hype presets">
+		{#each HYPE_PRESET_OPTIONS as preset (preset.id)}
+			<button
+				type="button"
+				class="preset-chip"
+				class:preset-chip-active={activePreset === preset.id}
+				aria-pressed={activePreset === preset.id}
+				onclick={() => applyPreset(preset.id)}
+			>
+				<strong>{preset.label}</strong>
+				<span>{preset.hint}</span>
+			</button>
+		{/each}
+	</div>
 	<p class="dash-muted level-preview">
-		Live preview:
+		Preview:
 		<HypeStateIcon state={previewState} size={16} />
-		{previewLevel.label} @ score {studio.sessionScore}
+		{previewLevel.label} @ {studio.sessionScore}
 	</p>
-	<div class="level-table">
+	<div class="level-sliders">
 		{#each HYPE_STATES as state (state)}
-			<div class="level-row">
-				<span>{state}</span>
+			<div class="level-slider-row">
 				<HypeStateIcon {state} size={18} />
-				<input
-					aria-label="{state} label"
-					value={draft[state].label}
-					oninput={(e) => patchDraft(state, 'label', e.currentTarget.value)}
-				/>
-				<input
-					aria-label="{state} hint"
-					value={draft[state].hint}
-					oninput={(e) => patchDraft(state, 'hint', e.currentTarget.value)}
-				/>
-				<input
-					type="number"
-					min="0"
+				<RangeControl
+					id="level-{state}"
+					label="{studio.config.levels[state].label} from score"
+					value={studio.config.levels[state].minScore}
+					min={0}
+					max={scoreMax}
+					step={5}
 					disabled={state === 'idle'}
-					aria-label="{state} minimum score"
-					value={draft[state].minScore}
-					oninput={(e) => patchDraft(state, 'minScore', e.currentTarget.value)}
+					onchange={(value) => onThreshold(state, value)}
 				/>
 			</div>
 		{/each}
 	</div>
-	{#if errors.length}
+	{#if studio.levelErrors.length}
 		<ul class="error-list">
-			{#each errors as error, i (i)}
+			{#each studio.levelErrors as error, i (i)}
 				<li>{error}</li>
 			{/each}
 		</ul>
 	{/if}
-	<div class="dash-actions">
-		<button type="button" class="primary" onclick={apply}>Apply thresholds</button>
-	</div>
 </section>
 
 <ScoreSimulatorCard />

@@ -7,7 +7,9 @@ import {
 	resolveHypeState,
 	resolvePetState,
 	validateLevelThresholds,
-	validateLevelVibes
+	validateLevelVibes,
+	applyHypePreset,
+	hypePresetScores
 } from './studio-config';
 
 describe('validateLevelThresholds', () => {
@@ -89,6 +91,15 @@ describe('resolveHypeState', () => {
 		tuned.feral.minScore = 150;
 		expect(resolveHypeState(60, tuned)).toBe('active');
 		expect(resolveHypeState(120, tuned)).toBe('hyped');
+	});
+});
+
+describe('hype presets', () => {
+	it('applies relaxed and sensitive score ladders', () => {
+		const base = createDefaultConfig().levels;
+		expect(applyHypePreset(base, 'relaxed').feral.minScore).toBe(240);
+		expect(applyHypePreset(base, 'sensitive').active.minScore).toBe(10);
+		expect(hypePresetScores('default').hyped).toBe(60);
 	});
 });
 

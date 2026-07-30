@@ -2,9 +2,36 @@
 
 Migrations, edge functions, and config for the Hype Studio backend.
 
-- `migrations/` — numbered SQL migrations (see `docs/DATABASE.md`)
-- `functions/` — Deno edge functions:
-  - `chat-ingest/` — receives KICK chat webhooks, computes hype_score
-  - `sentiment-analyze/` — calls Gemini 2.5 Flash Lite on hype spikes
+## Migrations
 
-Not yet implemented. See `docs/ROADMAP.md`.
+Apply locally:
+
+```bash
+npm run supabase:start
+npm run supabase:reset
+```
+
+Push to remote:
+
+```bash
+npm run supabase:push
+```
+
+Key tables: `users`, `channels`, `sessions`, `messages`, `hype_scores`, `hype_states`.
+
+Migration `0004_auth_bridge.sql` links `channels.auth_user_id` → `auth.users` and fixes RLS ownership checks.
+
+## Chat ingest
+
+1. Streamer signs in with Kick (`custom:kick`, scopes include `events:subscribe`).
+2. Callback provisions `users` + `channels`, subscribes to `chat.message.sent`, starts session if live.
+3. Kick POSTs webhooks to **`/api/webhooks/kick`** (SvelteKit) or deploy **`functions/chat-ingest`** as a public proxy.
+4. Ingest upserts chat authors, stores `messages`, recomputes weighted hype score, upserts `hype_states` (Realtime).
+
+For local dev, expose the app with Cloudflare Tunnel/ngrok and set the Kick developer webhook URL.
+
+## Edge functions
+
+- `chat-ingest/` — forwards webhook payloads to the SvelteKit ingest route (uses service role env on Supabase).
+
+`sentiment-analyze/` — planned (Gemini on hype spikes).

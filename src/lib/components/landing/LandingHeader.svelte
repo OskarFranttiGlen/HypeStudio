@@ -1,11 +1,20 @@
 <script lang="ts">
 	import logo from '$lib/assets/logo.svg';
+	import OAuthSignInForm from '$lib/components/auth/OAuthSignInForm.svelte';
+
+	interface OAuthResult {
+		ok: boolean;
+		error: string | null;
+		url: string | null;
+	}
 
 	interface Props {
 		isSignedIn: boolean;
+		callbackUrl: string;
+		form?: OAuthResult | null;
 	}
 
-	let { isSignedIn }: Props = $props();
+	let { isSignedIn, callbackUrl, form = null }: Props = $props();
 </script>
 
 <header class="header">
@@ -13,11 +22,10 @@
 		<img src={logo} alt="Hype Studio" width="2400" height="1309" />
 	</a>
 	<nav class="header-nav" aria-label="Primary">
-		<a href="/docs/ARCHITECTURE">Docs</a>
-		<a href="/docs/ROADMAP">Roadmap</a>
-		<a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a>
 		{#if isSignedIn}
 			<a class="nav-cta" href="/dashboard">Dashboard</a>
+		{:else}
+			<OAuthSignInForm {callbackUrl} {form} compact />
 		{/if}
 	</nav>
 </header>

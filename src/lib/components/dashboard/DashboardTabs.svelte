@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { LayoutDashboard, Settings, UserRound } from '@lucide/svelte';
+	import { ChartColumn, Clapperboard, LayoutDashboard, Settings, UserRound } from '@lucide/svelte';
 
-	type TabId = 'overview' | 'settings' | 'profile';
+	type TabId = 'overview' | 'studio' | 'analytics' | 'settings' | 'profile';
 
 	interface Props {
 		current: TabId;
@@ -11,6 +11,8 @@
 
 	const tabs = [
 		{ id: 'overview' as const, href: '/dashboard', label: 'Overview', Icon: LayoutDashboard },
+		{ id: 'studio' as const, href: '/dashboard/studio', label: 'Studio', Icon: Clapperboard },
+		{ id: 'analytics' as const, href: '/dashboard/analytics', label: 'Analytics', Icon: ChartColumn },
 		{ id: 'settings' as const, href: '/dashboard/settings', label: 'Settings', Icon: Settings },
 		{ id: 'profile' as const, href: '/dashboard/profile', label: 'Profile', Icon: UserRound }
 	];
