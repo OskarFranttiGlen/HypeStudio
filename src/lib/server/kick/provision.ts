@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '$lib/database.types';
+import { encryptToken } from '$lib/server/crypto/token-cipher';
 import {
 	fetchKickChannel,
 	fetchKickCurrentUser,
@@ -70,7 +71,7 @@ export async function provisionStreamerFromAuth(
 				owner_user_id: kickUserId,
 				username: channelSlug,
 				auth_user_id: user.id,
-				kick_access_token: accessToken
+				kick_access_token: accessToken ? encryptToken(accessToken) : null
 			},
 			{ onConflict: 'kick_channel_id' }
 		)
