@@ -51,7 +51,12 @@
 				{exported === editor.id ? 'Sent ✓' : editor.label}
 			</button>
 		{/each}
-		<button type="button" class="clip-vod-btn" onclick={openVod} aria-label="Open VOD at {clip.minuteLabel}">
+		<button
+			type="button"
+			class="clip-vod-btn"
+			onclick={openVod}
+			aria-label="Open VOD at {clip.minuteLabel}"
+		>
 			<ExternalLink size={13} strokeWidth={2.25} aria-hidden="true" />
 			VOD
 		</button>

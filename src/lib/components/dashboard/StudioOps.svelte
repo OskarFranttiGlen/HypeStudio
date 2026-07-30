@@ -1,7 +1,15 @@
 <script lang="ts">
 	import ClipRow from './ClipRow.svelte';
 	import DashboardPageShell from './DashboardPageShell.svelte';
-	import { dashboardMock } from './mock-data';
+	import { dashboardMock, type ClipSuggestion } from './mock-data';
+
+	interface Props {
+		clips?: ClipSuggestion[] | null;
+	}
+
+	let { clips = null }: Props = $props();
+
+	const resolvedClips = $derived(clips && clips.length > 0 ? clips : dashboardMock.clips);
 </script>
 
 <DashboardPageShell
@@ -11,10 +19,14 @@
 >
 	<section class="dash-card" aria-label="Clip suggestions">
 		<h2>Clip suggestions</h2>
-		<ul class="clip-rows">
-			{#each dashboardMock.clips as clip (clip.id)}
-				<ClipRow {clip} />
-			{/each}
-		</ul>
+		{#if resolvedClips.length > 0}
+			<ul class="clip-rows">
+				{#each resolvedClips as clip (clip.id)}
+					<ClipRow {clip} />
+				{/each}
+			</ul>
+		{:else}
+			<p class="dash-muted">No clip spikes yet this session — clips appear when hype peaks.</p>
+		{/if}
 	</section>
 </DashboardPageShell>

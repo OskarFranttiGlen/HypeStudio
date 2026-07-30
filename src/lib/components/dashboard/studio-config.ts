@@ -2,12 +2,7 @@ export type HypeState = 'idle' | 'active' | 'hyped' | 'feral';
 
 export type ChatSentiment = 'hyped' | 'positive' | 'neutral' | 'angry' | 'negative';
 
-export const HYPE_STATES: readonly HypeState[] = [
-	'idle',
-	'active',
-	'hyped',
-	'feral'
-] as const;
+export const HYPE_STATES: readonly HypeState[] = ['idle', 'active', 'hyped', 'feral'] as const;
 
 export const CHAT_SENTIMENTS: readonly ChatSentiment[] = [
 	'hyped',

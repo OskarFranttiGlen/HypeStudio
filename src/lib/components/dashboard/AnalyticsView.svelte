@@ -4,7 +4,28 @@
 	import PeakMomentsCard from './PeakMomentsCard.svelte';
 	import ProfileSessionsCard from './ProfileSessionsCard.svelte';
 	import SessionStats from './SessionStats.svelte';
-	import { dashboardMock } from './mock-data';
+	import {
+		dashboardMock,
+		type PastSession,
+		type SessionStat,
+		type TimelinePoint
+	} from './mock-data';
+
+	interface Props {
+		timeline?: TimelinePoint[] | null;
+		stats?: SessionStat[] | null;
+		pastSessions?: PastSession[];
+	}
+
+	let { timeline = null, stats = null, pastSessions = [] }: Props = $props();
+
+	const resolvedTimeline = $derived(
+		timeline && timeline.length > 0 ? timeline : dashboardMock.timeline
+	);
+	const resolvedStats = $derived(stats && stats.length > 0 ? stats : dashboardMock.stats);
+	const resolvedSessions = $derived(
+		pastSessions.length > 0 ? pastSessions : dashboardMock.pastSessions
+	);
 </script>
 
 <DashboardPageShell
@@ -12,10 +33,10 @@
 	title="Analytics"
 	lead="Performance trends across all sessions — peaks, scores, and clip history."
 >
-	<SessionStats stats={dashboardMock.stats} />
+	<SessionStats stats={resolvedStats} />
 	<div class="dash-grid">
-		<PeakMomentsCard timeline={dashboardMock.timeline} />
-		<HypeScoreChartCard timeline={dashboardMock.timeline} />
+		<PeakMomentsCard timeline={resolvedTimeline} />
+		<HypeScoreChartCard timeline={resolvedTimeline} />
 	</div>
-	<ProfileSessionsCard sessions={dashboardMock.pastSessions} />
+	<ProfileSessionsCard sessions={resolvedSessions} />
 </DashboardPageShell>

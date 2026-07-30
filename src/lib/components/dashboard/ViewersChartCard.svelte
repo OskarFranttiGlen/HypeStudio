@@ -24,7 +24,7 @@
 	<p class="dash-muted">Audience curve this session.</p>
 	<svg class="panel-chart" viewBox="0 0 {w} {h}" role="group" aria-label="Viewers chart">
 		<path class="stat-area" d={area} />
-		<polyline class="stat-line" points={points} fill="none" />
+		<polyline class="stat-line" {points} fill="none" />
 		{#each coords as point (point.index)}
 			<circle
 				class="chart-hit"

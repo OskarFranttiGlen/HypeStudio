@@ -84,7 +84,8 @@ export const dashboardMock: DashboardMock = {
 	followersLabel: '2.4M',
 	joinedLabel: 'Mar 2024',
 	sessionId: '8f429a1a-3e28-4fbb-9c12-demo0001',
-	overlayUrl: 'https://hypestudio.app/overlay/8f429a1a-3e28-4fbb-9c12-demo0001',
+	overlayUrl:
+		'http://localhost:5173/overlay/00000000-0000-4000-8000-000000000001?pos=br&scale=1&opacity=1',
 	live: true,
 	stats: [
 		{
@@ -220,10 +221,7 @@ export const dashboardMock: DashboardMock = {
 	]
 };
 
-export function peakMoments(
-	timeline: TimelinePoint[],
-	limit = 3
-): TimelinePoint[] {
+export function peakMoments(timeline: TimelinePoint[], limit = 3): TimelinePoint[] {
 	return [...timeline]
 		.filter((p) => p.state === 'hyped' || p.state === 'feral')
 		.sort((a, b) => b.score - a.score)

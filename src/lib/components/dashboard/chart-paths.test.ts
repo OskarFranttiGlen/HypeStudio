@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	normalizeBars,
-	sparkAreaPath,
-	sparklineCoords,
-	sparklinePoints
-} from './chart-paths';
+import { normalizeBars, sparkAreaPath, sparklineCoords, sparklinePoints } from './chart-paths';
 
 describe('sparklinePoints', () => {
 	it('maps values into viewBox coordinates', () => {

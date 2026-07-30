@@ -1,5 +1,10 @@
 <script lang="ts">
-	import { CHAT_SENTIMENTS, HYPE_STATES, type ChatSentiment, type HypeState } from './studio-config';
+	import {
+		CHAT_SENTIMENTS,
+		HYPE_STATES,
+		type ChatSentiment,
+		type HypeState
+	} from './studio-config';
 	import { studio, toggleLevelVibe } from './studio-store.svelte';
 
 	interface Props {

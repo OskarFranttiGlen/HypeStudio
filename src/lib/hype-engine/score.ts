@@ -1,9 +1,4 @@
-export type ChatAuthorRole =
-	| 'broadcaster'
-	| 'moderator'
-	| 'vip'
-	| 'subscriber'
-	| 'viewer';
+export type ChatAuthorRole = 'broadcaster' | 'moderator' | 'vip' | 'subscriber' | 'viewer';
 
 export interface MessageWeightInput {
 	createdAt: Date;
@@ -80,7 +75,10 @@ export function messageWeight(input: MessageWeightInput): number {
 	return roleWeight * subBoost * verifiedBoost * tenure * recency;
 }
 
-export function resolveScoreState(score: number, thresholds: HypeThresholds = DEFAULT_THRESHOLDS): 'idle' | 'active' | 'hyped' | 'feral' {
+export function resolveScoreState(
+	score: number,
+	thresholds: HypeThresholds = DEFAULT_THRESHOLDS
+): 'idle' | 'active' | 'hyped' | 'feral' {
 	if (score >= thresholds.t3) return 'feral';
 	if (score >= thresholds.t2) return 'hyped';
 	if (score >= thresholds.t1) return 'active';

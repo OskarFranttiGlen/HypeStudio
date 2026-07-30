@@ -93,8 +93,7 @@ export async function provisionStreamerFromAuth(
 				const createdSub = created.find(
 					(sub) => sub.name === 'chat.message.sent' || sub.event === 'chat.message.sent'
 				);
-				webhookSubscriptionId =
-					createdSub?.subscription_id ?? createdSub?.id ?? null;
+				webhookSubscriptionId = createdSub?.subscription_id ?? createdSub?.id ?? null;
 			}
 			if (webhookSubscriptionId) {
 				await supabase
@@ -107,7 +106,12 @@ export async function provisionStreamerFromAuth(
 		}
 	}
 
-	const activeSessionId = await ensureActiveSession(supabase, channelId, accessToken, Number(channelId));
+	const activeSessionId = await ensureActiveSession(
+		supabase,
+		channelId,
+		accessToken,
+		Number(channelId)
+	);
 
 	return {
 		kickUserId,

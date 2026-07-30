@@ -7,11 +7,7 @@ import type {
 	KickUser
 } from '$lib/server/kick/types';
 
-async function kickFetch<T>(
-	path: string,
-	accessToken: string,
-	init?: RequestInit
-): Promise<T> {
+async function kickFetch<T>(path: string, accessToken: string, init?: RequestInit): Promise<T> {
 	const base = getKickApiBaseUrl().replace(/\/$/, '');
 	const response = await fetch(`${base}${path}`, {
 		...init,

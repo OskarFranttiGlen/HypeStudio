@@ -27,9 +27,9 @@ describe('SettingsPetsCard', () => {
 		const hypedGroup = screen.getByRole('group', { name: 'Hyped chat vibe tags' });
 		const feralGroup = screen.getByRole('group', { name: 'Feral chat vibe tags' });
 		expect(hypedGroup).toBeVisible();
-		expect(
-			hypedGroup.querySelector('button[aria-pressed="true"]')?.textContent?.trim()
-		).toBe('hyped');
+		expect(hypedGroup.querySelector('button[aria-pressed="true"]')?.textContent?.trim()).toBe(
+			'hyped'
+		);
 		expect(feralGroup.querySelectorAll('button[aria-pressed="true"]')).toHaveLength(2);
 	});
 
@@ -48,7 +48,9 @@ describe('SettingsPetsCard', () => {
 		render(SettingsPetsCard);
 
 		const activeGroup = screen.getByRole('group', { name: 'Active chat vibe tags' });
-		const positiveChip = activeGroup.querySelector('button[aria-pressed="true"]') as HTMLButtonElement;
+		const positiveChip = activeGroup.querySelector(
+			'button[aria-pressed="true"]'
+		) as HTMLButtonElement;
 		expect(positiveChip.textContent?.trim()).toBe('positive');
 
 		await fireEvent.click(positiveChip);
@@ -61,7 +63,9 @@ describe('SettingsPetsCard', () => {
 
 		const activeGroup = screen.getByRole('group', { name: 'Active chat vibe tags' });
 		await fireEvent.click(
-			Array.from(activeGroup.querySelectorAll('button')).find((btn) => btn.textContent?.trim() === 'hyped')!
+			Array.from(activeGroup.querySelectorAll('button')).find(
+				(btn) => btn.textContent?.trim() === 'hyped'
+			)!
 		);
 
 		expect(studio.config.levels.active.vibes).not.toContain('hyped');

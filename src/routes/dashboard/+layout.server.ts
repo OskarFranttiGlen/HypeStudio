@@ -1,11 +1,11 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import {
-	createDevBypassUser,
-	DEV_BYPASS_OVERLAY_SESSION_ID,
-	isAuthBypassEnabled
-} from '$lib/server/auth-bypass';
+import { buildOverlayUrl } from '$lib/overlay/params';
+import { DEV_OVERLAY_USER_ID } from '$lib/overlay/session';
+import { createDevBypassUser, isAuthBypassEnabled } from '$lib/server/auth-bypass';
 import { getPublicAppUrl } from '$lib/server/env';
+import { loadActiveSessionMetrics } from '$lib/server/session-metrics';
+import { createDefaultConfig } from '$lib/components/dashboard/studio-config';
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
 	const authBypass = isAuthBypassEnabled();
@@ -17,15 +17,21 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 		throw redirect(303, `/?next=${encodeURIComponent(url.pathname)}`);
 	}
 
+	const defaults = createDefaultConfig().overlay;
+	const base = getPublicAppUrl();
+
 	if (authBypass && !user) {
+		const bypassUser = createDevBypassUser();
 		return {
-			user: createDevBypassUser(),
+			user: bypassUser,
 			channel: null,
 			activeSession: null,
 			hypeState: null,
-			overlayUrl: `${getPublicAppUrl()}/overlay/${DEV_BYPASS_OVERLAY_SESSION_ID}`,
+			overlayUrl: buildOverlayUrl(base, DEV_OVERLAY_USER_ID, defaults),
+			overlayUserId: DEV_OVERLAY_USER_ID,
 			provisionError: null,
-			authBypass: true
+			authBypass: true,
+			metrics: null
 		};
 	}
 
@@ -56,15 +62,17 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 				.maybeSingle()
 		: { data: null };
 
+	const metrics = await loadActiveSessionMetrics(locals.supabase, activeSession ?? null);
+
 	return {
 		user: resolvedUser,
 		channel,
 		activeSession,
 		hypeState,
-		overlayUrl: activeSession
-			? `${getPublicAppUrl()}/overlay/${activeSession.overlay_session_id}`
-			: null,
+		overlayUrl: buildOverlayUrl(base, resolvedUser.id, defaults),
+		overlayUserId: resolvedUser.id,
 		provisionError: url.searchParams.get('error'),
-		authBypass: false
+		authBypass: false,
+		metrics
 	};
 };

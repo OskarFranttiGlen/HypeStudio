@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	allHypeStatesHaveIconIds,
-	hypeStateIconIds,
-	iconIdForHypeState
-} from './hype-state-icons';
+import { allHypeStatesHaveIconIds, hypeStateIconIds, iconIdForHypeState } from './hype-state-icons';
 import { HYPE_STATES } from './studio-config';
 
 describe('hypeStateIconIds', () => {

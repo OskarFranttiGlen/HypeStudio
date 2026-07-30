@@ -21,11 +21,7 @@
 
 <nav class="settings-subnav" aria-label="Settings sections">
 	{#each sections as item (item.id)}
-		<button
-			type="button"
-			aria-current={section === item.id}
-			onclick={() => onselect(item.id)}
-		>
+		<button type="button" aria-current={section === item.id} onclick={() => onselect(item.id)}>
 			<item.Icon size={14} strokeWidth={2.25} aria-hidden="true" />
 			{item.label}
 		</button>

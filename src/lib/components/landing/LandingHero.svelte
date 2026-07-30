@@ -18,14 +18,7 @@
 		authBypass?: boolean;
 	}
 
-	let {
-		session,
-		user,
-		form,
-		callbackUrl,
-		authError = null,
-		authBypass = false
-	}: Props = $props();
+	let { session, user, form, callbackUrl, authError = null, authBypass = false }: Props = $props();
 </script>
 
 <section class="hero">

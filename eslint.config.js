@@ -42,9 +42,11 @@ export default ts.config(
 			'build/',
 			'coverage/',
 			'.svelte-kit/',
+			'.vercel/',
 			'node_modules/',
 			'supabase/functions/',
 			'scripts/',
+			'HypeStudio/',
 			'src/lib/assets/logo.svg'
 		]
 	}

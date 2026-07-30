@@ -12,5 +12,5 @@
 	title="Settings"
 	lead="Customize pets, hype levels, overlay behavior, and engine tuning."
 >
-	<SettingsPanels overlayUrl={data.overlayUrl} />
+	<SettingsPanels overlayUserId={data.overlayUserId} />
 </DashboardPageShell>

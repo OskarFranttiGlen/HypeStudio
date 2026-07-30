@@ -5,14 +5,13 @@
 	import SettingsPetsCard from './SettingsPetsCard.svelte';
 	import SettingsSubnav, { type SettingsSection } from './SettingsSubnav.svelte';
 	import SettingsTogglesCard from './SettingsTogglesCard.svelte';
-	import { dashboardMock } from './mock-data';
 	import { resetConfig, studio } from './studio-store.svelte';
 
 	interface Props {
-		overlayUrl?: string | null;
+		overlayUserId?: string | null;
 	}
 
-	let { overlayUrl = null }: Props = $props();
+	let { overlayUserId = null }: Props = $props();
 
 	let section = $state<SettingsSection>('pets');
 </script>
@@ -37,7 +36,7 @@
 {:else if section === 'engine'}
 	<SettingsEngineCard />
 {:else if section === 'overlay'}
-	<SettingsOverlayCard overlayUrl={overlayUrl ?? dashboardMock.overlayUrl} />
+	<SettingsOverlayCard {overlayUserId} />
 {:else}
 	<SettingsTogglesCard />
 {/if}

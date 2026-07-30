@@ -28,8 +28,8 @@
 	{/if}
 	<p class="hint">
 		Provider name <code>custom:kick</code> must match Supabase (Auth → Providers → Custom
-		Providers). Set <strong>UserInfo URL</strong> to <code>{userinfoUrl}</code> — must be
-		publicly reachable (tunnel for local dev). Without this, sign-in fails with
+		Providers). Set <strong>UserInfo URL</strong> to <code>{userinfoUrl}</code> — must be publicly
+		reachable (tunnel for local dev). Without this, sign-in fails with
 		<code>missing provider id</code>.
 	</p>
 </main>

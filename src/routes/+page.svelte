@@ -20,11 +20,7 @@
 </svelte:head>
 
 <div class="landing-page">
-	<LandingHeader
-		isSignedIn={Boolean(data.session) || data.authBypass}
-		{callbackUrl}
-		{form}
-	/>
+	<LandingHeader isSignedIn={Boolean(data.session) || data.authBypass} {callbackUrl} {form} />
 	<main>
 		<LandingHero
 			session={data.session}

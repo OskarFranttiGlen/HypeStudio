@@ -1,12 +1,7 @@
 <script lang="ts">
 	import { Clapperboard, Clock3, Eye, Flame } from '@lucide/svelte';
 	import ChartTip from './ChartTip.svelte';
-	import {
-		normalizeBars,
-		sparkAreaPath,
-		sparklineCoords,
-		sparklinePoints
-	} from './chart-paths';
+	import { normalizeBars, sparkAreaPath, sparklineCoords, sparklinePoints } from './chart-paths';
 	import type { SessionStat } from './mock-data';
 
 	interface Props {
@@ -41,7 +36,12 @@
 			<p class="stat-label">{stat.label}</p>
 			<strong>{stat.value}</strong>
 			<p class="dash-muted">{stat.hint}</p>
-			<svg class="stat-chart" viewBox="0 0 {width} {height}" role="group" aria-label="{stat.label} trend">
+			<svg
+				class="stat-chart"
+				viewBox="0 0 {width} {height}"
+				role="group"
+				aria-label="{stat.label} trend"
+			>
 				{#if stat.chart === 'area'}
 					<path class="stat-area" d={area} />
 					<polyline class="stat-line" points={pts} fill="none" />

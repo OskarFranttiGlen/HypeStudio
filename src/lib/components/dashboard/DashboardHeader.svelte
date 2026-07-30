@@ -7,22 +7,13 @@
 	type SessionStatus = 'bypass' | 'live' | 'offline';
 
 	interface Props {
-		streamer: string;
-		channel: string;
 		live: boolean;
 		viewers?: string | null;
 		sessionStatus?: SessionStatus;
 		clipsReady?: number | null;
 	}
 
-	let {
-		streamer,
-		channel,
-		live,
-		viewers = null,
-		sessionStatus = 'offline',
-		clipsReady = null
-	}: Props = $props();
+	let { live, viewers = null, sessionStatus = 'offline', clipsReady = null }: Props = $props();
 
 	const statusMeta = $derived(
 		sessionStatus === 'bypass'
@@ -47,15 +38,9 @@
 </script>
 
 <header class="dash-header">
-	<div class="dash-brand-block">
-		<a class="dash-brand" href="/" aria-label="Hype Studio home">
-			<img src={logo} alt="Hype Studio" width="2400" height="1309" />
-		</a>
-		<div class="dash-brand-meta">
-			<strong>{streamer}</strong>
-			<span>@{channel}</span>
-		</div>
-	</div>
+	<a class="dash-brand" href="/" aria-label="Hype Studio home">
+		<img src={logo} alt="Hype Studio" width="2400" height="1309" />
+	</a>
 	<div class="dash-nav">
 		{#if onStudio && clipsReady !== null}
 			<span class="dash-clips" aria-label="{clipsReady} clips ready">

@@ -5,7 +5,9 @@
 
 	let { children } = $props();
 
-	const showFooter = $derived(!page.url.pathname.startsWith('/dashboard'));
+	const showFooter = $derived(
+		!page.url.pathname.startsWith('/dashboard') && !page.url.pathname.startsWith('/overlay')
+	);
 </script>
 
 <div class="app-shell">

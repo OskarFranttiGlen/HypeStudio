@@ -12,7 +12,12 @@
 	const tabs = [
 		{ id: 'overview' as const, href: '/dashboard', label: 'Overview', Icon: LayoutDashboard },
 		{ id: 'studio' as const, href: '/dashboard/studio', label: 'Studio', Icon: Clapperboard },
-		{ id: 'analytics' as const, href: '/dashboard/analytics', label: 'Analytics', Icon: ChartColumn },
+		{
+			id: 'analytics' as const,
+			href: '/dashboard/analytics',
+			label: 'Analytics',
+			Icon: ChartColumn
+		},
 		{ id: 'settings' as const, href: '/dashboard/settings', label: 'Settings', Icon: Settings },
 		{ id: 'profile' as const, href: '/dashboard/profile', label: 'Profile', Icon: UserRound }
 	];

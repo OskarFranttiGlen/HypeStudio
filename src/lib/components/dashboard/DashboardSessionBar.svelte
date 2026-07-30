@@ -14,7 +14,13 @@
 		provisionError: string | null;
 	}
 
-	let { channelSlug, overlayUrl = dashboardMock.overlayUrl, activeSession, hypeState, provisionError }: Props = $props();
+	let {
+		channelSlug,
+		overlayUrl = dashboardMock.overlayUrl,
+		activeSession,
+		hypeState,
+		provisionError
+	}: Props = $props();
 	let busy = $state(false);
 	let message = $state('');
 
@@ -57,10 +63,20 @@
 		{/if}
 	</p>
 	<div class="dash-actions">
-		<button type="button" class="primary" disabled={busy} onclick={() => callSessionApi('/api/sessions/start')}>
+		<button
+			type="button"
+			class="primary"
+			disabled={busy}
+			onclick={() => callSessionApi('/api/sessions/start')}
+		>
 			Start session
 		</button>
-		<button type="button" class="ghost-btn" disabled={busy || !activeSession} onclick={() => callSessionApi('/api/sessions/end')}>
+		<button
+			type="button"
+			class="ghost-btn"
+			disabled={busy || !activeSession}
+			onclick={() => callSessionApi('/api/sessions/end')}
+		>
 			End session
 		</button>
 	</div>

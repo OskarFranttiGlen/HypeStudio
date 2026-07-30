@@ -8,15 +8,15 @@ KICK OAuth 2.1 (custom provider — not standard OIDC). OAuth host: **id.kick.co
 
 Configure in Supabase Dashboard → Auth → Providers → Custom Providers.
 
-| Field | Value |
-| --- | --- |
-| Identifier | `custom:kick` |
-| Authorization URL | `https://id.kick.com/oauth/authorize` |
-| Token URL | `https://id.kick.com/oauth/token` |
-| **UserInfo URL** | `https://YOUR-PUBLIC-APP-URL/api/auth/kick/userinfo` |
-| PKCE | Enabled |
-| Email optional | Enabled (Kick may omit email) |
-| Scopes | `user:read channel:read chat:read events:subscribe` |
+| Field             | Value                                                |
+| ----------------- | ---------------------------------------------------- |
+| Identifier        | `custom:kick`                                        |
+| Authorization URL | `https://id.kick.com/oauth/authorize`                |
+| Token URL         | `https://id.kick.com/oauth/token`                    |
+| **UserInfo URL**  | `https://YOUR-PUBLIC-APP-URL/api/auth/kick/userinfo` |
+| PKCE              | Enabled                                              |
+| Email optional    | Enabled (Kick may omit email)                        |
+| Scopes            | `user:read channel:read chat:read events:subscribe`  |
 
 ### Why the userinfo proxy?
 
@@ -52,12 +52,12 @@ Kick developer portal redirect URI remains the Supabase callback:
 
 ## App routes
 
-| Route | Purpose |
-| --- | --- |
-| `/` | Sign in with Kick |
-| `/auth/callback` | Exchange code, provision channel |
-| `/auth/logout` | Sign out |
-| `/api/auth/kick/userinfo` | Supabase userinfo shim (public) |
+| Route                     | Purpose                          |
+| ------------------------- | -------------------------------- |
+| `/`                       | Sign in with Kick                |
+| `/auth/callback`          | Exchange code, provision channel |
+| `/auth/logout`            | Sign out                         |
+| `/api/auth/kick/userinfo` | Supabase userinfo shim (public)  |
 
 ## Error: missing provider id
 

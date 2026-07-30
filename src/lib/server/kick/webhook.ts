@@ -6,7 +6,8 @@ export function parseKickWebhookHeaders(headers: Headers): KickWebhookHeaders | 
 	const eventType = headers.get('kick-event-type') ?? headers.get('Kick-Event-Type');
 	const eventVersion = headers.get('kick-event-version') ?? headers.get('Kick-Event-Version');
 	const messageId = headers.get('kick-event-message-id') ?? headers.get('Kick-Event-Message-Id');
-	const timestamp = headers.get('kick-event-message-timestamp') ?? headers.get('Kick-Event-Message-Timestamp');
+	const timestamp =
+		headers.get('kick-event-message-timestamp') ?? headers.get('Kick-Event-Message-Timestamp');
 	const signature = headers.get('kick-event-signature') ?? headers.get('Kick-Event-Signature');
 
 	if (!eventType || !eventVersion || !messageId || !timestamp || !signature) return null;
@@ -25,10 +26,7 @@ export function parseKickWebhookHeaders(headers: Headers): KickWebhookHeaders | 
 }
 
 /** Verify webhook HMAC when KICK_WEBHOOK_SECRET is configured. */
-export function verifyKickWebhookSignature(
-	rawBody: string,
-	headers: KickWebhookHeaders
-): boolean {
+export function verifyKickWebhookSignature(rawBody: string, headers: KickWebhookHeaders): boolean {
 	const secret = getKickWebhookSecret();
 	if (!secret) return true;
 

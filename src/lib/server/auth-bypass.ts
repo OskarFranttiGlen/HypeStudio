@@ -1,5 +1,6 @@
 import { env as envPrivate } from '$env/dynamic/private';
 import type { User } from '@supabase/supabase-js';
+import { DEV_OVERLAY_USER_ID } from '$lib/overlay/session';
 
 /** Dev-only: skip Kick OAuth and open /dashboard without a real session. Never enable in production. */
 export function isAuthBypassEnabled(): boolean {
@@ -9,7 +10,7 @@ export function isAuthBypassEnabled(): boolean {
 
 export function createDevBypassUser(): User {
 	return {
-		id: '00000000-0000-0000-0000-000000000001',
+		id: DEV_OVERLAY_USER_ID,
 		aud: 'authenticated',
 		role: 'authenticated',
 		email: 'dev@localhost',
@@ -22,4 +23,5 @@ export function createDevBypassUser(): User {
 	};
 }
 
-export const DEV_BYPASS_OVERLAY_SESSION_ID = 'dev-overlay-preview';
+/** @deprecated Use DEV_OVERLAY_USER_ID — alias kept for older imports. */
+export const DEV_BYPASS_OVERLAY_SESSION_ID = DEV_OVERLAY_USER_ID;

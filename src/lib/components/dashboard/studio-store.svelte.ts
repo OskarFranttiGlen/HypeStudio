@@ -29,10 +29,27 @@ export function currentHypeState(): HypeState {
 
 export function setSessionScore(score: number): void {
 	studio.sessionScore = Math.max(0, score);
+	publishCurrentOverlay();
 }
 
 export function setSessionVibe(vibe: ChatSentiment | null): void {
 	studio.sessionVibe = vibe;
+	publishCurrentOverlay();
+}
+
+let overlayOwnerId: string | null = null;
+
+export function setOverlayOwnerId(userId: string): void {
+	overlayOwnerId = userId;
+	publishCurrentOverlay();
+}
+
+function publishCurrentOverlay(): void {
+	if (!overlayOwnerId || typeof window === 'undefined') return;
+	void import('$lib/overlay/broadcast').then(({ publishOverlayHype }) => {
+		if (!overlayOwnerId) return;
+		publishOverlayHype(overlayOwnerId, currentHypeState(), studio.sessionScore);
+	});
 }
 
 export function patchConfig(patch: Partial<StudioConfig>): void {

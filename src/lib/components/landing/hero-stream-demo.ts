@@ -46,9 +46,7 @@ export function revealPetCrossfade(
 	layers: PetCrossfadeLayer[],
 	incomingId: number
 ): PetCrossfadeLayer[] {
-	return layers.map((layer) =>
-		layer.id === incomingId ? { ...layer, visible: true } : layer
-	);
+	return layers.map((layer) => (layer.id === incomingId ? { ...layer, visible: true } : layer));
 }
 
 export function finishPetCrossfade(

@@ -59,6 +59,8 @@ export function getKickIdentity(user: User): KickIdentity | null {
 	return { kickUserId, username, displayName, avatarUrl };
 }
 
-export function getProviderAccessToken(session: { provider_token?: string | null } | null): string | null {
+export function getProviderAccessToken(
+	session: { provider_token?: string | null } | null
+): string | null {
 	return session?.provider_token ?? null;
 }
