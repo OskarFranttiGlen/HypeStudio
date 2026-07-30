@@ -11,7 +11,7 @@ describe('StudioOps', () => {
 		expect(screen.queryByRole('heading', { name: 'Peak moments' })).toBeNull();
 		expect(screen.queryByRole('button', { name: /Start session/i })).toBeNull();
 		expect(screen.getAllByRole('button', { name: /for CapCut/i }).length).toBeGreaterThan(0);
-		expect(screen.getAllByRole('button', { name: /for Premiere/i }).length).toBeGreaterThan(0);
-		expect(screen.getAllByRole('button', { name: /for DaVinci/i }).length).toBeGreaterThan(0);
+		expect(screen.queryByRole('button', { name: /for Premiere/i })).toBeNull();
+		expect(screen.queryByRole('button', { name: /for DaVinci/i })).toBeNull();
 	});
 });
