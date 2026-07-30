@@ -18,8 +18,7 @@ export default defineConfig({
 		})
 	],
 	ssr: {
-		noExternal: ['@lucide/svelte'],
-		external: ['gifenc', 'pngjs']
+		noExternal: ['@lucide/svelte']
 	},
 	test: {
 		environment: 'jsdom',
