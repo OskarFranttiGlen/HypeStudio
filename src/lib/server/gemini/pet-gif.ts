@@ -1,5 +1,26 @@
-import { GIFEncoder, quantize, applyPalette } from 'gifenc';
+import { createRequire } from 'node:module';
 import { PNG } from 'pngjs';
+
+/** gifenc is CJS — named ESM imports break under Vite. */
+const require = createRequire(import.meta.url);
+const { GIFEncoder, quantize, applyPalette } = require('gifenc') as {
+	GIFEncoder: (opts?: { auto?: boolean }) => {
+		writeFrame: (
+			index: Uint8Array | Uint8ClampedArray,
+			width: number,
+			height: number,
+			opts?: {
+				palette?: number[][];
+				delay?: number;
+				repeat?: number;
+			}
+		) => void;
+		finish: () => void;
+		bytes: () => Uint8Array;
+	};
+	quantize: (rgba: Uint8ClampedArray, maxColors: number) => number[][];
+	applyPalette: (rgba: Uint8ClampedArray, palette: number[][]) => Uint8Array;
+};
 
 export interface GifEncodeOptions {
 	/** Centiseconds per frame (GIF delay unit). Default 12 ≈ 120ms. */
