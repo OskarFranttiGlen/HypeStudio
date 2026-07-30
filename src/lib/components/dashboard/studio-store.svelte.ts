@@ -1,9 +1,7 @@
 import {
-	applyPetUpload,
 	cloneConfig,
 	createDefaultConfig,
 	isAllowedPetFile,
-	readFileAsDataUrl,
 	resetPetToDefault,
 	resolvePetState,
 	type ChatSentiment,
@@ -12,11 +10,6 @@ import {
 	validateLevelThresholds,
 	validateLevelVibes
 } from './studio-config';
-import {
-	applyHypeConfigPayload,
-	studioConfigToPayload,
-	type HypeConfigPayload
-} from './hype-config-persist';
 
 /** Shared mock studio config — mutates drive the whole dashboard UI. */
 export const studio = $state({
@@ -112,21 +105,48 @@ export async function uploadPet(state: HypeState, file: File): Promise<string | 
 	if (!isAllowedPetFile(file)) {
 		return 'Use an image under 2MB';
 	}
-	const dataUrl = await readFileAsDataUrl(file);
-	const next = cloneConfig(studio.config);
-	next.levels[state].pet = applyPetUpload(next.levels[state].pet, dataUrl, file.name);
-	studio.config = next;
-	return null;
+
+	const formData = new FormData();
+	formData.append('state', state);
+	formData.append('file', file);
+
+	try {
+		const response = await fetch('/api/studio/pets/upload', { method: 'POST', body: formData });
+		if (!response.ok) {
+			const body = (await response.json().catch(() => null)) as { message?: string } | null;
+			return body?.message ?? 'Upload failed';
+		}
+		const data = (await response.json()) as {
+			pet: (typeof studio.config.levels)[HypeState]['pet'];
+		};
+		const next = cloneConfig(studio.config);
+		next.levels[state].pet = data.pet;
+		studio.config = next;
+		return null;
+	} catch {
+		return 'Upload failed';
+	}
 }
 
-export function clearPetUpload(state: HypeState): void {
-	const next = cloneConfig(studio.config);
-	next.levels[state].pet = resetPetToDefault(next.levels[state].pet);
-	studio.config = next;
+export async function clearPetUpload(state: HypeState): Promise<void> {
+	try {
+		const response = await fetch(`/api/studio/pets/${state}`, { method: 'DELETE' });
+		if (!response.ok) return;
+		const data = (await response.json()) as {
+			pet: (typeof studio.config.levels)[HypeState]['pet'];
+		};
+		const next = cloneConfig(studio.config);
+		next.levels[state].pet = data.pet;
+		studio.config = next;
+	} catch {
+		const next = cloneConfig(studio.config);
+		next.levels[state].pet = resetPetToDefault(next.levels[state].pet);
+		studio.config = next;
+	}
 }
 
-export function hydrateStudioConfig(payload: HypeConfigPayload): void {
-	studio.config = applyHypeConfigPayload(studio.config, payload);
+export function hydrateStudioConfig(config: StudioConfig): void {
+	studio.config = cloneConfig(config);
 	studio.levelErrors = [];
 	studio.configEpoch += 1;
 }
@@ -153,7 +173,7 @@ export async function flashSaved(message = 'Saved'): Promise<void> {
 		const response = await fetch('/api/studio/config', {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(studioConfigToPayload(studio.config))
+			body: JSON.stringify(cloneConfig(studio.config))
 		});
 		if (!response.ok) {
 			studio.saveMessage = 'Save failed';

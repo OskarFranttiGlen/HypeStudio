@@ -262,7 +262,8 @@ export function readFileAsDataUrl(file: File): Promise<string> {
 }
 
 export function isAllowedPetFile(file: File): boolean {
-	return file.type.startsWith('image/') && file.size <= 2_000_000;
+	const allowed = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+	return allowed.includes(file.type) && file.size <= 2_000_000;
 }
 
 /** Deep-clone plain config data out of Svelte $state proxies. */

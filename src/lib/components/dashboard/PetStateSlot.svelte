@@ -51,7 +51,7 @@
 			<input type="file" accept="image/*" onchange={onUpload} />
 		</label>
 		{#if pet.mode === 'custom'}
-			<button type="button" class="ghost-btn" onclick={() => clearPetUpload(petState)}>
+			<button type="button" class="ghost-btn" onclick={() => void clearPetUpload(petState)}>
 				Use default
 			</button>
 		{/if}

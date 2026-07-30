@@ -93,28 +93,66 @@ describe('studio store', () => {
 
 	it('uploadPet rejects oversized/invalid files and stores valid ones', async () => {
 		vi.useRealTimers();
+		const fetchMock = vi.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({
+				pet: {
+					mode: 'custom',
+					defaultSrc: '/pets/idle.webp',
+					customSrc: 'https://cdn.example/idle.png',
+					customName: 'pet.png'
+				},
+				publicUrl: 'https://cdn.example/idle.png'
+			})
+		});
+		vi.stubGlobal('fetch', fetchMock);
+
 		const badFile = new File(['x'], 'pet.txt', { type: 'text/plain' });
 		expect(await uploadPet('idle', badFile)).toBe('Use an image under 2MB');
 
 		const goodFile = new File([new Uint8Array([1, 2, 3])], 'pet.png', { type: 'image/png' });
 		expect(await uploadPet('idle', goodFile)).toBeNull();
 		expect(studio.config.levels.idle.pet.mode).toBe('custom');
+		expect(studio.config.levels.idle.pet.customSrc).toBe('https://cdn.example/idle.png');
+		expect(fetchMock).toHaveBeenCalledWith(
+			'/api/studio/pets/upload',
+			expect.objectContaining({ method: 'POST' })
+		);
 
-		clearPetUpload('idle');
+		fetchMock.mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({
+				pet: {
+					mode: 'default',
+					defaultSrc: '/pets/idle.webp',
+					customSrc: null,
+					customName: null
+				}
+			})
+		});
+		await clearPetUpload('idle');
 		expect(studio.config.levels.idle.pet.mode).toBe('default');
+		expect(fetchMock).toHaveBeenCalledWith('/api/studio/pets/idle', { method: 'DELETE' });
+
+		vi.unstubAllGlobals();
 		vi.useFakeTimers();
 	});
 
-	it('flashSaved persists config then shows saved message', async () => {
+	it('flashSaved persists full studio config then shows saved message', async () => {
 		const fetchMock = vi.fn().mockResolvedValue({ ok: true });
 		vi.stubGlobal('fetch', fetchMock);
+		patchConfig({ petName: 'Saved Pet', windowSeconds: 42 });
 
 		await flashSaved('Saved');
 
-		expect(fetchMock).toHaveBeenCalledWith(
-			'/api/studio/config',
-			expect.objectContaining({ method: 'PUT' })
-		);
+		expect(fetchMock).toHaveBeenCalledWith('/api/studio/config', {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: expect.any(String)
+		});
+		const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+		expect(body.petName).toBe('Saved Pet');
+		expect(body.windowSeconds).toBe(42);
 		expect(studio.saveMessage).toBe('Saved');
 		vi.advanceTimersByTime(2100);
 		expect(studio.saveMessage).toBe('');

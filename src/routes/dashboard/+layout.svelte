@@ -17,7 +17,7 @@
 
 	$effect(() => {
 		setOverlayOwnerId(data.overlayUserId);
-		hydrateStudioConfig(data.hypeConfig);
+		hydrateStudioConfig(data.studioConfig);
 
 		if (data.authBypass || !data.activeSession?.id) return;
 

@@ -194,6 +194,24 @@ export interface Database {
 				};
 				Relationships: [];
 			};
+			studio_settings: {
+				Row: {
+					auth_user_id: string;
+					config: Json;
+					updated_at: string;
+				};
+				Insert: {
+					auth_user_id: string;
+					config?: Json;
+					updated_at?: string;
+				};
+				Update: {
+					auth_user_id?: string;
+					config?: Json;
+					updated_at?: string;
+				};
+				Relationships: [];
+			};
 			hype_config: {
 				Row: {
 					session_id: string;
