@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { extractInlineImage, generateImageFromPrompt } from './pet-image';
+import { extractInlineImage, generateImageFromPrompt, resolveImageModel } from './pet-image';
 
 const PNG_B64 =
 	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -18,6 +18,15 @@ function imageResponse(): Response {
 		{ status: 200, headers: { 'Content-Type': 'application/json' } }
 	);
 }
+
+describe('resolveImageModel', () => {
+	it('defaults and rejects text-only Flash models', () => {
+		expect(resolveImageModel(null)).toBe('gemini-2.5-flash-image');
+		expect(resolveImageModel('gemini-2.5-flash-lite')).toBe('gemini-2.5-flash-image');
+		expect(resolveImageModel('gemini-2.5-flash')).toBe('gemini-2.5-flash-image');
+		expect(resolveImageModel('gemini-2.5-flash-image')).toBe('gemini-2.5-flash-image');
+	});
+});
 
 describe('extractInlineImage', () => {
 	it('reads camelCase and snake_case inline parts', () => {

@@ -6,6 +6,25 @@ const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_ATTEMPTS = 3;
 const REQUEST_TIMEOUT_MS = 45_000;
 
+/** Text-only models cannot emit images — never use GEMINI_MODEL (Flash Lite) here. */
+const TEXT_ONLY_MODELS = new Set([
+	'gemini-2.5-flash-lite',
+	'gemini-2.5-flash',
+	'gemini-2.0-flash',
+	'gemini-2.0-flash-lite',
+	'gemini-1.5-flash',
+	'gemini-1.5-pro'
+]);
+
+export function resolveImageModel(configured?: string | null): string {
+	const raw = (configured ?? '').trim();
+	if (!raw) return DEFAULT_IMAGE_MODEL;
+	if (TEXT_ONLY_MODELS.has(raw) || (!raw.includes('image') && !raw.includes('imagen'))) {
+		return DEFAULT_IMAGE_MODEL;
+	}
+	return raw;
+}
+
 export type PetImageResult =
 	| { ok: true; dataUrl: string; mime: string; bytes: Buffer; attempts: number }
 	| { ok: false; error: string; attempts: number };
@@ -153,11 +172,7 @@ export async function generateImageFromPrompt(
 	const apiKey = options?.apiKey ?? env.GEMINI_API_KEY;
 	if (!apiKey) return { ok: false, error: 'missing_api_key', attempts: 0 };
 
-	const model =
-		options?.model ??
-		(env.GEMINI_IMAGE_MODEL && env.GEMINI_IMAGE_MODEL.length > 0
-			? env.GEMINI_IMAGE_MODEL
-			: DEFAULT_IMAGE_MODEL);
+	const model = resolveImageModel(options?.model ?? env.GEMINI_IMAGE_MODEL);
 	const fetchImpl = options?.fetchImpl ?? fetch;
 	const sleepImpl = options?.sleepImpl ?? sleep;
 	const maxAttempts = options?.maxAttempts ?? MAX_ATTEMPTS;

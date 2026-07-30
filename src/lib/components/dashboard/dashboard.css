@@ -605,6 +605,32 @@
 	grid-template-columns: 1fr 1fr;
 	gap: 0.85rem;
 }
+.pet-gen-status {
+	margin: 0.75rem 0 0;
+	padding: 0.65rem 0.75rem;
+	border-radius: 0.5rem;
+	font-size: 0.85rem;
+	line-height: 1.35;
+	border: 1px solid var(--border);
+}
+.pet-gen-status--busy {
+	border-color: color-mix(in srgb, var(--kick-green) 55%, var(--border));
+	background: color-mix(in srgb, var(--kick-green) 12%, transparent);
+	color: var(--foreground);
+}
+.pet-gen-status--ok {
+	border-color: color-mix(in srgb, var(--kick-green) 70%, var(--border));
+	color: var(--kick-green);
+}
+.pet-gen-status--err {
+	border-color: #ff7b7b;
+	background: color-mix(in srgb, #ff7b7b 12%, transparent);
+	color: #ffb4b4;
+}
+.pet-generate code {
+	font-size: 0.78em;
+	color: var(--kick-green);
+}
 .pet-slot {
 	border: 1px solid var(--border);
 	border-radius: 0.65rem;

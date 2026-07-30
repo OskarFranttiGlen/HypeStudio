@@ -2,8 +2,10 @@ import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { HYPE_STATES, type HypeState } from '$lib/components/dashboard/studio-config';
 import { isAuthBypassEnabled } from '$lib/server/auth-bypass';
+import { resolveImageModel } from '$lib/server/gemini/pet-image';
 import { generatePetPack } from '$lib/server/gemini/pet-pipeline';
 import { allowRate } from '$lib/server/gemini/rate-limit';
+import { env } from '$env/dynamic/private';
 
 const STATE_SET = new Set<string>(HYPE_STATES);
 const MAX_STYLE = 180;
@@ -56,10 +58,17 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const states = parseStates(body.states);
 	if (!states) throw error(400, 'Invalid states');
 
+	const model = resolveImageModel(env.GEMINI_IMAGE_MODEL);
 	const pack = await generatePetPack({ petName, style, states });
 	if (!pack.ok) {
 		return json(
-			{ ok: false as const, error: pack.error, errors: pack.errors, pets: {} },
+			{
+				ok: false as const,
+				error: pack.error,
+				errors: pack.errors,
+				pets: {},
+				model
+			},
 			{ status: 502 }
 		);
 	}
@@ -68,6 +77,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		ok: true as const,
 		pets: pack.pets,
 		errors: pack.errors,
-		partial: pack.partial
+		partial: pack.partial,
+		model
 	});
 };
