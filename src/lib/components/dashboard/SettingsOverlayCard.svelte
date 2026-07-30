@@ -98,6 +98,6 @@
 		onchange={(v) => patchOverlay('opacity', v)}
 	/>
 	<div class="dash-actions">
-		<button type="button" class="primary" onclick={() => flashSaved()}>Saved</button>
+		<button type="button" class="primary" onclick={() => void flashSaved()}>Save</button>
 	</div>
 </section>

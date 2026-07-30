@@ -95,11 +95,20 @@ describe('studio store', () => {
 		vi.useFakeTimers();
 	});
 
-	it('flashSaved shows then clears the save message', () => {
-		flashSaved('Saved');
+	it('flashSaved persists config then shows saved message', async () => {
+		const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+		vi.stubGlobal('fetch', fetchMock);
+
+		await flashSaved('Saved');
+
+		expect(fetchMock).toHaveBeenCalledWith(
+			'/api/studio/config',
+			expect.objectContaining({ method: 'PUT' })
+		);
 		expect(studio.saveMessage).toBe('Saved');
 		vi.advanceTimersByTime(2100);
 		expect(studio.saveMessage).toBe('');
+		vi.unstubAllGlobals();
 	});
 
 	it('setOverlayOwnerId publishes via BroadcastChannel', async () => {

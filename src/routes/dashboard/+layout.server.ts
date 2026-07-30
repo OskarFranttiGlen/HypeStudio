@@ -6,6 +6,8 @@ import { createDevBypassUser, isAuthBypassEnabled } from '$lib/server/auth-bypas
 import { getPublicAppUrl } from '$lib/server/env';
 import { loadActiveSessionMetrics } from '$lib/server/session-metrics';
 import { createDefaultConfig } from '$lib/components/dashboard/studio-config';
+import { payloadFromDefaults } from '$lib/components/dashboard/hype-config-persist';
+import { loadHypeConfigPayload } from '$lib/server/hype-config';
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
 	const authBypass = isAuthBypassEnabled();
@@ -27,6 +29,7 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 			channel: null,
 			activeSession: null,
 			hypeState: null,
+			hypeConfig: payloadFromDefaults(),
 			overlayUrl: buildOverlayUrl(base, DEV_OVERLAY_USER_ID, defaults),
 			overlayUserId: DEV_OVERLAY_USER_ID,
 			provisionError: null,
@@ -64,11 +67,16 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 
 	const metrics = await loadActiveSessionMetrics(locals.supabase, activeSession ?? null);
 
+	const hypeConfig = activeSession
+		? ((await loadHypeConfigPayload(locals.supabase, activeSession.id)) ?? payloadFromDefaults())
+		: payloadFromDefaults();
+
 	return {
 		user: resolvedUser,
 		channel,
 		activeSession,
 		hypeState,
+		hypeConfig,
 		overlayUrl: buildOverlayUrl(base, resolvedUser.id, defaults),
 		overlayUserId: resolvedUser.id,
 		provisionError: url.searchParams.get('error'),

@@ -3,7 +3,7 @@
 	import DashboardHeader from '$lib/components/dashboard/DashboardHeader.svelte';
 	import DashboardTabs from '$lib/components/dashboard/DashboardTabs.svelte';
 	import { dashboardMock } from '$lib/components/dashboard/mock-data';
-	import { setOverlayOwnerId } from '$lib/components/dashboard/studio-store.svelte';
+	import { hydrateStudioConfig, setOverlayOwnerId } from '$lib/components/dashboard/studio-store.svelte';
 	import '$lib/components/dashboard/dashboard.css';
 	import { page } from '$app/state';
 
@@ -11,6 +11,7 @@
 
 	$effect(() => {
 		setOverlayOwnerId(data.overlayUserId);
+		hydrateStudioConfig(data.hypeConfig);
 	});
 
 	const currentTab = $derived(

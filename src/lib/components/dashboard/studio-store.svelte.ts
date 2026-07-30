@@ -12,6 +12,11 @@ import {
 	validateLevelThresholds,
 	validateLevelVibes
 } from './studio-config';
+import {
+	applyHypeConfigPayload,
+	studioConfigToPayload,
+	type HypeConfigPayload
+} from './hype-config-persist';
 
 /** Shared mock studio config — mutates drive the whole dashboard UI. */
 export const studio = $state({
@@ -116,6 +121,12 @@ export function clearPetUpload(state: HypeState): void {
 	studio.config = next;
 }
 
+export function hydrateStudioConfig(payload: HypeConfigPayload): void {
+	studio.config = applyHypeConfigPayload(studio.config, payload);
+	studio.levelErrors = [];
+	studio.configEpoch += 1;
+}
+
 export function resetConfig(): void {
 	studio.config = createDefaultConfig();
 	studio.sessionVibe = 'hyped';
@@ -127,9 +138,28 @@ export function resetConfig(): void {
 	}, 2000);
 }
 
-export function flashSaved(message = 'Saved'): void {
-	studio.saveMessage = message;
+function scheduleSaveMessage(message: string): void {
 	window.setTimeout(() => {
 		if (studio.saveMessage === message) studio.saveMessage = '';
 	}, 2000);
+}
+
+export async function flashSaved(message = 'Saved'): Promise<void> {
+	try {
+		const response = await fetch('/api/studio/config', {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(studioConfigToPayload(studio.config))
+		});
+		if (!response.ok) {
+			studio.saveMessage = 'Save failed';
+			scheduleSaveMessage('Save failed');
+			return;
+		}
+		studio.saveMessage = message;
+		scheduleSaveMessage(message);
+	} catch {
+		studio.saveMessage = 'Save failed';
+		scheduleSaveMessage('Save failed');
+	}
 }
