@@ -1,0 +1,96 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { describe, expect, it, vi } from 'vitest';
+import type { ChatSentiment, HypeState } from '$lib/components/dashboard/studio-config';
+import {
+	applyHypePayload,
+	clearLiveHype,
+	parseInitialHypeState,
+	subscribeDashboardHypeStates,
+	type LiveHypeStore
+} from './live-hype';
+
+const { subscribeOverlayHypeStates } = vi.hoisted(() => ({
+	subscribeOverlayHypeStates: vi.fn(
+		(
+			_supabase: SupabaseClient,
+			_options: {
+				sessionId: string;
+				onUpdate: (state: HypeState, score: number) => void;
+				onConnectionChange?: (connected: boolean) => void;
+			}
+		) => ({ stop: vi.fn() })
+	)
+}));
+
+vi.mock('$lib/overlay/realtime', () => ({
+	subscribeOverlayHypeStates,
+	parseHypeStateChange: (row: unknown) => {
+		if (!row || typeof row !== 'object') return null;
+		const record = row as Record<string, unknown>;
+		if (record.state === 'bogus') return null;
+		const score = Number(record.score);
+		if (!Number.isFinite(score)) return null;
+		return { state: record.state, score };
+	}
+}));
+
+function createStore(overrides: Partial<LiveHypeStore> = {}): LiveHypeStore {
+	return {
+		sessionScore: 142,
+		sessionVibe: 'hyped' as ChatSentiment,
+		liveHypeState: null,
+		...overrides
+	};
+}
+
+describe('live-hype', () => {
+	it('applyHypePayload sets score, state, and clears vibe override', () => {
+		const store = createStore();
+		applyHypePayload(store, { score: 88, state: 'active' });
+		expect(store.sessionScore).toBe(88);
+		expect(store.liveHypeState).toBe('active');
+		expect(store.sessionVibe).toBeNull();
+	});
+
+	it('applyHypePayload clamps negative scores to zero', () => {
+		const store = createStore();
+		applyHypePayload(store, { score: -12, state: 'idle' });
+		expect(store.sessionScore).toBe(0);
+	});
+
+	it('clearLiveHype removes authoritative live state', () => {
+		const store = createStore({ liveHypeState: 'feral' });
+		clearLiveHype(store);
+		expect(store.liveHypeState).toBeNull();
+	});
+
+	it('parseInitialHypeState accepts SSR hype_states rows', () => {
+		expect(parseInitialHypeState({ state: 'hyped', score: 120 })).toEqual({
+			state: 'hyped',
+			score: 120
+		});
+		expect(parseInitialHypeState(null)).toBeNull();
+		expect(parseInitialHypeState({ state: 'bogus', score: 1 })).toBeNull();
+	});
+
+	it('subscribeDashboardHypeStates mirrors overlay postgres_changes filter', () => {
+		subscribeOverlayHypeStates.mockClear();
+		const onUpdate = vi.fn();
+		const supabase = {} as SupabaseClient;
+
+		subscribeDashboardHypeStates(supabase, {
+			sessionId: 'sess-abc',
+			onUpdate
+		});
+
+		expect(subscribeOverlayHypeStates).toHaveBeenCalledWith(
+			supabase,
+			expect.objectContaining({ sessionId: 'sess-abc' })
+		);
+
+		const overlayOptions = subscribeOverlayHypeStates.mock.calls[0]?.[1];
+		if (!overlayOptions) throw new Error('expected overlay subscription options');
+		overlayOptions.onUpdate('hyped', 42);
+		expect(onUpdate).toHaveBeenCalledWith({ state: 'hyped', score: 42 });
+	});
+});

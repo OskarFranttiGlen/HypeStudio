@@ -23,21 +23,25 @@ export const studio = $state({
 	config: createDefaultConfig(),
 	sessionScore: 142,
 	sessionVibe: 'hyped' as ChatSentiment | null,
+	liveHypeState: null as HypeState | null,
 	saveMessage: '' as string,
 	levelErrors: [] as string[],
 	configEpoch: 0
 });
 
 export function currentHypeState(): HypeState {
+	if (studio.liveHypeState) return studio.liveHypeState;
 	return resolvePetState(studio.sessionScore, studio.sessionVibe, studio.config.levels);
 }
 
 export function setSessionScore(score: number): void {
+	studio.liveHypeState = null;
 	studio.sessionScore = Math.max(0, score);
 	publishCurrentOverlay();
 }
 
 export function setSessionVibe(vibe: ChatSentiment | null): void {
+	studio.liveHypeState = null;
 	studio.sessionVibe = vibe;
 	publishCurrentOverlay();
 }

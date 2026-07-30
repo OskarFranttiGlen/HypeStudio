@@ -8,12 +8,12 @@
 
 	interface Props {
 		live: boolean;
-		viewers?: string | null;
+		messages?: string | null;
 		sessionStatus?: SessionStatus;
 		clipsReady?: number | null;
 	}
 
-	let { live, viewers = null, sessionStatus = 'offline', clipsReady = null }: Props = $props();
+	let { live, messages = null, sessionStatus = 'offline', clipsReady = null }: Props = $props();
 
 	const statusMeta = $derived(
 		sessionStatus === 'bypass'
@@ -49,11 +49,11 @@
 				<span class="dash-clips-label">clips ready</span>
 			</span>
 		{/if}
-		{#if live && viewers}
-			<span class="dash-viewers" aria-label="Viewers {viewers}">
+		{#if live && messages}
+			<span class="dash-viewers" aria-label="{messages} chat messages">
 				<Eye size={14} strokeWidth={2.25} aria-hidden="true" />
-				<strong>{viewers}</strong>
-				<span class="dash-viewers-label">viewers</span>
+				<strong>{messages}</strong>
+				<span class="dash-viewers-label">messages</span>
 			</span>
 		{/if}
 		{#if live}

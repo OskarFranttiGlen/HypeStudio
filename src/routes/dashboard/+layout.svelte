@@ -5,8 +5,11 @@
 	import { dashboardMock } from '$lib/components/dashboard/mock-data';
 	import {
 		hydrateStudioConfig,
-		setOverlayOwnerId
+		setOverlayOwnerId,
+		studio
 	} from '$lib/components/dashboard/studio-store.svelte';
+	import { parseInitialHypeState, startDashboardHypeSync } from '$lib/dashboard/live-hype';
+	import { supabaseBrowser } from '$lib/supabase-browser';
 	import '$lib/components/dashboard/dashboard.css';
 	import { page } from '$app/state';
 
@@ -15,6 +18,17 @@
 	$effect(() => {
 		setOverlayOwnerId(data.overlayUserId);
 		hydrateStudioConfig(data.hypeConfig);
+
+		if (data.authBypass || !data.activeSession?.id) return;
+
+		const sync = startDashboardHypeSync({
+			supabase: supabaseBrowser,
+			sessionId: data.activeSession.id,
+			initial: parseInitialHypeState(data.hypeState),
+			store: studio
+		});
+
+		return () => sync.stop();
 	});
 
 	const currentTab = $derived(
@@ -39,17 +53,19 @@
 	);
 
 	const messagesStat = $derived(
-		data.metrics?.stats.find((stat) => stat.id === 'messages')?.value ?? null
-	);
-	const viewers = $derived(
 		data.activeSession
-			? (messagesStat ?? dashboardMock.stats.find((stat) => stat.id === 'viewers')?.value ?? null)
+			? (data.metrics?.stats.find((stat) => stat.id === 'messages')?.value ?? null)
 			: null
 	);
 </script>
 
 <main class="dash">
-	<DashboardHeader live={Boolean(data.activeSession)} {viewers} {sessionStatus} {clipsReady} />
+	<DashboardHeader
+		live={Boolean(data.activeSession)}
+		messages={messagesStat}
+		{sessionStatus}
+		{clipsReady}
+	/>
 	<DashboardTabs current={currentTab} />
 	{@render children()}
 </main>

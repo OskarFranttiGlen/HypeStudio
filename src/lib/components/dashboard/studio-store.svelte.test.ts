@@ -43,6 +43,16 @@ describe('studio store', () => {
 		expect(currentHypeState()).toBe('idle');
 	});
 
+	it('liveHypeState overrides derived state until simulator changes score', () => {
+		setSessionScore(0);
+		setSessionVibe(null);
+		studio.liveHypeState = 'feral';
+		expect(currentHypeState()).toBe('feral');
+		setSessionScore(10);
+		expect(studio.liveHypeState).toBeNull();
+		expect(currentHypeState()).toBe('idle');
+	});
+
 	it('patchConfig merges partial updates', () => {
 		patchConfig({ windowSeconds: 45 });
 		expect(studio.config.windowSeconds).toBe(45);
