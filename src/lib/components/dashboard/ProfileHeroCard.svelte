@@ -3,9 +3,9 @@
 		avatarInitials: string;
 		displayName: string;
 		channel: string;
-		bio: string;
-		followersLabel: string;
-		joinedLabel: string;
+		bio?: string;
+		followersLabel?: string;
+		joinedLabel?: string;
 		kickUrl: string;
 		live: boolean;
 	}
@@ -27,10 +27,16 @@
 	<div>
 		<h2>{displayName}</h2>
 		<p class="dash-muted">@{channel}</p>
-		<p class="dash-muted">{bio}</p>
+		{#if bio}
+			<p class="dash-muted">{bio}</p>
+		{/if}
 		<div class="profile-meta">
-			<span class="chip">{followersLabel} followers</span>
-			<span class="chip">Joined {joinedLabel}</span>
+			{#if followersLabel}
+				<span class="chip">{followersLabel} followers</span>
+			{/if}
+			{#if joinedLabel}
+				<span class="chip">Joined {joinedLabel}</span>
+			{/if}
 			{#if live}
 				<span class="chip"><span class="live-dot" aria-hidden="true"></span>Live</span>
 			{/if}
