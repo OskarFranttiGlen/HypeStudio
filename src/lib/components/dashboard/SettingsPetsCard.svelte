@@ -42,13 +42,7 @@
 					<strong>{studio.config.levels[state].label}</strong>
 				</div>
 				<div class="pet-slot-preview" data-state={state}>
-					{#if pet.mode === 'default'}
-						<span class="pet-slot-icon">
-							<HypeStateIcon {state} size={40} />
-						</span>
-					{:else}
-						<img src={petSrcFor(pet)} alt="" aria-hidden="true" />
-					{/if}
+					<img class="pet-slot-anim" src={petSrcFor(pet)} alt="{state} pet" />
 				</div>
 				<p class="dash-muted">
 					{pet.mode === 'custom' ? (pet.customName ?? 'Custom upload') : 'Default pet'}

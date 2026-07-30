@@ -19,6 +19,9 @@ Thumbs.db
 !.env.example
 !.env.test
 
+# Large source videos for pet processing (outputs in static/pets/)
+/assets/raw-pets/
+
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*

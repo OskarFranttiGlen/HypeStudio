@@ -53,7 +53,7 @@ describe('resolveHypeState', () => {
 describe('pet slots', () => {
 	it('uses default src until custom upload applied', () => {
 		const pet = createDefaultConfig().levels.hyped.pet;
-		expect(petSrcFor(pet)).toBe('/pets/default-hyped.svg');
+		expect(petSrcFor(pet)).toBe('/pets/hyped.webp');
 		const uploaded = applyPetUpload(pet, 'data:image/png;base64,abc', 'cool.png');
 		expect(petSrcFor(uploaded)).toContain('data:image/png');
 		expect(resetPetToDefault(uploaded).mode).toBe('default');

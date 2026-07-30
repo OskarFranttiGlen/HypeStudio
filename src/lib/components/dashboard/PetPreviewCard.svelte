@@ -9,8 +9,9 @@
 
 <section class="dash-card pet-card">
 	<div class="pet-stage" data-state={state}>
-		<img class="pet-img" src={petSrc} alt="" aria-hidden="true" />
-		<div class="pet-pulse" aria-hidden="true"></div>
+		{#key petSrc}
+			<img class="pet-img" src={petSrc} alt="{level.label} pet animation" />
+		{/key}
 	</div>
 	<div>
 		<h2>Overlay pet</h2>

@@ -61,7 +61,7 @@ export interface ThresholdValidation {
 export function createDefaultPet(state: HypeState): PetSlot {
 	return {
 		mode: 'default',
-		defaultSrc: `/pets/default-${state}.svg`,
+		defaultSrc: `/pets/${state}.webp`,
 		customSrc: null,
 		customName: null
 	};
