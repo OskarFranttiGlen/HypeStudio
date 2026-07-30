@@ -9,17 +9,17 @@ import {
 	type LiveHypeStore
 } from './live-hype';
 
+type OverlaySubscribe = (
+	supabase: SupabaseClient,
+	options: {
+		sessionId: string;
+		onUpdate: (state: HypeState, score: number) => void;
+		onConnectionChange?: (connected: boolean) => void;
+	}
+) => { stop: () => void };
+
 const { subscribeOverlayHypeStates } = vi.hoisted(() => ({
-	subscribeOverlayHypeStates: vi.fn(
-		(
-			_supabase: SupabaseClient,
-			_options: {
-				sessionId: string;
-				onUpdate: (state: HypeState, score: number) => void;
-				onConnectionChange?: (connected: boolean) => void;
-			}
-		) => ({ stop: vi.fn() })
-	)
+	subscribeOverlayHypeStates: vi.fn<OverlaySubscribe>(() => ({ stop: vi.fn() }))
 }));
 
 vi.mock('$lib/overlay/realtime', () => ({
@@ -43,8 +43,8 @@ function createStore(overrides: Partial<LiveHypeStore> = {}): LiveHypeStore {
 	};
 }
 
-describe('live-hype', () => {
-	it('applyHypePayload sets score, state, and clears vibe override', () => {
+describe('live hype helpers', () => {
+	it('applyHypePayload updates score and clears vibe for DB-driven state', () => {
 		const store = createStore();
 		applyHypePayload(store, { score: 88, state: 'active' });
 		expect(store.sessionScore).toBe(88);
