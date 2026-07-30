@@ -1,4 +1,5 @@
 import { createDefaultConfig, HYPE_STATES, type HypeState } from './studio-config';
+import { buildVodUrl, parseClipTimestampSeconds } from './clip-export';
 
 export type { HypeState };
 
@@ -8,6 +9,7 @@ export interface ClipSuggestion {
 	timestamp: string;
 	clipScore: number;
 	summary: string;
+	vodUrl?: string | null;
 }
 
 export interface SentimentItem {
@@ -74,6 +76,12 @@ export const stateMeta: Record<HypeState, { label: string; hint: string }> = Obj
 	])
 ) as Record<HypeState, { label: string; hint: string }>;
 
+const DEMO_VOD_BASE = 'https://kick.com/xqc/videos/demo-stream-vod';
+
+function demoClipVodUrl(timestamp: string): string {
+	return buildVodUrl(DEMO_VOD_BASE, parseClipTimestampSeconds(timestamp)) ?? DEMO_VOD_BASE;
+}
+
 export const dashboardMock: DashboardMock = {
 	streamer: 'xQc',
 	channel: 'xqc',
@@ -127,28 +135,32 @@ export const dashboardMock: DashboardMock = {
 			minuteLabel: '42:18',
 			timestamp: '0:42:18',
 			clipScore: 96,
-			summary: 'Chat erupting after 1v5 clutch in Round 5'
+			summary: 'Chat erupting after 1v5 clutch in Round 5',
+			vodUrl: demoClipVodUrl('0:42:18')
 		},
 		{
 			id: 'c2',
 			minuteLabel: '1:08:04',
 			timestamp: '1:08:04',
 			clipScore: 88,
-			summary: 'Raid wave + sub bombs stacking into feral spike'
+			summary: 'Raid wave + sub bombs stacking into feral spike',
+			vodUrl: demoClipVodUrl('1:08:04')
 		},
 		{
 			id: 'c3',
 			minuteLabel: '1:31:40',
 			timestamp: '1:31:40',
 			clipScore: 81,
-			summary: 'Funny fail clip — chat roasting in sync'
+			summary: 'Funny fail clip — chat roasting in sync',
+			vodUrl: demoClipVodUrl('1:31:40')
 		},
 		{
 			id: 'c4',
 			minuteLabel: '2:05:12',
 			timestamp: '2:05:12',
 			clipScore: 74,
-			summary: 'Comeback win; mods and VIPs driving score'
+			summary: 'Comeback win; mods and VIPs driving score',
+			vodUrl: demoClipVodUrl('2:05:12')
 		}
 	],
 	sentiments: [

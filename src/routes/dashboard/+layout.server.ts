@@ -49,7 +49,7 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 	const { data: activeSession } = channel
 		? await locals.supabase
 				.from('sessions')
-				.select('id, overlay_session_id, started_at, ended_at')
+				.select('id, overlay_session_id, started_at, ended_at, vod_url')
 				.eq('channel_id', channel.kick_channel_id)
 				.is('ended_at', null)
 				.order('started_at', { ascending: false })

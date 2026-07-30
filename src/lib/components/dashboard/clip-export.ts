@@ -21,6 +21,8 @@ const EDITOR_LABELS: Record<ClipEditor, string> = {
 	davinci: 'DaVinci'
 };
 
+const DOWNLOAD_SUCCESS_LABEL = 'Downloaded ✓';
+
 const CLIP_DURATION_SECONDS = 30;
 
 function padTime(value: string): string {
@@ -36,12 +38,37 @@ function toEdlTimecode(timestamp: string): string {
 }
 
 function addSecondsToTimecode(timecode: string, seconds: number): string {
-	const [hours, minutes, secs] = timecode.split(':').map((part) => Number(part));
+	const [hours = 0, minutes = 0, secs = 0] = timecode.split(':').map((part) => Number(part));
 	const total = hours * 3600 + minutes * 60 + secs + seconds;
 	const nextHours = Math.floor(total / 3600);
 	const nextMinutes = Math.floor((total % 3600) / 60);
 	const nextSeconds = total % 60;
 	return `${padTime(String(nextHours))}:${padTime(String(nextMinutes))}:${padTime(String(nextSeconds))}:00`;
+}
+
+export function parseClipTimestampSeconds(timestamp: string): number {
+	const parts = timestamp.split(':').map((part) => Number(part));
+	if (parts.some((part) => Number.isNaN(part))) return 0;
+	if (parts.length === 3) {
+		const [hours = 0, minutes = 0, seconds = 0] = parts;
+		return hours * 3600 + minutes * 60 + seconds;
+	}
+	if (parts.length === 2) {
+		const [minutes = 0, seconds = 0] = parts;
+		return minutes * 60 + seconds;
+	}
+	return parts[0] ?? 0;
+}
+
+export function buildVodUrl(vodBase: string | null, timestampSeconds: number): string | null {
+	if (!vodBase || timestampSeconds < 0) return null;
+	try {
+		const url = new URL(vodBase);
+		url.searchParams.set('t', String(Math.floor(timestampSeconds)));
+		return url.toString();
+	} catch {
+		return null;
+	}
 }
 
 function buildCapcutJson(clip: ClipExportInput): string {
@@ -81,14 +108,12 @@ export function buildClipExportPayload(
 	editor: ClipEditor,
 	clip: ClipExportInput
 ): ClipExportPayload {
-	const label = EDITOR_LABELS[editor];
-
 	if (editor === 'capcut') {
 		return {
 			filename: `hype-clip-${clip.id}-capcut.json`,
 			mimeType: 'application/json',
 			content: buildCapcutJson(clip),
-			successLabel: `Downloaded for ${label}`
+			successLabel: DOWNLOAD_SUCCESS_LABEL
 		};
 	}
 
@@ -98,7 +123,7 @@ export function buildClipExportPayload(
 		filename: `hype-clip-${clip.id}-${extension}.edl`,
 		mimeType: 'text/plain',
 		content: buildEdl(editor, clip),
-		successLabel: `Downloaded for ${label}`
+		successLabel: DOWNLOAD_SUCCESS_LABEL
 	};
 }
 

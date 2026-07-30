@@ -52,7 +52,8 @@ describe('session metrics', () => {
 		const metrics = await loadActiveSessionMetrics(fakeSupabase(scores, 1240) as never, {
 			id: 's1',
 			started_at: STARTED,
-			ended_at: null
+			ended_at: null,
+			vod_url: 'https://kick.com/demo/videos/session-vod'
 		});
 
 		expect(metrics.timeline).toHaveLength(9);
@@ -60,6 +61,7 @@ describe('session metrics', () => {
 
 		expect(metrics.clipsReady).toBeGreaterThan(0);
 		expect(metrics.clips[0]?.summary).toContain('spike');
+		expect(metrics.clips[0]?.vodUrl).toContain('https://kick.com/demo/videos/session-vod?t=');
 
 		const peakStat = metrics.stats.find((s) => s.id === 'peak');
 		expect(peakStat?.value).toBe('210');

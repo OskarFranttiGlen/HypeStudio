@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildClipExportPayload, type ClipExportInput } from './clip-export';
+import {
+	buildClipExportPayload,
+	buildVodUrl,
+	parseClipTimestampSeconds,
+	type ClipExportInput
+} from './clip-export';
 
 const sampleClip: ClipExportInput = {
 	id: 'c1',
@@ -15,7 +20,7 @@ describe('buildClipExportPayload', () => {
 
 		expect(payload.filename).toBe('hype-clip-c1-capcut.json');
 		expect(payload.mimeType).toBe('application/json');
-		expect(payload.successLabel).toBe('Downloaded for CapCut');
+		expect(payload.successLabel).toBe('Downloaded ✓');
 
 		const parsed = JSON.parse(payload.content) as {
 			source: string;
@@ -38,7 +43,7 @@ describe('buildClipExportPayload', () => {
 
 		expect(payload.filename).toBe('hype-clip-c1-premiere.edl');
 		expect(payload.mimeType).toBe('text/plain');
-		expect(payload.successLabel).toBe('Downloaded for Premiere');
+		expect(payload.successLabel).toBe('Downloaded ✓');
 		expect(payload.content).toContain('TITLE: Hype Studio Clip Export');
 		expect(payload.content).toContain('00:42:18:00');
 		expect(payload.content).toContain('* SCORE: 96');
@@ -55,8 +60,39 @@ describe('buildClipExportPayload', () => {
 		});
 
 		expect(payload.filename).toBe('hype-clip-c2-davinci.edl');
-		expect(payload.successLabel).toBe('Downloaded for DaVinci');
+		expect(payload.successLabel).toBe('Downloaded ✓');
 		expect(payload.content).toContain('01:08:04:00');
 		expect(payload.content).toContain('* SCORE: 88');
+	});
+});
+
+describe('parseClipTimestampSeconds', () => {
+	it('parses mm:ss and h:mm:ss clip timestamps', () => {
+		expect(parseClipTimestampSeconds('42:18')).toBe(2538);
+		expect(parseClipTimestampSeconds('0:42:18')).toBe(2538);
+		expect(parseClipTimestampSeconds('1:08:04')).toBe(4084);
+	});
+});
+
+describe('buildVodUrl', () => {
+	it('returns null without a VOD base URL', () => {
+		expect(buildVodUrl(null, 120)).toBeNull();
+		expect(buildVodUrl('', 120)).toBeNull();
+	});
+
+	it('appends t query param to Kick VOD URLs', () => {
+		expect(buildVodUrl('https://kick.com/xqc/videos/abc123', 2538)).toBe(
+			'https://kick.com/xqc/videos/abc123?t=2538'
+		);
+	});
+
+	it('replaces existing t param and preserves other query params', () => {
+		expect(buildVodUrl('https://kick.com/xqc/videos/abc123?lang=en&t=10', 4084)).toBe(
+			'https://kick.com/xqc/videos/abc123?lang=en&t=4084'
+		);
+	});
+
+	it('returns null for invalid URLs', () => {
+		expect(buildVodUrl('not-a-url', 60)).toBeNull();
 	});
 });

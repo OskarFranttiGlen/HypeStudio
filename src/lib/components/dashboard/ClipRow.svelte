@@ -3,18 +3,15 @@
 	import capcutLogo from '$lib/assets/editors/capcut-icon.png';
 	import davinciLogo from '$lib/assets/editors/davinci-icon.png';
 	import premiereLogo from '$lib/assets/editors/premiere-icon.png';
-	import { buildClipExportPayload, downloadClipExport, type ClipEditor } from './clip-export';
-	import { buildKickVodLink } from '$lib/kick/vod-link';
+	import { exportClipToEditor, openClipVod } from './clip-row-actions';
+	import type { ClipEditor } from './clip-export';
 	import type { ClipSuggestion } from './mock-data';
 
 	interface Props {
 		clip: ClipSuggestion;
-		vodUrl?: string | null;
-		sessionStartedAt?: string | null;
-		channelSlug?: string | null;
 	}
 
-	let { clip, vodUrl = null, sessionStartedAt = null, channelSlug = null }: Props = $props();
+	let { clip }: Props = $props();
 
 	const editors = [
 		{ id: 'capcut', label: 'CapCut', logo: capcutLogo },
@@ -24,15 +21,11 @@
 
 	let exportedEditor = $state<ClipEditor | null>(null);
 	let exportedLabel = $state<string | null>(null);
-	let vodFeedback = $state<string | null>(null);
 	let exportTimer: ReturnType<typeof setTimeout> | undefined;
-	let vodTimer: ReturnType<typeof setTimeout> | undefined;
 
 	function exportTo(editorId: ClipEditor): void {
-		const payload = buildClipExportPayload(editorId, clip);
-		downloadClipExport(payload);
+		exportedLabel = exportClipToEditor(clip, editorId);
 		exportedEditor = editorId;
-		exportedLabel = payload.successLabel;
 		clearTimeout(exportTimer);
 		exportTimer = setTimeout(() => {
 			exportedEditor = null;
@@ -40,20 +33,8 @@
 		}, 2000);
 	}
 
-	async function openVod(): Promise<void> {
-		const link = buildKickVodLink({
-			vodUrl,
-			channelSlug,
-			sessionStartedAt,
-			minuteLabel: clip.minuteLabel
-		});
-		window.open(link.url, '_blank', 'noopener,noreferrer');
-		if (!link.supportsTimestampParam) {
-			await navigator.clipboard.writeText(link.timestampLabel);
-			vodFeedback = link.timestampLabel;
-			clearTimeout(vodTimer);
-			vodTimer = setTimeout(() => (vodFeedback = null), 2000);
-		}
+	function openVod(): void {
+		openClipVod(clip);
 	}
 </script>
 
@@ -71,20 +52,22 @@
 				type="button"
 				class="clip-editor-btn"
 				onclick={() => exportTo(editor.id)}
-				aria-label="Send clip at {clip.minuteLabel} to {editor.label}"
+				aria-label="Download clip at {clip.minuteLabel} for {editor.label}"
 			>
 				<img class="clip-editor-logo" src={editor.logo} alt="" width="16" height="16" />
 				{exportedEditor === editor.id ? exportedLabel : editor.label}
 			</button>
 		{/each}
-		<button
-			type="button"
-			class="clip-vod-btn"
-			onclick={openVod}
-			aria-label="Open VOD at {clip.minuteLabel}"
-		>
-			<ExternalLink size={13} strokeWidth={2.25} aria-hidden="true" />
-			{vodFeedback ? `${vodFeedback} ✓` : 'VOD'}
-		</button>
+		{#if clip.vodUrl}
+			<button
+				type="button"
+				class="clip-vod-btn"
+				onclick={openVod}
+				aria-label="Open VOD at {clip.minuteLabel}"
+			>
+				<ExternalLink size={13} strokeWidth={2.25} aria-hidden="true" />
+				VOD
+			</button>
+		{/if}
 	</div>
 </li>

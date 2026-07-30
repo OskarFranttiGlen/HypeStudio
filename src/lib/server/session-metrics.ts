@@ -5,6 +5,7 @@ import type {
 	SessionStat,
 	TimelinePoint
 } from '$lib/components/dashboard/mock-data';
+import { buildVodUrl, parseClipTimestampSeconds } from '$lib/components/dashboard/clip-export';
 import type { HypeState } from '$lib/components/dashboard/studio-config';
 
 const HYPE_INTENSITY: Record<HypeState, number> = { idle: 0, active: 1, hyped: 2, feral: 3 };
@@ -28,6 +29,7 @@ interface SessionRow {
 	id: string;
 	started_at: string;
 	ended_at: string | null;
+	vod_url?: string | null;
 }
 
 function minuteLabel(iso: string, startedAt: string): string {
@@ -70,7 +72,11 @@ function toTimeline(rows: HypeScoreRow[], startedAt: string): TimelinePoint[] {
 }
 
 /** Clips = top local-maxima spikes above 'hyped' intensity, spaced ≥5 min apart. */
-function toClips(timeline: TimelinePoint[], startedAt: string): ClipSuggestion[] {
+function toClips(
+	timeline: TimelinePoint[],
+	startedAt: string,
+	vodUrl: string | null
+): ClipSuggestion[] {
 	const startMs = Date.parse(startedAt);
 	const candidates: TimelinePoint[] = [];
 	for (let i = 1; i < timeline.length - 1; i += 1) {
@@ -107,7 +113,8 @@ function toClips(timeline: TimelinePoint[], startedAt: string): ClipSuggestion[]
 				),
 				timestamp,
 				clipScore: Math.round(point.score),
-				summary: `${point.state === 'feral' ? 'Feral' : 'Hyped'} spike — score ${Math.round(point.score)}`
+				summary: `${point.state === 'feral' ? 'Feral' : 'Hyped'} spike — score ${Math.round(point.score)}`,
+				vodUrl: buildVodUrl(vodUrl, parseClipTimestampSeconds(timestamp))
 			};
 		});
 }
@@ -200,7 +207,7 @@ async function loadSessionMetrics(
 
 	const rows = (scores ?? []) as HypeScoreRow[];
 	const timeline = toTimeline(rows, session.started_at);
-	const clips = toClips(timeline, session.started_at);
+	const clips = toClips(timeline, session.started_at, session.vod_url ?? null);
 	const stats = toStats(
 		timeline,
 		messageCount ?? 0,
