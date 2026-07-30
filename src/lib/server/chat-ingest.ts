@@ -61,7 +61,7 @@ export async function ingestChatMessage(
 	channelId: string,
 	event: KickChatMessageEvent,
 	raw: Record<string, unknown>
-): Promise<{ sessionId: string; score: number; state: string } | null> {
+): Promise<{ sessionId: string; score: number; state: string; spike: boolean } | null> {
 	const content = event.content?.trim();
 	const senderId = event.sender?.user_id;
 	if (!content || !senderId) return null;
@@ -181,7 +181,7 @@ export async function ingestChatMessage(
 		sampled_at: now.toISOString()
 	});
 
-	return { sessionId: session.id, score, state };
+	return { sessionId: session.id, score, state, spike };
 }
 
 export function resolveChannelIdFromEvent(event: KickChatMessageEvent): string | null {

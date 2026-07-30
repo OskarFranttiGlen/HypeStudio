@@ -224,6 +224,72 @@ export interface Database {
 				};
 				Relationships: [];
 			};
+			sentiment_summaries: {
+				Row: {
+					id: string;
+					session_id: string;
+					summary: string;
+					sentiment: string;
+					topics: string[];
+					confidence: number | null;
+					input_tokens: number | null;
+					output_tokens: number | null;
+					state: string | null;
+					hype_score: number | null;
+					created_at: string;
+				};
+				Insert: {
+					session_id: string;
+					summary: string;
+					sentiment: string;
+					topics?: string[];
+					confidence?: number | null;
+					input_tokens?: number | null;
+					output_tokens?: number | null;
+					state?: string | null;
+					hype_score?: number | null;
+					id?: string;
+					created_at?: string;
+				};
+				Update: {
+					id?: string;
+					session_id?: string;
+					summary?: string;
+					sentiment?: string;
+					topics?: string[];
+					confidence?: number | null;
+					input_tokens?: number | null;
+					output_tokens?: number | null;
+					state?: string | null;
+					hype_score?: number | null;
+					created_at?: string;
+				};
+				Relationships: [];
+			};
+			sentiment_errors: {
+				Row: {
+					id: string;
+					session_id: string | null;
+					raw_response: string | null;
+					error: string | null;
+					created_at: string | null;
+				};
+				Insert: {
+					session_id?: string | null;
+					raw_response?: string | null;
+					error?: string | null;
+					id?: string;
+					created_at?: string | null;
+				};
+				Update: {
+					id?: string;
+					session_id?: string | null;
+					raw_response?: string | null;
+					error?: string | null;
+					created_at?: string | null;
+				};
+				Relationships: [];
+			};
 			security_events: {
 				Row: {
 					id: string;

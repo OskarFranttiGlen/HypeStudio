@@ -11,6 +11,8 @@ import {
 	verifyKickWebhookSignature
 } from '$lib/server/kick/webhook';
 import { createSupabaseAdminClient } from '$lib/server/supabase-admin';
+import { triggerSentimentOnSpike } from '$lib/server/sentiment/pipeline';
+import type { HypeState } from '$lib/database.types';
 
 export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	const rawBody = await request.text();
@@ -53,6 +55,15 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	if (!result) {
 		return json({ ok: true, ignored: 'no_active_session' });
 	}
+
+	void triggerSentimentOnSpike(admin, {
+		sessionId: result.sessionId,
+		score: result.score,
+		state: result.state as HypeState,
+		spike: result.spike
+	}).catch((error: unknown) => {
+		console.error('sentiment pipeline failed', error);
+	});
 
 	return json({ ok: true, ...result });
 };

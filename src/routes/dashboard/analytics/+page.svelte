@@ -11,4 +11,5 @@
 	timeline={data.metrics?.timeline ?? null}
 	stats={data.metrics?.stats ?? null}
 	pastSessions={data.pastSessions}
+	sentiments={data.sentiments ?? []}
 />
