@@ -1,0 +1,85 @@
+import {
+	applyPetUpload,
+	cloneConfig,
+	createDefaultConfig,
+	isAllowedPetFile,
+	readFileAsDataUrl,
+	resetPetToDefault,
+	resolveHypeState,
+	type HypeState,
+	type StudioConfig,
+	validateLevelThresholds
+} from './studio-config';
+
+/** Shared mock studio config — mutates drive the whole dashboard UI. */
+export const studio = $state({
+	config: createDefaultConfig(),
+	sessionScore: 142,
+	saveMessage: '' as string,
+	levelErrors: [] as string[],
+	configEpoch: 0
+});
+
+export function currentHypeState(): HypeState {
+	return resolveHypeState(studio.sessionScore, studio.config.levels);
+}
+
+export function setSessionScore(score: number): void {
+	studio.sessionScore = Math.max(0, score);
+}
+
+export function patchConfig(patch: Partial<StudioConfig>): void {
+	studio.config = { ...studio.config, ...patch };
+}
+
+export function updateLevelMinScore(state: HypeState, minScore: number): void {
+	const next = cloneConfig(studio.config);
+	next.levels[state].minScore = state === 'idle' ? 0 : minScore;
+	const check = validateLevelThresholds(next.levels);
+	studio.levelErrors = check.errors;
+	if (!check.ok) return;
+	studio.config = next;
+}
+
+export function updateLevelMeta(
+	state: HypeState,
+	meta: Partial<Pick<(typeof studio.config.levels)[HypeState], 'label' | 'hint'>>
+): void {
+	const next = cloneConfig(studio.config);
+	next.levels[state] = { ...next.levels[state], ...meta };
+	studio.config = next;
+}
+
+export async function uploadPet(state: HypeState, file: File): Promise<string | null> {
+	if (!isAllowedPetFile(file)) {
+		return 'Use an image under 2MB';
+	}
+	const dataUrl = await readFileAsDataUrl(file);
+	const next = cloneConfig(studio.config);
+	next.levels[state].pet = applyPetUpload(next.levels[state].pet, dataUrl, file.name);
+	studio.config = next;
+	return null;
+}
+
+export function clearPetUpload(state: HypeState): void {
+	const next = cloneConfig(studio.config);
+	next.levels[state].pet = resetPetToDefault(next.levels[state].pet);
+	studio.config = next;
+}
+
+export function resetConfig(): void {
+	studio.config = createDefaultConfig();
+	studio.levelErrors = [];
+	studio.configEpoch += 1;
+	studio.saveMessage = 'Reset to defaults';
+	window.setTimeout(() => {
+		if (studio.saveMessage === 'Reset to defaults') studio.saveMessage = '';
+	}, 2000);
+}
+
+export function flashSaved(message = 'Saved'): void {
+	studio.saveMessage = message;
+	window.setTimeout(() => {
+		if (studio.saveMessage === message) studio.saveMessage = '';
+	}, 2000);
+}

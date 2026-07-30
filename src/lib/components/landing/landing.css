@@ -168,9 +168,10 @@
 .landing-page .state-chip[data-state='feral'] {
 	border-color: color-mix(in srgb, var(--kick-green) 50%, var(--border));
 }
-.landing-page .state-emoji {
-	font-size: 1.5rem;
-	line-height: 1;
+.landing-page .state-chip svg.hype-icon {
+	color: var(--kick-green);
+	flex-shrink: 0;
+	display: block;
 }
 .landing-page .state-label {
 	font-family: var(--font-silk);
@@ -203,9 +204,14 @@
 	transform: translateY(-2px);
 }
 .landing-page .feature-icon {
-	font-size: 1.75rem;
-	line-height: 1;
+	display: flex;
+	align-items: center;
 	margin-bottom: 0.75rem;
+}
+.landing-page .feature-icon svg.hype-icon {
+	color: var(--kick-green);
+	flex-shrink: 0;
+	display: block;
 }
 .landing-page .feature-card h3 {
 	font-size: 1.05rem;

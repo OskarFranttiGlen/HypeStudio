@@ -47,6 +47,10 @@
 	--font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
+html {
+	scrollbar-gutter: stable;
+}
+
 html,
 body {
 	margin: 0;

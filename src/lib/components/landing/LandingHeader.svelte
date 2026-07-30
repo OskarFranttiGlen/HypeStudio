@@ -17,7 +17,7 @@
 		<a href="/docs/ROADMAP">Roadmap</a>
 		<a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a>
 		{#if isSignedIn}
-			<a class="nav-cta" href="/test">Dashboard</a>
+			<a class="nav-cta" href="/dashboard">Dashboard</a>
 		{/if}
 	</nav>
 </header>
