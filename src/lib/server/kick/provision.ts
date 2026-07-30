@@ -1,15 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '$lib/database.types';
 import { encryptToken } from '$lib/server/crypto/token-cipher';
+import { getChannelAccessToken } from '$lib/server/kick/access-token';
 import {
 	fetchKickChannel,
 	fetchKickCurrentUser,
-	fetchKickLivestreams,
-	listKickEventSubscriptions,
-	subscribeKickChatEvents
+	fetchKickLivestreams
 } from '$lib/server/kick/client';
 import { getKickIdentity } from '$lib/server/kick/identity';
 import type { KickChannel, KickUser } from '$lib/server/kick/types';
+import { ensureKickWebhookSubscription } from '$lib/server/kick/webhook-subscription';
 import type { User } from '@supabase/supabase-js';
 
 export interface ProvisionResult {
@@ -75,33 +75,22 @@ export async function provisionStreamerFromAuth(
 			},
 			{ onConflict: 'kick_channel_id' }
 		)
-		.select('kick_channel_id, webhook_subscription_id')
+		.select('kick_channel_id, webhook_subscription_id, kick_access_token')
 		.single();
 
 	if (channelError) throw channelError;
 
+	const storedToken = getChannelAccessToken(channelRow);
+	const kickApiToken = accessToken ?? storedToken;
+
 	let webhookSubscriptionId = channelRow.webhook_subscription_id;
-	if (accessToken && !webhookSubscriptionId) {
+	if (kickApiToken && !webhookSubscriptionId) {
 		try {
-			const existing = await listKickEventSubscriptions(accessToken, Number(channelId));
-			const chatSub = existing.find(
-				(sub) => sub.name === 'chat.message.sent' || sub.event === 'chat.message.sent'
+			webhookSubscriptionId = await ensureKickWebhookSubscription(
+				supabase,
+				channelId,
+				kickApiToken
 			);
-			if (chatSub?.subscription_id ?? chatSub?.id) {
-				webhookSubscriptionId = chatSub.subscription_id ?? chatSub.id ?? null;
-			} else {
-				const created = await subscribeKickChatEvents(accessToken, Number(channelId));
-				const createdSub = created.find(
-					(sub) => sub.name === 'chat.message.sent' || sub.event === 'chat.message.sent'
-				);
-				webhookSubscriptionId = createdSub?.subscription_id ?? createdSub?.id ?? null;
-			}
-			if (webhookSubscriptionId) {
-				await supabase
-					.from('channels')
-					.update({ webhook_subscription_id: webhookSubscriptionId })
-					.eq('kick_channel_id', channelId);
-			}
 		} catch {
 			// Webhook subscription requires public URL + events:subscribe scope.
 		}
@@ -110,7 +99,7 @@ export async function provisionStreamerFromAuth(
 	const activeSessionId = await ensureActiveSession(
 		supabase,
 		channelId,
-		accessToken,
+		kickApiToken,
 		Number(channelId)
 	);
 
@@ -140,63 +129,52 @@ export async function ensureActiveSession(
 
 	if (existing?.id) return existing.id;
 
+	let token = accessToken;
+	if (!token) {
+		const { data: channel } = await supabase
+			.from('channels')
+			.select('kick_access_token')
+			.eq('kick_channel_id', channelId)
+			.maybeSingle();
+		token = channel ? getChannelAccessToken(channel) : null;
+	}
+	if (!token) return null;
+
 	let startedAt = new Date().toISOString();
-	if (accessToken) {
-		try {
-			const livestreams = await fetchKickLivestreams(accessToken, broadcasterUserId);
-			const live = livestreams[0];
-			if (!live) return null;
-			startedAt = live.started_at ?? startedAt;
-		} catch {
-			// If live lookup fails, allow manual session start via API.
-			return null;
-		}
-	} else {
+	try {
+		const livestreams = await fetchKickLivestreams(token, broadcasterUserId);
+		const live = livestreams[0];
+		if (!live) return null;
+		startedAt = live.started_at ?? startedAt;
+	} catch {
 		return null;
 	}
 
-	const { data: created, error } = await supabase
-		.from('sessions')
-		.insert({ channel_id: channelId, started_at: startedAt })
-		.select('id')
-		.single();
-
-	if (error) throw error;
-
-	await supabase.from('hype_config').upsert({ session_id: created.id });
-	await supabase.from('hype_states').upsert({
-		session_id: created.id,
-		state: 'idle',
-		score: 0
-	});
-
-	return created.id;
+	return createSession(supabase, channelId, startedAt);
 }
 
 export async function startSessionForChannel(
 	supabase: SupabaseClient<Database>,
-	channelId: string
+	channelId: string,
+	startedAt?: string
 ): Promise<string> {
-	const active = await ensureActiveSession(supabase, channelId, null, Number(channelId));
-	if (active) return active;
-
-	const startedAt = new Date().toISOString();
-	const { data: created, error } = await supabase
+	const { data: existing } = await supabase
 		.from('sessions')
-		.insert({ channel_id: channelId, started_at: startedAt })
 		.select('id')
-		.single();
+		.eq('channel_id', channelId)
+		.is('ended_at', null)
+		.order('started_at', { ascending: false })
+		.limit(1)
+		.maybeSingle();
 
-	if (error) throw error;
+	if (existing?.id) return existing.id;
 
-	await supabase.from('hype_config').upsert({ session_id: created.id });
-	await supabase.from('hype_states').upsert({
-		session_id: created.id,
-		state: 'idle',
-		score: 0
-	});
+	if (!startedAt) {
+		const sessionFromLive = await ensureActiveSession(supabase, channelId, null, Number(channelId));
+		if (sessionFromLive) return sessionFromLive;
+	}
 
-	return created.id;
+	return createSession(supabase, channelId, startedAt ?? new Date().toISOString());
 }
 
 export async function endActiveSession(
@@ -220,4 +198,27 @@ export async function endActiveSession(
 		.eq('id', active.id);
 
 	return active.id;
+}
+
+async function createSession(
+	supabase: SupabaseClient<Database>,
+	channelId: string,
+	startedAt: string
+): Promise<string> {
+	const { data: created, error } = await supabase
+		.from('sessions')
+		.insert({ channel_id: channelId, started_at: startedAt })
+		.select('id')
+		.single();
+
+	if (error) throw error;
+
+	await supabase.from('hype_config').upsert({ session_id: created.id });
+	await supabase.from('hype_states').upsert({
+		session_id: created.id,
+		state: 'idle',
+		score: 0
+	});
+
+	return created.id;
 }

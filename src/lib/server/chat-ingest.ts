@@ -56,12 +56,20 @@ function senderFlags(sender: KickChatSender | undefined): {
 	};
 }
 
+export interface IngestChatResult {
+	sessionId: string;
+	score: number;
+	state: string;
+	spike: boolean;
+	duplicate?: true;
+}
+
 export async function ingestChatMessage(
 	admin: SupabaseClient<Database>,
 	channelId: string,
 	event: KickChatMessageEvent,
 	raw: Record<string, unknown>
-): Promise<{ sessionId: string; score: number; state: string; spike: boolean } | null> {
+): Promise<IngestChatResult | null> {
 	const content = event.content?.trim();
 	const senderId = event.sender?.user_id;
 	if (!content || !senderId) return null;
@@ -96,14 +104,33 @@ export async function ingestChatMessage(
 		{ onConflict: 'kick_user_id' }
 	);
 
-	await admin.from('messages').insert({
+	const kickMessageId = event.message_id ?? null;
+	if (kickMessageId) {
+		const { data: existingMessage } = await admin
+			.from('messages')
+			.select('id')
+			.eq('session_id', session.id)
+			.eq('kick_message_id', kickMessageId)
+			.maybeSingle();
+
+		if (existingMessage) {
+			return { sessionId: session.id, duplicate: true, score: 0, state: 'idle', spike: false };
+		}
+	}
+
+	const { error: insertError } = await admin.from('messages').insert({
 		session_id: session.id,
-		kick_message_id: event.message_id ?? null,
+		kick_message_id: kickMessageId,
 		author_user_id: authorId,
 		content,
 		created_at: createdAt,
 		raw: raw as Database['public']['Tables']['messages']['Insert']['raw']
 	});
+
+	if (insertError?.code === '23505') {
+		return { sessionId: session.id, duplicate: true, score: 0, state: 'idle', spike: false };
+	}
+	if (insertError) throw insertError;
 
 	const { data: config } = await admin
 		.from('hype_config')

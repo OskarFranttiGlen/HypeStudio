@@ -6,6 +6,11 @@ import {
 	resolveChannelIdFromEvent
 } from '$lib/server/chat-ingest';
 import {
+	parseLivestreamStatusEvent,
+	resolveChannelIdFromLivestreamEvent
+} from '$lib/server/kick/livestream-events';
+import { endActiveSession, startSessionForChannel } from '$lib/server/kick/provision';
+import {
 	parseKickWebhookHeaders,
 	parseKickWebhookJson,
 	verifyKickWebhookSignature
@@ -39,6 +44,36 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		return json({ ok: false, error: 'Invalid JSON' }, { status: 400 });
 	}
 
+	const admin = createSupabaseAdminClient();
+
+	if (headers.eventType === 'livestream.status.updated') {
+		const event = parseLivestreamStatusEvent(body);
+		const channelId = resolveChannelIdFromLivestreamEvent(event);
+		if (!channelId) {
+			return json({ ok: false, error: 'Missing broadcaster channel id' }, { status: 422 });
+		}
+
+		if (event.is_live === true) {
+			const sessionId = await startSessionForChannel(admin, channelId, event.started_at);
+			return json({ ok: true, action: 'session_started', sessionId });
+		}
+
+		if (event.is_live === false) {
+			const sessionId = await endActiveSession(admin, channelId);
+			return json({
+				ok: true,
+				action: sessionId ? 'session_ended' : 'no_active_session',
+				...(sessionId ? { sessionId } : {})
+			});
+		}
+
+		console.info('kick webhook livestream.status.updated ignored', {
+			channelId,
+			is_live: event.is_live
+		});
+		return json({ ok: true, ignored: 'livestream_status_unknown' });
+	}
+
 	if (headers.eventType !== 'chat.message.sent') {
 		return json({ ok: true, ignored: headers.eventType });
 	}
@@ -49,11 +84,14 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		return json({ ok: false, error: 'Missing broadcaster channel id' }, { status: 422 });
 	}
 
-	const admin = createSupabaseAdminClient();
 	const result = await ingestChatMessage(admin, channelId, event, body);
 
 	if (!result) {
 		return json({ ok: true, ignored: 'no_active_session' });
+	}
+
+	if (result.duplicate) {
+		return json({ ok: true, duplicate: true, sessionId: result.sessionId });
 	}
 
 	void triggerSentimentOnSpike(admin, {

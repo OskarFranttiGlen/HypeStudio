@@ -53,6 +53,13 @@ export interface KickChatMessageEvent {
 	created_at?: string;
 }
 
+export interface KickLivestreamStatusEvent {
+	broadcaster?: { user_id?: number; channel_slug?: string };
+	is_live?: boolean;
+	started_at?: string;
+	ended_at?: string | null;
+}
+
 export interface KickApiListResponse<T> {
 	data?: T[];
 	message?: string;

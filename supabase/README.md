@@ -28,7 +28,11 @@ Migration `0004_auth_bridge.sql` links `channels.auth_user_id` → `auth.users` 
 3. Kick POSTs webhooks to **`/api/webhooks/kick`** (SvelteKit) or deploy **`functions/chat-ingest`** as a public proxy.
 4. Ingest upserts chat authors, stores `messages`, recomputes weighted hype score, upserts `hype_states` (Realtime).
 
-For local dev, expose the app with Cloudflare Tunnel/ngrok and set the Kick developer webhook URL.
+Duplicate chat messages are skipped via partial unique index `idx_messages_session_kick_message_id` (migration `0006_message_dedup.sql`).
+
+`livestream.status.updated` webhooks auto-start/end sessions when subscribed alongside `chat.message.sent`.
+
+For local dev, expose the app with Cloudflare Tunnel/ngrok and set the Kick developer webhook URL. When `KICK_WEBHOOK_SECRET` is unset, signature verification is skipped (production must set it).
 
 ## Edge functions
 

@@ -55,13 +55,18 @@ export async function fetchKickLivestreams(
 	return payload.data ?? [];
 }
 
-export async function subscribeKickChatEvents(
+const KICK_WEBHOOK_EVENTS = [
+	{ name: 'chat.message.sent', version: 1 },
+	{ name: 'livestream.status.updated', version: 1 }
+] as const;
+
+export async function subscribeKickWebhookEvents(
 	accessToken: string,
 	broadcasterUserId?: number
 ): Promise<KickEventSubscription[]> {
 	const body: Record<string, unknown> = {
 		method: 'webhook',
-		events: [{ name: 'chat.message.sent', version: 1 }]
+		events: KICK_WEBHOOK_EVENTS.map((event) => ({ ...event }))
 	};
 	if (broadcasterUserId) body.broadcaster_user_id = broadcasterUserId;
 
@@ -71,6 +76,14 @@ export async function subscribeKickChatEvents(
 		{ method: 'POST', body: JSON.stringify(body) }
 	);
 	return payload.data ?? [];
+}
+
+/** @deprecated Use subscribeKickWebhookEvents */
+export async function subscribeKickChatEvents(
+	accessToken: string,
+	broadcasterUserId?: number
+): Promise<KickEventSubscription[]> {
+	return subscribeKickWebhookEvents(accessToken, broadcasterUserId);
 }
 
 export async function listKickEventSubscriptions(
