@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PetGeneratePanel from './PetGeneratePanel.svelte';
 	import PetStateSlot from './PetStateSlot.svelte';
 	import { HYPE_STATES } from './studio-config';
 	import { studio } from './studio-store.svelte';
@@ -10,6 +11,8 @@
 		};
 	}
 </script>
+
+<PetGeneratePanel />
 
 <section class="dash-card">
 	<h2>Pets</h2>

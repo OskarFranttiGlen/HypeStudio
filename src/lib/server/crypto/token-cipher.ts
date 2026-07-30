@@ -53,7 +53,12 @@ export function decryptToken(ciphertext: string): string {
 		throw new Error('Invalid encrypted token format');
 	}
 
-	const [, ivBase64, tagBase64, encryptedBase64] = parts;
+	const ivBase64 = parts[1];
+	const tagBase64 = parts[2];
+	const encryptedBase64 = parts[3];
+	if (!ivBase64 || !tagBase64 || !encryptedBase64) {
+		throw new Error('Invalid encrypted token format');
+	}
 	const key = getEncryptionKey();
 	const iv = Buffer.from(ivBase64, 'base64');
 	const tag = Buffer.from(tagBase64, 'base64');

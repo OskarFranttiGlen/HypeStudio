@@ -1,6 +1,9 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { parseHypeConfigPayload, payloadFromDefaults } from '$lib/components/dashboard/hype-config-persist';
+import {
+	parseHypeConfigPayload,
+	payloadFromDefaults
+} from '$lib/components/dashboard/hype-config-persist';
 import { isAuthBypassEnabled } from '$lib/server/auth-bypass';
 import {
 	loadHypeConfigPayload,

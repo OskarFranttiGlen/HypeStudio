@@ -35,9 +35,9 @@
 		avatarInitials={profile.avatarInitials}
 		displayName={profile.displayName}
 		channel={profile.channel}
-		{...(profile.bio ? { bio: profile.bio } : {})}
-		{...(profile.followersLabel ? { followersLabel: profile.followersLabel } : {})}
-		{...(profile.joinedLabel ? { joinedLabel: profile.joinedLabel } : {})}
+		{...profile.bio ? { bio: profile.bio } : {}}
+		{...profile.followersLabel ? { followersLabel: profile.followersLabel } : {}}
+		{...profile.joinedLabel ? { joinedLabel: profile.joinedLabel } : {}}
 		kickUrl={profile.kickUrl}
 		live={profile.live}
 	/>

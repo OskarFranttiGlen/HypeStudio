@@ -115,6 +115,18 @@ export async function uploadPet(state: HypeState, file: File): Promise<string | 
 	return null;
 }
 
+/** Apply a Gemini-generated data URL as the custom sprite for a state. */
+export function applyGeneratedPet(state: HypeState, dataUrl: string, mime: string): void {
+	const ext = mime.includes('webp') ? 'webp' : mime.includes('jpeg') ? 'jpg' : 'png';
+	const next = cloneConfig(studio.config);
+	next.levels[state].pet = applyPetUpload(
+		next.levels[state].pet,
+		dataUrl,
+		`gemini-${state}.${ext}`
+	);
+	studio.config = next;
+}
+
 export function clearPetUpload(state: HypeState): void {
 	const next = cloneConfig(studio.config);
 	next.levels[state].pet = resetPetToDefault(next.levels[state].pet);
