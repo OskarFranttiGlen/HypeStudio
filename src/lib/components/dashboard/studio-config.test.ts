@@ -5,7 +5,9 @@ import {
 	petSrcFor,
 	resetPetToDefault,
 	resolveHypeState,
-	validateLevelThresholds
+	resolvePetState,
+	validateLevelThresholds,
+	validateLevelVibes
 } from './studio-config';
 
 describe('validateLevelThresholds', () => {
@@ -27,6 +29,46 @@ describe('validateLevelThresholds', () => {
 		const levels = createDefaultConfig().levels;
 		levels.idle.minScore = 5;
 		expect(validateLevelThresholds(levels).ok).toBe(false);
+	});
+});
+
+describe('validateLevelVibes', () => {
+	it('accepts default exclusive vibe tags', () => {
+		const config = createDefaultConfig();
+		expect(validateLevelVibes(config.levels).ok).toBe(true);
+	});
+
+	it('rejects duplicate vibe tags across pets', () => {
+		const levels = createDefaultConfig().levels;
+		levels.active.vibes = ['positive', 'hyped'];
+		const result = validateLevelVibes(levels);
+		expect(result.ok).toBe(false);
+		expect(result.errors.some((e) => e.includes('hyped'))).toBe(true);
+	});
+});
+
+describe('resolvePetState', () => {
+	const levels = createDefaultConfig().levels;
+
+	it('uses score ladder when vibe is null', () => {
+		expect(resolvePetState(0, null, levels)).toBe('idle');
+		expect(resolvePetState(20, null, levels)).toBe('active');
+	});
+
+	it('boosts via vibe when score is below that pet threshold', () => {
+		expect(resolvePetState(10, 'hyped', levels)).toBe('hyped');
+		expect(resolvePetState(10, 'angry', levels)).toBe('feral');
+	});
+
+	it('takes the more intense match when both score and vibe apply', () => {
+		expect(resolvePetState(60, 'positive', levels)).toBe('hyped');
+		expect(resolvePetState(15, 'angry', levels)).toBe('feral');
+	});
+
+	it('ignores vibe with no matching tag', () => {
+		const tuned = createDefaultConfig().levels;
+		tuned.feral.vibes = ['angry'];
+		expect(resolvePetState(10, 'negative', tuned)).toBe('idle');
 	});
 });
 

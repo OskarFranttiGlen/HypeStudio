@@ -1,11 +1,28 @@
 export type HypeState = 'idle' | 'active' | 'hyped' | 'feral';
 
+export type ChatSentiment = 'hyped' | 'positive' | 'neutral' | 'angry' | 'negative';
+
 export const HYPE_STATES: readonly HypeState[] = [
 	'idle',
 	'active',
 	'hyped',
 	'feral'
 ] as const;
+
+export const CHAT_SENTIMENTS: readonly ChatSentiment[] = [
+	'hyped',
+	'positive',
+	'neutral',
+	'angry',
+	'negative'
+] as const;
+
+const STATE_INTENSITY: Record<HypeState, number> = {
+	idle: 0,
+	active: 1,
+	hyped: 2,
+	feral: 3
+};
 
 export interface PetSlot {
 	mode: 'default' | 'custom';
@@ -19,6 +36,8 @@ export interface LevelConfig {
 	hint: string;
 	/** Minimum score to enter this state. Idle is always 0. */
 	minScore: number;
+	/** AI chat vibes that can trigger this pet (either-gate with minScore). */
+	vibes: ChatSentiment[];
 	pet: PetSlot;
 }
 
@@ -75,24 +94,28 @@ export function createDefaultConfig(): StudioConfig {
 				label: 'Idle',
 				hint: 'Low chat activity',
 				minScore: 0,
+				vibes: ['neutral'],
 				pet: createDefaultPet('idle')
 			},
 			active: {
 				label: 'Active',
 				hint: 'Normal conversation',
 				minScore: 15,
+				vibes: ['positive'],
 				pet: createDefaultPet('active')
 			},
 			hyped: {
 				label: 'Hyped',
 				hint: 'High engagement',
 				minScore: 60,
+				vibes: ['hyped'],
 				pet: createDefaultPet('hyped')
 			},
 			feral: {
 				label: 'Feral',
 				hint: 'Peak hype energy',
 				minScore: 180,
+				vibes: ['angry', 'negative'],
 				pet: createDefaultPet('feral')
 			}
 		},
@@ -144,6 +167,58 @@ export function validateLevelThresholds(
 		}
 	}
 	return { ok: errors.length === 0, errors };
+}
+
+export function validateLevelVibes(
+	levels: Record<HypeState, Pick<LevelConfig, 'vibes'>>
+): ThresholdValidation {
+	const errors: string[] = [];
+	const seen = new Map<ChatSentiment, HypeState>();
+
+	for (const state of HYPE_STATES) {
+		for (const vibe of levels[state].vibes) {
+			if (!CHAT_SENTIMENTS.includes(vibe)) {
+				errors.push(`${state} has unknown vibe "${vibe}"`);
+				continue;
+			}
+			const owner = seen.get(vibe);
+			if (owner) {
+				errors.push(`"${vibe}" is assigned to both ${owner} and ${state}`);
+			} else {
+				seen.set(vibe, state);
+			}
+		}
+	}
+
+	return { ok: errors.length === 0, errors };
+}
+
+function moreIntenseState(a: HypeState, b: HypeState): HypeState {
+	return STATE_INTENSITY[a] >= STATE_INTENSITY[b] ? a : b;
+}
+
+export function resolveVibeState(
+	vibe: ChatSentiment | null,
+	levels: Record<HypeState, Pick<LevelConfig, 'vibes'>>
+): HypeState {
+	if (!vibe) return 'idle';
+	let match: HypeState = 'idle';
+	for (const state of HYPE_STATES) {
+		if (levels[state].vibes.includes(vibe)) {
+			match = moreIntenseState(state, match);
+		}
+	}
+	return match;
+}
+
+export function resolvePetState(
+	score: number,
+	vibe: ChatSentiment | null,
+	levels: Record<HypeState, Pick<LevelConfig, 'minScore' | 'vibes'>>
+): HypeState {
+	const scoreState = resolveHypeState(score, levels);
+	const vibeState = resolveVibeState(vibe, levels);
+	return moreIntenseState(scoreState, vibeState);
 }
 
 export function resolveHypeState(

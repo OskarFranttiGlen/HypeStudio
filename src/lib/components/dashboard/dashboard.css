@@ -562,6 +562,49 @@
 	color: #fff59a;
 	filter: drop-shadow(0 0 10px color-mix(in srgb, var(--kick-green) 45%, transparent));
 }
+.pet-score-field {
+	margin: 0;
+	gap: 0.35rem;
+}
+.pet-score-field input {
+	width: 100%;
+}
+.pet-vibe-field {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+.pet-vibe-field legend {
+	font-size: 0.8rem;
+	color: var(--kick-text-gray);
+	padding: 0;
+}
+.vibe-chip-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+.vibe-chip {
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	padding: 0.2rem 0.55rem;
+	font-size: 0.72rem;
+	text-transform: capitalize;
+	background: #0f1214;
+	color: var(--kick-text-gray);
+	cursor: pointer;
+}
+.vibe-chip[aria-pressed='true'] {
+	border-color: color-mix(in srgb, var(--kick-green) 55%, var(--border));
+	background: color-mix(in srgb, var(--kick-green) 18%, #0f1214);
+	color: #fff;
+}
+.vibe-chip-foreign {
+	opacity: 0.55;
+}
 .pet-slot-actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -602,6 +645,9 @@
 .score-scrub input[type='range'] {
 	width: 100%;
 	accent-color: var(--kick-green);
+}
+.score-vibe-field {
+	margin-top: 0.75rem;
 }
 .error-list {
 	margin: 0.5rem 0 0;

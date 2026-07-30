@@ -5,27 +5,34 @@ import {
 	isAllowedPetFile,
 	readFileAsDataUrl,
 	resetPetToDefault,
-	resolveHypeState,
+	resolvePetState,
+	type ChatSentiment,
 	type HypeState,
 	type StudioConfig,
-	validateLevelThresholds
+	validateLevelThresholds,
+	validateLevelVibes
 } from './studio-config';
 
 /** Shared mock studio config — mutates drive the whole dashboard UI. */
 export const studio = $state({
 	config: createDefaultConfig(),
 	sessionScore: 142,
+	sessionVibe: 'hyped' as ChatSentiment | null,
 	saveMessage: '' as string,
 	levelErrors: [] as string[],
 	configEpoch: 0
 });
 
 export function currentHypeState(): HypeState {
-	return resolveHypeState(studio.sessionScore, studio.config.levels);
+	return resolvePetState(studio.sessionScore, studio.sessionVibe, studio.config.levels);
 }
 
 export function setSessionScore(score: number): void {
 	studio.sessionScore = Math.max(0, score);
+}
+
+export function setSessionVibe(vibe: ChatSentiment | null): void {
+	studio.sessionVibe = vibe;
 }
 
 export function patchConfig(patch: Partial<StudioConfig>): void {
@@ -35,9 +42,34 @@ export function patchConfig(patch: Partial<StudioConfig>): void {
 export function updateLevelMinScore(state: HypeState, minScore: number): void {
 	const next = cloneConfig(studio.config);
 	next.levels[state].minScore = state === 'idle' ? 0 : minScore;
-	const check = validateLevelThresholds(next.levels);
-	studio.levelErrors = check.errors;
-	if (!check.ok) return;
+	const thresholdCheck = validateLevelThresholds(next.levels);
+	const vibeCheck = validateLevelVibes(next.levels);
+	studio.levelErrors = [...thresholdCheck.errors, ...vibeCheck.errors];
+	if (!thresholdCheck.ok || !vibeCheck.ok) return;
+	studio.config = next;
+}
+
+export function toggleLevelVibe(state: HypeState, vibe: ChatSentiment): void {
+	const next = cloneConfig(studio.config);
+	const current = next.levels[state].vibes;
+	const hasVibe = current.includes(vibe);
+
+	if (hasVibe) {
+		next.levels[state].vibes = current.filter((v) => v !== vibe);
+	} else {
+		for (const other of Object.keys(next.levels) as HypeState[]) {
+			if (other !== state && next.levels[other].vibes.includes(vibe)) {
+				studio.levelErrors = [`"${vibe}" is assigned to both ${other} and ${state}`];
+				return;
+			}
+		}
+		next.levels[state].vibes = [...current, vibe];
+	}
+
+	const thresholdCheck = validateLevelThresholds(next.levels);
+	const vibeCheck = validateLevelVibes(next.levels);
+	studio.levelErrors = [...thresholdCheck.errors, ...vibeCheck.errors];
+	if (!thresholdCheck.ok || !vibeCheck.ok) return;
 	studio.config = next;
 }
 
@@ -69,6 +101,7 @@ export function clearPetUpload(state: HypeState): void {
 
 export function resetConfig(): void {
 	studio.config = createDefaultConfig();
+	studio.sessionVibe = 'hyped';
 	studio.levelErrors = [];
 	studio.configEpoch += 1;
 	studio.saveMessage = 'Reset to defaults';
