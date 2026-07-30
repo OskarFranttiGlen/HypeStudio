@@ -2,7 +2,7 @@
 	import OverlayPet from '$lib/components/overlay/OverlayPet.svelte';
 	import './overlay-stage.css';
 	import type { HypeState } from '$lib/components/dashboard/studio-config';
-	import { parseOverlayParams } from '$lib/overlay/params';
+	import { parseOverlayParamsWithDefaults } from '$lib/overlay/resolve-settings';
 	import { startOverlaySync } from '$lib/overlay/overlay-sync';
 	import type { OverlayStatePayload } from '$lib/overlay/session';
 	import { supabaseBrowser } from '$lib/supabase-browser';
@@ -16,10 +16,11 @@
 
 	let { userId, initial }: Props = $props();
 
-	const params = $derived(parseOverlayParams(page.url.searchParams));
+	const params = $derived(parseOverlayParamsWithDefaults(page.url.searchParams, initial.placement));
 
 	let hypeState = $state<HypeState>('idle');
 	let hypeScore = $state(0);
+	const pets = $derived(initial.pets);
 
 	onMount(() => {
 		hypeState = initial.state;
@@ -47,7 +48,13 @@
 </script>
 
 <main class="overlay-root" style:background={params.bg ?? 'transparent'}>
-	<OverlayPet state={hypeState} pos={params.pos} scale={params.scale} opacity={params.opacity} />
+	<OverlayPet
+		state={hypeState}
+		pet={pets[hypeState]}
+		pos={params.pos}
+		scale={params.scale}
+		opacity={params.opacity}
+	/>
 	<span class="sr-only">Score {hypeScore}</span>
 </main>
 

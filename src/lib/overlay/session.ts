@@ -1,4 +1,6 @@
-import type { HypeState } from '$lib/components/dashboard/studio-config';
+import type { HypeState, PetSlot } from '$lib/components/dashboard/studio-config';
+import type { OverlayPlacement } from '$lib/overlay/params';
+import { resolveOverlayPlacement, resolvePetSlots } from '$lib/overlay/resolve-settings';
 
 /** Stable OBS key for auth-bypass / local preview — matches createDevBypassUser().id */
 export const DEV_OVERLAY_USER_ID = '00000000-0000-4000-8000-000000000001';
@@ -20,8 +22,9 @@ export interface OverlayStatePayload {
 	score: number;
 	live: boolean;
 	preview: boolean;
-	/** Active stream session; required for Realtime postgres_changes filter. */
 	sessionId?: string | null;
+	pets: Record<HypeState, PetSlot>;
+	placement: OverlayPlacement;
 }
 
 export function defaultOverlayPayload(userId: string): OverlayStatePayload {
@@ -30,7 +33,9 @@ export function defaultOverlayPayload(userId: string): OverlayStatePayload {
 		state: 'idle',
 		score: 0,
 		live: false,
-		preview: isDevOverlayUser(userId)
+		preview: isDevOverlayUser(userId),
+		pets: resolvePetSlots(null),
+		placement: resolveOverlayPlacement(null)
 	};
 }
 

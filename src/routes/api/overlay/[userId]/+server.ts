@@ -2,7 +2,7 @@ import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { resolveOverlayStateForUser } from '$lib/server/overlay-state';
 import { createSupabaseAdminClient } from '$lib/server/supabase-admin';
-import { isOverlayUserId } from '$lib/overlay/session';
+import { defaultOverlayPayload, isOverlayUserId } from '$lib/overlay/session';
 
 export const GET: RequestHandler = async ({ params }) => {
 	const userId = params.userId;
@@ -16,9 +16,17 @@ export const GET: RequestHandler = async ({ params }) => {
 		});
 	} catch (err) {
 		if (err && typeof err === 'object' && 'status' in err) throw err;
-		// Missing env / DB — still serve preview idle for valid UUID (OBS stays green)
+		const fallback = defaultOverlayPayload(userId);
 		return json(
-			{ userId, state: 'idle', score: 0, live: false, preview: true },
+			{
+				userId,
+				state: 'idle',
+				score: 0,
+				live: false,
+				preview: true,
+				pets: fallback.pets,
+				placement: fallback.placement
+			},
 			{ headers: { 'Cache-Control': 'no-store' } }
 		);
 	}

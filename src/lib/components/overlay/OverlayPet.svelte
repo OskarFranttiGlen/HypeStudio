@@ -1,21 +1,18 @@
 <script lang="ts">
-	import {
-		createDefaultPet,
-		petSrcFor,
-		type HypeState
-	} from '$lib/components/dashboard/studio-config';
+	import { petSrcFor, type HypeState, type PetSlot } from '$lib/components/dashboard/studio-config';
 	import { posToCornerStyle, type OverlayPos } from '$lib/overlay/params';
 
 	interface Props {
 		state: HypeState;
+		pet: PetSlot;
 		pos: OverlayPos;
 		scale: number;
 		opacity: number;
 	}
 
-	let { state, pos, scale, opacity }: Props = $props();
+	let { state, pet, pos, scale, opacity }: Props = $props();
 
-	const petSrc = $derived(petSrcFor(createDefaultPet(state)));
+	const petSrc = $derived(petSrcFor(pet));
 	const anchor = $derived(posToCornerStyle(pos));
 </script>
 

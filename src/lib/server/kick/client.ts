@@ -1,4 +1,5 @@
 import { getKickApiBaseUrl } from '$lib/server/env';
+import type { KickChannelVideo } from '$lib/kick/vod-link';
 import type {
 	KickApiListResponse,
 	KickChannel,
@@ -42,6 +43,25 @@ export async function fetchKickChannel(accessToken: string): Promise<KickChannel
 	const channel = payload.data?.[0];
 	if (!channel) throw new Error('Kick channel payload missing');
 	return channel;
+}
+
+/** Best-effort VOD list from kick.com public site API (not part of Kick Dev API). */
+export async function fetchKickChannelVideos(channelSlug: string): Promise<KickChannelVideo[]> {
+	const response = await fetch(
+		`https://kick.com/api/v2/channels/${encodeURIComponent(channelSlug)}/videos`,
+		{ headers: { Accept: 'application/json' } }
+	);
+
+	if (!response.ok) {
+		const body = await response.text();
+		throw new Error(`Kick channel videos failed (${response.status}): ${body}`);
+	}
+
+	const payload = (await response.json()) as {
+		videos?: KickChannelVideo[];
+		data?: KickChannelVideo[];
+	};
+	return payload.videos ?? payload.data ?? [];
 }
 
 export async function fetchKickLivestreams(

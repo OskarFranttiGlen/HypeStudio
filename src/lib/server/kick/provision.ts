@@ -8,6 +8,7 @@ import {
 	fetchKickLivestreams
 } from '$lib/server/kick/client';
 import { getKickIdentity } from '$lib/server/kick/identity';
+import { resolveAndStoreSessionVodUrl } from '$lib/server/kick/session-vod';
 import type { KickChannel, KickUser } from '$lib/server/kick/types';
 import { ensureKickWebhookSubscription } from '$lib/server/kick/webhook-subscription';
 import type { User } from '@supabase/supabase-js';
@@ -183,7 +184,7 @@ export async function endActiveSession(
 ): Promise<string | null> {
 	const { data: active } = await supabase
 		.from('sessions')
-		.select('id')
+		.select('id, started_at')
 		.eq('channel_id', channelId)
 		.is('ended_at', null)
 		.order('started_at', { ascending: false })
@@ -192,10 +193,22 @@ export async function endActiveSession(
 
 	if (!active?.id) return null;
 
-	await supabase
-		.from('sessions')
-		.update({ ended_at: new Date().toISOString() })
-		.eq('id', active.id);
+	const endedAt = new Date().toISOString();
+	await supabase.from('sessions').update({ ended_at: endedAt }).eq('id', active.id);
+
+	const { data: channel } = await supabase
+		.from('channels')
+		.select('username')
+		.eq('kick_channel_id', channelId)
+		.maybeSingle();
+
+	if (channel?.username) {
+		await resolveAndStoreSessionVodUrl(supabase, {
+			sessionId: active.id,
+			channelSlug: channel.username,
+			sessionStartedAt: active.started_at
+		});
+	}
 
 	return active.id;
 }

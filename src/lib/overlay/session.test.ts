@@ -15,13 +15,16 @@ describe('overlay session', () => {
 		expect(isOverlayUserId('bad')).toBe(false);
 	});
 
-	it('defaults preview payload to idle', () => {
-		expect(defaultOverlayPayload(DEV_OVERLAY_USER_ID)).toEqual({
+	it('defaults preview payload to idle with pets and placement', () => {
+		const payload = defaultOverlayPayload(DEV_OVERLAY_USER_ID);
+		expect(payload).toMatchObject({
 			userId: DEV_OVERLAY_USER_ID,
 			state: 'idle',
 			score: 0,
 			live: false,
-			preview: true
+			preview: true,
+			placement: { corner: 'bottom-right', scale: 100, opacity: 100 }
 		});
+		expect(payload.pets.idle.defaultSrc).toBe('/pets/idle.webp');
 	});
 });

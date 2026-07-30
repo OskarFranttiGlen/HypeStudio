@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OVERLAY_FALLBACK_POLL_MS } from './realtime';
 import { startOverlaySync } from './overlay-sync';
-import { DEV_OVERLAY_USER_ID } from './session';
+import { defaultOverlayPayload, DEV_OVERLAY_USER_ID } from './session';
 
 describe('overlay sync', () => {
 	beforeEach(() => {
@@ -14,10 +14,10 @@ describe('overlay sync', () => {
 	});
 
 	it('polls on interval when no session is active', async () => {
+		const userId = '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6';
+		const basePayload = defaultOverlayPayload(userId);
 		const fetchState = vi.fn().mockResolvedValue({
-			userId: '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6',
-			state: 'idle',
-			score: 0,
+			...basePayload,
 			live: false,
 			preview: false,
 			sessionId: null
@@ -26,15 +26,8 @@ describe('overlay sync', () => {
 		const supabase = { removeChannel: vi.fn() } as never;
 
 		const handle = startOverlaySync({
-			userId: '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6',
-			initial: {
-				userId: '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6',
-				state: 'idle',
-				score: 0,
-				live: false,
-				preview: false,
-				sessionId: null
-			},
+			userId,
+			initial: { ...basePayload, preview: false, sessionId: null },
 			fetchState,
 			supabase,
 			callbacks: { onUpdate }
@@ -50,6 +43,8 @@ describe('overlay sync', () => {
 	});
 
 	it('re-subscribes when poll discovers a new session id', async () => {
+		const userId = '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6';
+		const basePayload = defaultOverlayPayload(userId);
 		const sessionA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 		const sessionB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 		const subscribe = vi.fn((cb: (status: string) => void) => {
@@ -66,7 +61,7 @@ describe('overlay sync', () => {
 		const fetchState = vi
 			.fn()
 			.mockResolvedValueOnce({
-				userId: '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6',
+				...basePayload,
 				state: 'active',
 				score: 10,
 				live: true,
@@ -74,7 +69,7 @@ describe('overlay sync', () => {
 				sessionId: sessionB
 			})
 			.mockResolvedValue({
-				userId: '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6',
+				...basePayload,
 				state: 'active',
 				score: 10,
 				live: true,
@@ -84,11 +79,9 @@ describe('overlay sync', () => {
 
 		const onUpdate = vi.fn();
 		const handle = startOverlaySync({
-			userId: '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6',
+			userId,
 			initial: {
-				userId: '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6',
-				state: 'idle',
-				score: 0,
+				...basePayload,
 				live: false,
 				preview: false,
 				sessionId: sessionA
@@ -111,14 +104,12 @@ describe('overlay sync', () => {
 	it('skips supabase subscription for dev preview user', () => {
 		const channel = vi.fn();
 		const supabase = { channel, removeChannel: vi.fn() } as never;
+		const basePayload = defaultOverlayPayload(DEV_OVERLAY_USER_ID);
 
 		const handle = startOverlaySync({
 			userId: DEV_OVERLAY_USER_ID,
 			initial: {
-				userId: DEV_OVERLAY_USER_ID,
-				state: 'idle',
-				score: 0,
-				live: false,
+				...basePayload,
 				preview: true,
 				sessionId: null
 			},
