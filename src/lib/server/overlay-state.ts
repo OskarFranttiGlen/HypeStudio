@@ -41,6 +41,7 @@ export async function resolveOverlayStateForUser(
 
 	return {
 		userId,
+		sessionId: activeSession.id,
 		state: (hypeState?.state as HypeState | undefined) ?? 'idle',
 		score: Number(hypeState?.score ?? 0),
 		live: true,

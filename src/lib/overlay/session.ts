@@ -20,6 +20,8 @@ export interface OverlayStatePayload {
 	score: number;
 	live: boolean;
 	preview: boolean;
+	/** Active stream session; required for Realtime postgres_changes filter. */
+	sessionId?: string | null;
 }
 
 export function defaultOverlayPayload(userId: string): OverlayStatePayload {

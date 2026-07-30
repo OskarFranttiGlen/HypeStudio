@@ -1,12 +1,11 @@
 <script lang="ts">
 	import OverlayPet from '$lib/components/overlay/OverlayPet.svelte';
+	import './overlay-stage.css';
 	import type { HypeState } from '$lib/components/dashboard/studio-config';
 	import { parseOverlayParams } from '$lib/overlay/params';
-	import {
-		OVERLAY_BROADCAST_CHANNEL,
-		type OverlayBroadcastMessage,
-		type OverlayStatePayload
-	} from '$lib/overlay/session';
+	import { startOverlaySync } from '$lib/overlay/overlay-sync';
+	import type { OverlayStatePayload } from '$lib/overlay/session';
+	import { supabaseBrowser } from '$lib/supabase-browser';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 
@@ -26,31 +25,24 @@
 		hypeState = initial.state;
 		hypeScore = initial.score;
 
-		const channel = new BroadcastChannel(OVERLAY_BROADCAST_CHANNEL);
-		channel.onmessage = (event: MessageEvent<OverlayBroadcastMessage>) => {
-			const msg = event.data;
-			if (!msg || msg.type !== 'hype' || msg.userId !== userId) return;
-			hypeState = msg.state;
-			hypeScore = msg.score;
-		};
-
-		const poll = window.setInterval(async () => {
-			try {
+		const sync = startOverlaySync({
+			userId,
+			initial,
+			supabase: supabaseBrowser,
+			fetchState: async () => {
 				const res = await fetch(`/api/overlay/${userId}`, { cache: 'no-store' });
-				if (!res.ok) return;
-				const data = (await res.json()) as OverlayStatePayload;
-				if (data.preview) return;
-				hypeState = data.state;
-				hypeScore = data.score;
-			} catch {
-				/* keep last known state during disconnect */
+				if (!res.ok) throw new Error('overlay fetch failed');
+				return (await res.json()) as OverlayStatePayload;
+			},
+			callbacks: {
+				onUpdate: (state, score) => {
+					hypeState = state;
+					hypeScore = score;
+				}
 			}
-		}, 2500);
+		});
 
-		return () => {
-			channel.close();
-			window.clearInterval(poll);
-		};
+		return () => sync.stop();
 	});
 </script>
 
@@ -70,22 +62,5 @@
 	:global(.app-main) {
 		min-height: 0 !important;
 		background: transparent !important;
-	}
-	.overlay-root {
-		position: relative;
-		width: 100vw;
-		height: 100vh;
-		overflow: hidden;
-		background: transparent;
-	}
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		border: 0;
 	}
 </style>
