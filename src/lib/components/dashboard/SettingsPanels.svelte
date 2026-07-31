@@ -17,7 +17,7 @@
 </script>
 
 <div class="settings-toolbar">
-	<SettingsSubnav {section} onselect={(next) => (section = next)} />
+	<SettingsSubnav bind:section />
 	<div class="dash-actions">
 		<button type="button" class="ghost-btn" onclick={resetConfig}>Reset to defaults</button>
 	</div>
