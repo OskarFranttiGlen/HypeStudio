@@ -12,6 +12,7 @@
 		studio
 	} from '$lib/components/dashboard/studio-store.svelte';
 	import { wireDashboardLivePoll } from '$lib/dashboard/dashboard-sync';
+	import { wireDashboardVisibilitySync } from '$lib/dashboard/dashboard-visibility-sync.svelte';
 	import { shouldSeedHypeFromInitial } from '$lib/dashboard/live-hype';
 	import { fetchDashboardShell } from '$lib/dashboard/shell-cache';
 	import '$lib/components/dashboard/dashboard.css';
@@ -63,6 +64,17 @@
 				void invalidate('dashboard:session');
 				void invalidate('dashboard:metrics');
 			}
+		});
+	});
+
+	// Refresh on tab/window regain so a simulated state changed elsewhere is
+	// reflected immediately (the 5s poll is throttled while hidden).
+	$effect(() => {
+		if (authBypass || !overlayUserId) return;
+		return wireDashboardVisibilitySync({
+			userId: overlayUserId,
+			invalidate,
+			applyLive: applyLiveHypeFromPoll
 		});
 	});
 
