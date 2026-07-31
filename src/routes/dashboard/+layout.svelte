@@ -54,7 +54,7 @@
 	});
 
 	$effect(() => {
-		if (authBypass || !overlayUserId) return;
+		if (!overlayUserId) return;
 		// Read activeSessionId untracked so session discovery (via the poll's
 		// onSessionChange → invalidate) doesn't tear down and recreate the sync.
 		// The sync engine handles session changes internally via startSubscription.
@@ -70,7 +70,7 @@
 	});
 
 	$effect(() => {
-		if (authBypass || !overlayUserId) return;
+		if (!overlayUserId) return;
 		return wireDashboardVisibilityRefresh((key) => void invalidate(key));
 	});
 
