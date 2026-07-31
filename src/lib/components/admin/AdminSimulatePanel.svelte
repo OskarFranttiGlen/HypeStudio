@@ -79,7 +79,7 @@
 					onclick={() => pickTarget(target)}
 				>
 					<strong>{target.username}</strong>
-					<span>{target.activeSessionId ? 'Live session' : 'Demo / will bootstrap'}</span>
+					<span>{target.activeSessionId ? 'Live session' : 'No active session'}</span>
 				</button>
 			</li>
 		{/each}

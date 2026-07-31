@@ -4,20 +4,17 @@ const {
 	assertAdminUser,
 	simulateHypeForUser,
 	createSupabaseAdminClient,
-	mergeAdminTargets,
 	listAdminSimulateTargets
 } = vi.hoisted(() => ({
 	assertAdminUser: vi.fn(),
 	simulateHypeForUser: vi.fn(),
 	createSupabaseAdminClient: vi.fn(() => ({})),
-	mergeAdminTargets: vi.fn((rows: unknown[]) => rows),
 	listAdminSimulateTargets: vi.fn(async () => [])
 }));
 
 vi.mock('$lib/server/admin-auth', () => ({ assertAdminUser }));
 vi.mock('$lib/server/admin-simulate-hype', () => ({ simulateHypeForUser }));
 vi.mock('$lib/server/supabase-admin', () => ({ createSupabaseAdminClient }));
-vi.mock('$lib/server/admin-hackathon-targets', () => ({ mergeAdminTargets }));
 vi.mock('$lib/server/admin-targets', () => ({ listAdminSimulateTargets }));
 
 import { POST } from './+server';

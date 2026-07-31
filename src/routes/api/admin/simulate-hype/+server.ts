@@ -3,7 +3,6 @@ import type { RequestHandler } from './$types';
 import type { HypeState } from '$lib/components/dashboard/studio-config';
 import { HYPE_STATES } from '$lib/components/dashboard/studio-config';
 import { assertAdminUser } from '$lib/server/admin-auth';
-import { mergeAdminTargets } from '$lib/server/admin-hackathon-targets';
 import { listAdminSimulateTargets } from '$lib/server/admin-targets';
 import { simulateHypeForUser } from '$lib/server/admin-simulate-hype';
 import { createSupabaseAdminClient } from '$lib/server/supabase-admin';
@@ -33,9 +32,9 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	if (!isHypeState(state)) throw error(400, 'Invalid state');
 
 	const admin = createSupabaseAdminClient();
-	const targets = mergeAdminTargets(await listAdminSimulateTargets(admin));
+	const targets = await listAdminSimulateTargets(admin);
 	const target = targets.find((row) => row.authUserId === authUserId);
-	const username = target?.username ?? 'hackathon-streamer';
+	const username = target?.username ?? 'streamer';
 
 	const result = await simulateHypeForUser(admin, { authUserId, username, state });
 

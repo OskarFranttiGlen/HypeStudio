@@ -1,11 +1,21 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 import type { Database } from '$lib/database.types';
+import { getKickIdentity } from '$lib/server/kick/identity';
 
 export interface AdminSimulateTarget {
 	authUserId: string;
 	username: string;
 	channelId: string;
 	activeSessionId: string | null;
+}
+
+function usernameForAuthUser(user: User): string {
+	const kick = getKickIdentity(user);
+	if (kick?.username) return kick.username;
+	if (kick?.displayName) return kick.displayName;
+	if (user.email) return user.email.split('@')[0] ?? user.id;
+	return user.id.slice(0, 8);
 }
 
 export async function listAdminSimulateTargets(
@@ -28,12 +38,32 @@ export async function listAdminSimulateTargets(
 
 	const sessionByChannel = new Map((sessions ?? []).map((row) => [row.channel_id, row.id]));
 
-	return (channels ?? [])
-		.filter((row): row is typeof row & { auth_user_id: string } => Boolean(row.auth_user_id))
-		.map((row) => ({
+	const byAuthId = new Map<string, AdminSimulateTarget>();
+
+	for (const row of channels ?? []) {
+		if (!row.auth_user_id) continue;
+		byAuthId.set(row.auth_user_id, {
 			authUserId: row.auth_user_id,
 			username: row.username ?? row.kick_channel_id,
 			channelId: row.kick_channel_id,
 			activeSessionId: sessionByChannel.get(row.kick_channel_id) ?? null
-		}));
+		});
+	}
+
+	const { data: authData, error: authError } = await admin.auth.admin.listUsers({ perPage: 200 });
+	if (authError) {
+		console.error('admin listUsers failed', authError.message);
+	} else {
+		for (const user of authData.users) {
+			if (byAuthId.has(user.id)) continue;
+			byAuthId.set(user.id, {
+				authUserId: user.id,
+				username: usernameForAuthUser(user),
+				channelId: '',
+				activeSessionId: null
+			});
+		}
+	}
+
+	return [...byAuthId.values()].sort((a, b) => a.username.localeCompare(b.username));
 }

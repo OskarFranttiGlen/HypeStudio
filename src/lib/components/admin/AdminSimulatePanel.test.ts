@@ -6,14 +6,14 @@ import AdminSimulatePanel from './AdminSimulatePanel.svelte';
 const targets = [
 	{
 		authUserId: '0f7861b0-0f83-4ff0-b4d7-39dcc6d755c9',
-		username: 'Nick (overlay)',
-		channelId: 'hackathon-nick',
+		username: 'nickkick',
+		channelId: '12345',
 		activeSessionId: null
 	},
 	{
 		authUserId: '11111111-1111-4111-8111-111111111111',
-		username: 'Demo streamer A',
-		channelId: 'hackathon-a',
+		username: 'otherstreamer',
+		channelId: '67890',
 		activeSessionId: 'sess-1'
 	}
 ];
@@ -37,8 +37,8 @@ describe('AdminSimulatePanel', () => {
 		const user = userEvent.setup();
 		render(AdminSimulatePanel, { props: { targets } });
 
-		expect(screen.getByRole('option', { name: /Nick \(overlay\)/i })).toBeVisible();
-		await user.click(screen.getByRole('option', { name: /Nick \(overlay\)/i }));
+		expect(screen.getByRole('option', { name: /nickkick/i })).toBeVisible();
+		await user.click(screen.getByRole('option', { name: /nickkick/i }));
 		await user.selectOptions(screen.getByLabelText('Chat vibe'), 'feral');
 		await user.click(screen.getByRole('button', { name: 'Simulate' }));
 
