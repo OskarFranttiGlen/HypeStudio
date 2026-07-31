@@ -1,0 +1,82 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { OverlayHypeSubscription } from '$lib/overlay/realtime';
+import {
+	applyHypePayload,
+	clearLiveHypeSession,
+	parseInitialHypeState,
+	startDashboardHypeSync,
+	type DashboardHypeSyncOptions,
+	type LiveHypeStore
+} from './live-hype';
+import {
+	sessionMismatch,
+	startDashboardSessionPoll,
+	type DashboardSessionPollOptions
+} from './session-poll';
+
+export interface DashboardLiveSyncDeps {
+	supabase: SupabaseClient;
+	store: LiveHypeStore;
+	authBypass: () => boolean;
+	overlayUserId: () => string | null;
+	activeSessionId: () => string | null;
+	shellReady: () => boolean;
+	initialHypeState: () => { state: string; score: number } | null;
+	/** Invalidate layout/page SSR when the polled session differs from SSR state. */
+	refreshSessions: () => void;
+	realtime?: (options: DashboardHypeSyncOptions) => OverlayHypeSubscription;
+	poll?: (options: DashboardSessionPollOptions) => { stop: () => void };
+}
+
+/**
+ * Dashboard live wiring: Realtime (session-filtered, fast path) plus a user-scoped
+ * backup poll. The poll also discovers sessions that appear after page load
+ * (e.g. admin simulate) and asks SvelteKit to re-run SSR so metrics attach.
+ */
+export function startDashboardLiveSync(deps: DashboardLiveSyncDeps): void {
+	const realtime = deps.realtime ?? ((options) => startDashboardHypeSync(options));
+	const poll = deps.poll ?? startDashboardSessionPoll;
+	// Sentinel: must differ from any payload sessionId, including null (session ended).
+	const refreshUnset = Symbol('refresh-unset');
+	let lastRefreshFor: string | null | typeof refreshUnset = refreshUnset;
+
+	$effect(() => {
+		if (deps.authBypass() || !deps.shellReady()) return;
+
+		const sessionId = deps.activeSessionId();
+		if (!sessionId) {
+			clearLiveHypeSession(deps.store);
+			return;
+		}
+
+		const sync = realtime({
+			supabase: deps.supabase,
+			sessionId,
+			initial: parseInitialHypeState(deps.initialHypeState()),
+			store: deps.store
+		});
+
+		return () => sync.stop();
+	});
+
+	$effect(() => {
+		if (deps.authBypass() || !deps.shellReady()) return;
+
+		const userId = deps.overlayUserId();
+		if (!userId) return;
+
+		const sessionId = deps.activeSessionId();
+		const handle = poll({
+			userId,
+			onPayload: (payload) => {
+				applyHypePayload(deps.store, { state: payload.state, score: payload.score });
+				if (sessionMismatch(sessionId, payload.sessionId) && lastRefreshFor !== payload.sessionId) {
+					lastRefreshFor = payload.sessionId;
+					deps.refreshSessions();
+				}
+			}
+		});
+
+		return () => handle.stop();
+	});
+}

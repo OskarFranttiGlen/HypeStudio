@@ -10,14 +10,11 @@
 		setOverlayOwnerId,
 		studio
 	} from '$lib/components/dashboard/studio-store.svelte';
-	import {
-		clearLiveHypeSession,
-		parseInitialHypeState,
-		startDashboardHypeSync
-	} from '$lib/dashboard/live-hype';
+	import { startDashboardLiveSync } from '$lib/dashboard/dashboard-sync.svelte';
 	import { fetchDashboardShell } from '$lib/dashboard/shell-cache';
 	import { supabaseBrowser } from '$lib/supabase-browser';
 	import '$lib/components/dashboard/dashboard.css';
+	import { invalidate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 
 	let { children, data }: { children: import('svelte').Snippet; data: LayoutData } = $props();
@@ -59,22 +56,18 @@
 		};
 	});
 
-	$effect(() => {
-		if (authBypass || !shellReady) return;
-
-		if (!activeSessionId) {
-			clearLiveHypeSession(studio);
-			return;
+	startDashboardLiveSync({
+		supabase: supabaseBrowser,
+		store: studio,
+		authBypass: () => authBypass,
+		overlayUserId: () => overlayUserId,
+		activeSessionId: () => activeSessionId,
+		shellReady: () => shellReady,
+		initialHypeState: () => initialHypeState,
+		refreshSessions: () => {
+			void invalidate('dashboard:session');
+			void invalidate('dashboard:metrics');
 		}
-
-		const sync = startDashboardHypeSync({
-			supabase: supabaseBrowser,
-			sessionId: activeSessionId,
-			initial: parseInitialHypeState(initialHypeState),
-			store: studio
-		});
-
-		return () => sync.stop();
 	});
 
 	/** Highlight target as soon as nav starts (SvelteKit navigating state). */

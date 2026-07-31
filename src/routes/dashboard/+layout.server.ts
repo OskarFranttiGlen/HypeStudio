@@ -10,6 +10,7 @@ import { getPublicAppUrl } from '$lib/server/env';
 /** Shell-only layout load — keep fast so tab switches stay snappy. */
 export const load: LayoutServerLoad = async ({ locals, url, depends, untrack }) => {
 	depends('dashboard:shell');
+	depends('dashboard:session');
 
 	const authBypass = isAuthBypassEnabled();
 	const {
