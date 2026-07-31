@@ -4,6 +4,7 @@ import type { HypeState } from '$lib/components/dashboard/studio-config';
 import { DEFAULT_THRESHOLDS } from '$lib/hype-engine/score';
 import { getKickIdentity } from '$lib/server/kick/identity';
 import { startSessionForChannel } from '$lib/server/kick/provision';
+import { databasePermissionHint, isDatabasePermissionError } from '$lib/server/database-permission';
 
 export interface SimulateHypeInput {
 	authUserId: string;
@@ -21,7 +22,12 @@ export type SimulateHypeResult =
 			state: HypeState;
 			channelBootstrapped: boolean;
 	  }
-	| { ok: false; error: 'invalid_state' | 'bootstrap_failed'; step?: SimulateHypeBootstrapStep };
+	| {
+			ok: false;
+			error: 'invalid_state' | 'bootstrap_failed' | 'database_permission_denied';
+			step?: SimulateHypeBootstrapStep;
+			detail?: string;
+	  };
 
 export function scoreForHypeState(state: HypeState): number {
 	switch (state) {
@@ -89,13 +95,38 @@ async function linkChannelAuthUser(
 	return linkError?.message ?? null;
 }
 
+function permissionFailure(
+	step: SimulateHypeBootstrapStep,
+	error: { message: string; code?: string } | null | undefined
+): {
+	ok: false;
+	error: 'database_permission_denied' | 'bootstrap_failed';
+	step: SimulateHypeBootstrapStep;
+	detail?: string;
+} {
+	if (isDatabasePermissionError(error)) {
+		return {
+			ok: false,
+			error: 'database_permission_denied',
+			step,
+			detail: databasePermissionHint()
+		};
+	}
+	return { ok: false, error: 'bootstrap_failed', step };
+}
+
 async function ensureStreamerChannel(
 	admin: SupabaseClient<Database>,
 	authUserId: string,
 	username: string
 ): Promise<
 	| { ok: true; channelId: string; bootstrapped: boolean }
-	| { ok: false; step: 'auth' | 'user' | 'channel' }
+	| {
+			ok: false;
+			step: SimulateHypeBootstrapStep;
+			error: 'database_permission_denied' | 'bootstrap_failed';
+			detail?: string;
+	  }
 > {
 	const { data: linked, error: linkedError } = await admin
 		.from('channels')
@@ -105,7 +136,7 @@ async function ensureStreamerChannel(
 
 	if (linkedError) {
 		console.error('admin sim channel lookup failed', linkedError.message);
-		return { ok: false, step: 'channel' };
+		return permissionFailure('channel', linkedError);
 	}
 
 	if (linked?.kick_channel_id) {
@@ -115,7 +146,7 @@ async function ensureStreamerChannel(
 	const { data: authData, error: authError } = await admin.auth.admin.getUserById(authUserId);
 	if (authError || !authData.user) {
 		console.error('admin sim auth lookup failed', authError?.message ?? 'missing user');
-		return { ok: false, step: 'auth' };
+		return { ok: false, step: 'auth', error: 'bootstrap_failed' };
 	}
 
 	const identity = getKickIdentity(authData.user);
@@ -131,14 +162,14 @@ async function ensureStreamerChannel(
 
 		if (kickChannelError) {
 			console.error('admin sim kick channel lookup failed', kickChannelError.message);
-			return { ok: false, step: 'channel' };
+			return permissionFailure('channel', kickChannelError);
 		}
 
 		if (kickChannel?.kick_channel_id) {
 			const linkError = await linkChannelAuthUser(admin, kickChannel.kick_channel_id, authUserId);
 			if (linkError) {
 				console.error('admin sim channel link failed', linkError);
-				return { ok: false, step: 'channel' };
+				return permissionFailure('channel', { message: linkError });
 			}
 			return { ok: true, channelId: kickChannel.kick_channel_id, bootstrapped: false };
 		}
@@ -158,13 +189,13 @@ async function ensureStreamerChannel(
 
 	if (userError) {
 		console.error('admin sim user bootstrap failed', userError.message);
-		return { ok: false, step: 'user' };
+		return permissionFailure('user', userError);
 	}
 
 	const clearError = await clearStaleAuthChannelLink(admin, authUserId, kickUserId);
 	if (clearError) {
 		console.error('admin sim stale channel clear failed', clearError);
-		return { ok: false, step: 'channel' };
+		return permissionFailure('channel', { message: clearError });
 	}
 
 	const { error: channelError } = await admin.from('channels').upsert(
@@ -179,7 +210,7 @@ async function ensureStreamerChannel(
 
 	if (channelError) {
 		console.error('admin sim channel bootstrap failed', channelError.message);
-		return { ok: false, step: 'channel' };
+		return permissionFailure('channel', channelError);
 	}
 
 	return { ok: true, channelId: kickUserId, bootstrapped: true };
@@ -196,7 +227,12 @@ export async function simulateHypeForUser(
 
 	const channel = await ensureStreamerChannel(admin, input.authUserId, input.username);
 	if (!channel.ok) {
-		return { ok: false, error: 'bootstrap_failed', step: channel.step };
+		return {
+			ok: false,
+			error: channel.error,
+			step: channel.step,
+			...(channel.detail ? { detail: channel.detail } : {})
+		};
 	}
 
 	let sessionId: string;
@@ -222,7 +258,8 @@ export async function simulateHypeForUser(
 
 	if (stateError) {
 		console.error('admin sim hype state upsert failed', stateError.message);
-		return { ok: false, error: 'bootstrap_failed', step: 'hype_state' };
+		const failure = permissionFailure('hype_state', stateError);
+		return failure.detail ? failure : { ok: false, error: 'bootstrap_failed', step: 'hype_state' };
 	}
 
 	await admin.from('hype_scores').insert({

@@ -5,6 +5,7 @@ export interface SimulateHypeResult {
 	ok: boolean;
 	error?: string;
 	step?: string;
+	detail?: string;
 	score?: number;
 	state?: string;
 }
