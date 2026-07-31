@@ -56,15 +56,25 @@ describe('startDashboardLiveSync', () => {
 		expect(poll).toHaveBeenCalledTimes(1);
 	});
 
-	it('clears the store when no session is known, and applies polled hype', () => {
+	it('keeps polled hype when SSR has not discovered the session yet', () => {
 		const { store, realtime, emitPoll } = setup(null);
 
 		expect(realtime).not.toHaveBeenCalled();
-		expect(store.liveHypeState).toBeNull();
 
 		emitPoll(HYPED);
 		expect(store.sessionScore).toBe(90);
 		expect(store.liveHypeState).toBe('hyped');
+	});
+
+	it('does not wipe a polled score just because SSR session id is still null', () => {
+		const { store, emitPoll } = setup(null);
+		store.sessionScore = 220;
+		store.liveHypeState = 'feral';
+
+		// Re-render with still-null session must not clear — poll is source of truth.
+		emitPoll({ state: 'feral', score: 220, sessionId: 'session-9' });
+		expect(store.sessionScore).toBe(220);
+		expect(store.liveHypeState).toBe('feral');
 	});
 
 	it('refreshes SSR data once when the poll discovers a different session', () => {

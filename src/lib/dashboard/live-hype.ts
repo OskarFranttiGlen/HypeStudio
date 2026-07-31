@@ -40,6 +40,11 @@ export function parseInitialHypeState(
 	return parseHypeStateChange(row);
 }
 
+/** Seed from SSR only when poll/Realtime have not already written a live value. */
+export function shouldSeedHypeFromInitial(store: LiveHypeStore): boolean {
+	return store.liveHypeState === null && store.sessionScore === 0;
+}
+
 export interface DashboardHypeSubscriptionOptions {
 	sessionId: string;
 	onUpdate: (payload: HypePayload) => void;
@@ -66,7 +71,9 @@ export interface DashboardHypeSyncOptions {
 }
 
 export function startDashboardHypeSync(options: DashboardHypeSyncOptions): OverlayHypeSubscription {
-	if (options.initial) applyHypePayload(options.store, options.initial);
+	if (options.initial && shouldSeedHypeFromInitial(options.store)) {
+		applyHypePayload(options.store, options.initial);
+	}
 
 	const subscriptionOptions: DashboardHypeSubscriptionOptions = {
 		sessionId: options.sessionId,

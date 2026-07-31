@@ -45,14 +45,16 @@
 <style>
 	.hype-bar {
 		position: absolute;
-		top: calc(100% + 8px);
+		/* Sit flush under the sprite — part of the pet stack, not a floating HUD */
+		top: calc(100% - 2px);
 		left: 50%;
 		transform: translateX(-50%);
-		width: 100%;
+		width: 92%;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: calc(5px * var(--overlay-scale, 1));
+		gap: calc(4px * var(--overlay-scale, 1));
+		pointer-events: none;
 	}
 	.hype-bar__track {
 		display: grid;

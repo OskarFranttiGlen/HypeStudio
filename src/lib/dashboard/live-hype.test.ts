@@ -6,6 +6,8 @@ import {
 	clearLiveHype,
 	clearLiveHypeSession,
 	parseInitialHypeState,
+	shouldSeedHypeFromInitial,
+	startDashboardHypeSync,
 	subscribeDashboardHypeStates,
 	type LiveHypeStore
 } from './live-hype';
@@ -80,6 +82,30 @@ describe('live hype helpers', () => {
 		expect(store.sessionScore).toBe(0);
 		expect(store.liveHypeState).toBeNull();
 		expect(store.sessionVibe).toBeNull();
+	});
+
+	it('only seeds from SSR when the store has no live hype yet', () => {
+		expect(shouldSeedHypeFromInitial(createStore({ liveHypeState: null, sessionScore: 0 }))).toBe(
+			true
+		);
+		expect(
+			shouldSeedHypeFromInitial(createStore({ liveHypeState: 'hyped', sessionScore: 90 }))
+		).toBe(false);
+		expect(shouldSeedHypeFromInitial(createStore({ liveHypeState: null, sessionScore: 40 }))).toBe(
+			false
+		);
+	});
+
+	it('startDashboardHypeSync does not overwrite a fresher polled live state', () => {
+		const store = createStore({ liveHypeState: 'feral', sessionScore: 220 });
+		startDashboardHypeSync({
+			supabase: {} as SupabaseClient,
+			sessionId: 'sess-1',
+			initial: { state: 'idle', score: 0 },
+			store
+		});
+		expect(store.liveHypeState).toBe('feral');
+		expect(store.sessionScore).toBe(220);
 	});
 
 	it('subscribeDashboardHypeStates mirrors overlay postgres_changes filter', () => {

@@ -1,8 +1,8 @@
+import { untrack } from 'svelte';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { OverlayHypeSubscription } from '$lib/overlay/realtime';
 import {
 	applyHypePayload,
-	clearLiveHypeSession,
 	parseInitialHypeState,
 	startDashboardHypeSync,
 	type DashboardHypeSyncOptions,
@@ -44,23 +44,26 @@ export function startDashboardLiveSync(deps: DashboardLiveSyncDeps): void {
 		if (deps.authBypass() || !deps.shellReady()) return;
 
 		const sessionId = deps.activeSessionId();
-		if (!sessionId) {
-			clearLiveHypeSession(deps.store);
-			return;
-		}
+		// Poll owns score when SSR has no session yet — never wipe a fresher poll here.
+		if (!sessionId) return;
 
+		// initialHypeState is untracked so a late shell hydrate cannot restart Realtime
+		// and re-seed a stale cached idle/0 over live poll data.
+		const initial = untrack(() => parseInitialHypeState(deps.initialHypeState()));
 		const sync = realtime({
 			supabase: deps.supabase,
 			sessionId,
-			initial: parseInitialHypeState(deps.initialHypeState()),
+			initial,
 			store: deps.store
 		});
 
 		return () => sync.stop();
 	});
 
+	// Poll does not wait on shellReady — flipping shellReady during layout
+	// revalidation must not pause the only path that mirrors OBS score.
 	$effect(() => {
-		if (deps.authBypass() || !deps.shellReady()) return;
+		if (deps.authBypass()) return;
 
 		const userId = deps.overlayUserId();
 		if (!userId) return;

@@ -1,12 +1,29 @@
 <script lang="ts">
+	import OverlayHypeBar from '$lib/components/overlay/OverlayHypeBar.svelte';
 	import { petSrcFor } from './studio-config';
 	import { currentHypeState, studio } from './studio-store.svelte';
 
 	const state = $derived(currentHypeState());
 	const level = $derived(studio.config.levels[state]);
 	const petSrc = $derived(petSrcFor(level.pet));
+	const showHypeBar = $derived(studio.config.overlay.hypeBar);
+	const thresholds = $derived({
+		t1: studio.config.levels.active.minScore,
+		t2: studio.config.levels.hyped.minScore,
+		t3: studio.config.levels.feral.minScore
+	});
 </script>
 
-<div class="glance-pet" data-state={state} aria-label="Overlay pet {level.label}">
-	<img class="glance-pet-img" src={petSrc} alt="{level.label} pet animation" />
+<div
+	class="glance-pet"
+	class:glance-pet--bar={showHypeBar}
+	data-state={state}
+	aria-label="Overlay pet {level.label}"
+>
+	<div class="glance-pet-stage" style:--overlay-scale={1}>
+		<img class="glance-pet-img" src={petSrc} alt="{level.label} pet animation" />
+		{#if showHypeBar}
+			<OverlayHypeBar {state} score={studio.sessionScore} {thresholds} />
+		{/if}
+	</div>
 </div>

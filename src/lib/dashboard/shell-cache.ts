@@ -17,10 +17,12 @@ export async function fetchDashboardShell(
 	sessionId: string | null
 ): Promise<DashboardShellExtras> {
 	const key = shellCacheKey(userId, sessionId);
+	// Config/messageCount may reuse the in-flight promise; hypeState is refreshed
+	// by overlay poll + Realtime, so callers must not treat cached hype as live.
 	if (cacheKey === key && cachePromise) return cachePromise;
 
 	cacheKey = key;
-	cachePromise = fetch('/api/dashboard/shell')
+	cachePromise = fetch('/api/dashboard/shell', { cache: 'no-store' })
 		.then(async (response) => {
 			if (!response.ok) throw new Error(`Shell fetch failed (${response.status})`);
 			return (await response.json()) as DashboardShellExtras;
