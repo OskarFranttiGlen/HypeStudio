@@ -4,6 +4,7 @@ import {
 	clearPetUpload,
 	currentHypeState,
 	flashSaved,
+	hydrateStudioConfig,
 	patchConfig,
 	resetConfig,
 	setHasLiveSession,
@@ -99,6 +100,14 @@ describe('studio store', () => {
 		expect(studio.config.levels.hyped.minScore).toBe(55);
 		expect(studio.config.levels.feral.minScore).toBe(110);
 		expect(studio.levelErrors).toEqual([]);
+	});
+
+	it('hydrateStudioConfig increments configEpoch on each apply', () => {
+		const before = studio.configEpoch;
+		hydrateStudioConfig(createDefaultConfig());
+		expect(studio.configEpoch).toBe(before + 1);
+		hydrateStudioConfig(createDefaultConfig());
+		expect(studio.configEpoch).toBe(before + 2);
 	});
 
 	it('uploadPet rejects oversized/invalid files and stores valid ones', async () => {

@@ -32,17 +32,24 @@
 	let messageCount = $state<string | null>(null);
 
 	$effect(() => {
-		setOverlayOwnerId(overlayUserId);
-		setHasLiveSession(Boolean(activeSessionId) && !authBypass);
-		if (authBypass) {
-			hydrateStudioConfig(createDefaultConfig());
-			messageCount = null;
-			return;
-		}
-		if (!overlayUserId) return;
+		const uid = overlayUserId;
+		const sessionId = activeSessionId;
+		const bypass = authBypass;
+		// Store writes must be untracked — hydrateStudioConfig does
+		// configEpoch += 1 (read+write), which otherwise re-triggers this
+		// effect forever and freezes Svelte update scheduling (dead tabs).
+		untrack(() => {
+			setOverlayOwnerId(uid);
+			setHasLiveSession(Boolean(sessionId) && !bypass);
+			if (bypass) {
+				hydrateStudioConfig(createDefaultConfig());
+				messageCount = null;
+			}
+		});
+		if (bypass || !uid) return;
 		return wireDashboardShellLoad({
-			overlayUserId,
-			activeSessionId,
+			overlayUserId: uid,
+			activeSessionId: sessionId,
 			studio,
 			hydrateStudioConfig,
 			applyLive: applyLiveHypeFromPoll,
