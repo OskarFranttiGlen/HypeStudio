@@ -6,7 +6,9 @@
 	let { children } = $props();
 
 	const showFooter = $derived(
-		!page.url.pathname.startsWith('/dashboard') && !page.url.pathname.startsWith('/overlay')
+		!page.url.pathname.startsWith('/dashboard') &&
+			!page.url.pathname.startsWith('/overlay') &&
+			!page.url.pathname.startsWith('/admin')
 	);
 </script>
 
