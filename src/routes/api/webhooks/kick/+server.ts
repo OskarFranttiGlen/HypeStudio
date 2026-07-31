@@ -27,7 +27,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		return json({ ok: false, error: 'Missing Kick webhook headers' }, { status: 400 });
 	}
 
-	if (!verifyKickWebhookSignature(rawBody, headers)) {
+	if (!(await verifyKickWebhookSignature(rawBody, headers))) {
 		const admin = createSupabaseAdminClient();
 		await admin.from('security_events').insert({
 			kind: 'kick_webhook_invalid_signature',

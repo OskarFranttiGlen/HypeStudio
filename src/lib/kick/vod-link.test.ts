@@ -12,10 +12,7 @@ describe('pickSessionVodVideo', () => {
 
 	it('returns null when no videos match session window', () => {
 		expect(
-			pickSessionVodVideo(
-				[{ uuid: 'v1', created_at: '2026-07-31T08:00:00.000Z' }],
-				startedAt
-			)
+			pickSessionVodVideo([{ uuid: 'v1', created_at: '2026-07-31T08:00:00.000Z' }], startedAt)
 		).toBeNull();
 	});
 

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import type { LayoutData } from './$types';
 	import DashboardHeader from '$lib/components/dashboard/DashboardHeader.svelte';
+	import DashboardOutlet from '$lib/components/dashboard/DashboardOutlet.svelte';
 	import DashboardTabs from '$lib/components/dashboard/DashboardTabs.svelte';
-	import { dashboardMock } from '$lib/components/dashboard/mock-data';
+	import { tabIdFromPath } from '$lib/components/dashboard/dashboard-nav';
 	import {
 		hydrateStudioConfig,
 		setOverlayOwnerId,
@@ -11,52 +12,44 @@
 	import { parseInitialHypeState, startDashboardHypeSync } from '$lib/dashboard/live-hype';
 	import { supabaseBrowser } from '$lib/supabase-browser';
 	import '$lib/components/dashboard/dashboard.css';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
 
 	let { children, data }: { children: import('svelte').Snippet; data: LayoutData } = $props();
 
-	$effect(() => {
-		setOverlayOwnerId(data.overlayUserId);
-		hydrateStudioConfig(data.studioConfig);
+	const overlayUserId = $derived(data.overlayUserId);
+	const studioConfig = $derived(data.studioConfig);
+	const activeSessionId = $derived(data.activeSession?.id ?? null);
+	const hypeState = $derived(data.hypeState);
+	const authBypass = $derived(data.authBypass);
 
-		if (data.authBypass || !data.activeSession?.id) return;
+	$effect(() => {
+		setOverlayOwnerId(overlayUserId);
+		hydrateStudioConfig(studioConfig);
+
+		if (authBypass || !activeSessionId) return;
 
 		const sync = startDashboardHypeSync({
 			supabase: supabaseBrowser,
-			sessionId: data.activeSession.id,
-			initial: parseInitialHypeState(data.hypeState),
+			sessionId: activeSessionId,
+			initial: parseInitialHypeState(hypeState),
 			store: studio
 		});
 
 		return () => sync.stop();
 	});
 
-	const currentTab = $derived(
-		page.url.pathname === '/dashboard/studio'
-			? 'studio'
-			: page.url.pathname === '/dashboard/analytics'
-				? 'analytics'
-				: page.url.pathname === '/dashboard/settings'
-					? 'settings'
-					: page.url.pathname === '/dashboard/profile'
-						? 'profile'
-						: 'overview'
-	);
+	/** Highlight target as soon as nav starts (no custom optimistic store). */
+	const currentTab = $derived(tabIdFromPath(navigating?.to?.url.pathname ?? page.url.pathname));
 
 	const sessionStatus = $derived<'bypass' | 'live' | 'offline'>(
-		data.authBypass ? 'bypass' : data.activeSession ? 'live' : 'offline'
+		authBypass ? 'bypass' : data.activeSession ? 'live' : 'offline'
 	);
 
 	const clipsReady = $derived(
-		data.metrics?.clipsReady ??
-			Number(dashboardMock.stats.find((stat) => stat.id === 'clips')?.value ?? 0)
+		typeof page.data.metrics?.clipsReady === 'number' ? page.data.metrics.clipsReady : null
 	);
 
-	const messagesStat = $derived(
-		data.activeSession
-			? (data.metrics?.stats.find((stat) => stat.id === 'messages')?.value ?? null)
-			: null
-	);
+	const messagesStat = $derived(data.activeSession ? data.messageCount : null);
 </script>
 
 <main class="dash">
@@ -67,5 +60,7 @@
 		{clipsReady}
 	/>
 	<DashboardTabs current={currentTab} />
-	{@render children()}
+	<DashboardOutlet>
+		{@render children()}
+	</DashboardOutlet>
 </main>

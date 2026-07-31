@@ -32,7 +32,7 @@ Duplicate chat messages are skipped via partial unique index `idx_messages_sessi
 
 `livestream.status.updated` webhooks auto-start/end sessions when subscribed alongside `chat.message.sent`.
 
-For local dev, expose the app with Cloudflare Tunnel/ngrok and set the Kick developer webhook URL. When `KICK_WEBHOOK_SECRET` is unset, signature verification is skipped (production must set it).
+For local dev, expose the app with Cloudflare Tunnel/ngrok and set the Kick developer webhook URL. Signatures are verified against Kick's RSA public key (`https://api.kick.com/public/v1/public-key`); no shared secret is involved.
 
 ## Edge functions
 

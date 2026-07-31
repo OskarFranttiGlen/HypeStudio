@@ -1,5 +1,5 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
-import { getKickWebhookSecret } from '$lib/server/env';
+import { verify as cryptoVerify } from 'node:crypto';
+import { getKickApiBaseUrl } from '$lib/server/env';
 import type { KickWebhookHeaders } from '$lib/server/kick/types';
 
 export function parseKickWebhookHeaders(headers: Headers): KickWebhookHeaders | null {
@@ -25,16 +25,35 @@ export function parseKickWebhookHeaders(headers: Headers): KickWebhookHeaders | 
 	};
 }
 
-/** Verify webhook HMAC when KICK_WEBHOOK_SECRET is configured. */
-export function verifyKickWebhookSignature(rawBody: string, headers: KickWebhookHeaders): boolean {
-	const secret = getKickWebhookSecret();
-	if (!secret) return true;
+let cachedPublicKey: string | null = null;
 
-	const payload = `${headers.messageId}.${headers.timestamp}.${rawBody}`;
-	const expected = createHmac('sha256', secret).update(payload).digest('base64');
+/** Kick signs webhooks with its RSA private key; the public key is unauthenticated and cacheable. */
+async function fetchKickPublicKey(): Promise<string> {
+	if (cachedPublicKey) return cachedPublicKey;
 
+	const base = getKickApiBaseUrl().replace(/\/$/, '');
+	const response = await fetch(`${base}/public/v1/public-key`, {
+		headers: { Accept: 'application/json' }
+	});
+	if (!response.ok) throw new Error(`Kick public key fetch failed (${response.status})`);
+
+	const payload = (await response.json()) as { public_key?: string };
+	if (!payload.public_key) throw new Error('Kick public key payload missing');
+
+	cachedPublicKey = payload.public_key;
+	return cachedPublicKey;
+}
+
+/** Verify Kick-Event-Signature with Kick's RSA public key. Fails closed. */
+export async function verifyKickWebhookSignature(
+	rawBody: string,
+	headers: KickWebhookHeaders
+): Promise<boolean> {
 	try {
-		return timingSafeEqual(Buffer.from(expected), Buffer.from(headers.signature));
+		const publicKey = await fetchKickPublicKey();
+		const payload = `${headers.messageId}.${headers.timestamp}.${rawBody}`;
+		const signature = Buffer.from(headers.signature, 'base64');
+		return cryptoVerify('RSA-SHA256', Buffer.from(payload), publicKey, signature);
 	} catch {
 		return false;
 	}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Clapperboard, Eye, Play, Square } from '@lucide/svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import logo from '$lib/assets/logo.svg';
 
@@ -33,7 +33,7 @@
 		const response = await fetch(path, { method: 'POST' });
 		busy = false;
 		if (!response.ok) return;
-		await invalidateAll();
+		await Promise.all([invalidate('dashboard:shell'), invalidate('dashboard:metrics')]);
 	}
 </script>
 

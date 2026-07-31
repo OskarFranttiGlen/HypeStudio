@@ -1,26 +1,30 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
+import { createDefaultConfig } from '$lib/components/dashboard/studio-config';
 import { buildOverlayUrl } from '$lib/overlay/params';
 import { DEV_OVERLAY_USER_ID } from '$lib/overlay/session';
 import { createDevBypassUser, isAuthBypassEnabled } from '$lib/server/auth-bypass';
 import { getPublicAppUrl } from '$lib/server/env';
-import { loadActiveSessionMetrics } from '$lib/server/session-metrics';
-import { createDefaultConfig } from '$lib/components/dashboard/studio-config';
 import { loadHypeConfigPayload } from '$lib/server/hype-config';
+import { loadSessionMessageCount } from '$lib/server/session-header-stats';
 import { loadStudioSettings, mergeStudioConfigWithSession } from '$lib/server/studio-settings';
 
-export const load: LayoutServerLoad = async ({ locals, url }) => {
+export const load: LayoutServerLoad = async ({ locals, url, depends, untrack }) => {
+	depends('dashboard:shell');
+
 	const authBypass = isAuthBypassEnabled();
 	const {
 		data: { user }
 	} = await locals.supabase.auth.getUser();
 
 	if (!user && !authBypass) {
-		throw redirect(303, `/?next=${encodeURIComponent(url.pathname)}`);
+		const next = untrack(() => url.pathname);
+		throw redirect(303, `/?next=${encodeURIComponent(next)}`);
 	}
 
 	const defaults = createDefaultConfig().overlay;
 	const base = getPublicAppUrl();
+	const provisionError = url.searchParams.get('error');
 
 	if (authBypass && !user) {
 		const bypassUser = createDevBypassUser();
@@ -32,9 +36,9 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 			studioConfig: createDefaultConfig(),
 			overlayUrl: buildOverlayUrl(base, DEV_OVERLAY_USER_ID, defaults),
 			overlayUserId: DEV_OVERLAY_USER_ID,
-			provisionError: null,
+			provisionError,
 			authBypass: true,
-			metrics: null
+			messageCount: null
 		};
 	}
 
@@ -57,33 +61,36 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 				.maybeSingle()
 		: { data: null };
 
-	const { data: hypeState } = activeSession
-		? await locals.supabase
-				.from('hype_states')
-				.select('state, score, updated_at')
-				.eq('session_id', activeSession.id)
-				.maybeSingle()
-		: { data: null };
+	const [hypeStateResult, storedStudio, sessionPayload, messageCount] = await Promise.all([
+		activeSession
+			? locals.supabase
+					.from('hype_states')
+					.select('state, score, updated_at')
+					.eq('session_id', activeSession.id)
+					.maybeSingle()
+			: Promise.resolve({ data: null }),
+		loadStudioSettings(locals.supabase, resolvedUser.id),
+		activeSession
+			? loadHypeConfigPayload(locals.supabase, activeSession.id)
+			: Promise.resolve(null),
+		loadSessionMessageCount(locals.supabase, activeSession?.id ?? null)
+	]);
 
-	const metrics = await loadActiveSessionMetrics(locals.supabase, activeSession ?? null);
-
-	const storedStudio =
-		(await loadStudioSettings(locals.supabase, resolvedUser.id)) ?? createDefaultConfig();
-	const sessionPayload = activeSession
-		? await loadHypeConfigPayload(locals.supabase, activeSession.id)
-		: null;
-	const studioConfig = mergeStudioConfigWithSession(storedStudio, sessionPayload);
+	const studioConfig = mergeStudioConfigWithSession(
+		storedStudio ?? createDefaultConfig(),
+		sessionPayload
+	);
 
 	return {
 		user: resolvedUser,
 		channel,
 		activeSession,
-		hypeState,
+		hypeState: hypeStateResult.data,
 		studioConfig,
 		overlayUrl: buildOverlayUrl(base, resolvedUser.id, defaults),
 		overlayUserId: resolvedUser.id,
-		provisionError: url.searchParams.get('error'),
+		provisionError,
 		authBypass: false,
-		metrics
+		messageCount
 	};
 };

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { invalidate } from '$app/navigation';
 	import { dashboardMock } from './mock-data';
 
 	interface Props {
@@ -33,7 +33,7 @@
 			message = `Session API failed (${response.status})`;
 			return;
 		}
-		await invalidateAll();
+		await Promise.all([invalidate('dashboard:shell'), invalidate('dashboard:metrics')]);
 	}
 </script>
 

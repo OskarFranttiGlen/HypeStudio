@@ -25,11 +25,6 @@ export function getSupabaseServiceRoleKey(): string {
 	return required(envPrivate.SUPABASE_SERVICE_ROLE_KEY, 'SUPABASE_SERVICE_ROLE_KEY');
 }
 
-export function getKickWebhookSecret(): string | null {
-	const secret = envPrivate.KICK_WEBHOOK_SECRET;
-	return secret && secret.length > 0 ? secret : null;
-}
-
 export function getKickApiBaseUrl(): string {
 	return optional(envPrivate.KICK_API_BASE_URL, 'https://api.kick.com');
 }

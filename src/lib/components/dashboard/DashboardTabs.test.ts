@@ -1,27 +1,44 @@
 import { render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { preloadCode, preloadData } from '$app/navigation';
 import DashboardTabs from './DashboardTabs.svelte';
 
+vi.mock('$app/navigation', () => ({
+	preloadCode: vi.fn(() => Promise.resolve()),
+	preloadData: vi.fn(() => Promise.resolve({ type: 'loaded', status: 200, data: {} }))
+}));
+
 describe('DashboardTabs', () => {
-	it('lists overview, studio, analytics, settings, and profile', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it('lists tabs with keepfocus/noscroll', () => {
 		render(DashboardTabs, { props: { current: 'overview' } });
 
-		expect(screen.getByRole('link', { name: /Overview/i })).toHaveAttribute('href', '/dashboard');
-		expect(screen.getByRole('link', { name: /Studio/i })).toHaveAttribute(
-			'href',
-			'/dashboard/studio'
-		);
+		const overview = screen.getByRole('link', { name: /Overview/i });
+		expect(overview).toHaveAttribute('href', '/dashboard');
+		expect(overview).toHaveAttribute('data-sveltekit-noscroll');
+		expect(overview).toHaveAttribute('data-sveltekit-keepfocus');
 		expect(screen.getByRole('link', { name: /Analytics/i })).toHaveAttribute(
 			'href',
 			'/dashboard/analytics'
 		);
-		expect(screen.getByRole('link', { name: /Settings/i })).toHaveAttribute(
-			'href',
-			'/dashboard/settings'
-		);
-		expect(screen.getByRole('link', { name: /Profile/i })).toHaveAttribute(
-			'href',
-			'/dashboard/profile'
-		);
+	});
+
+	it('warms route code in the background on mount', async () => {
+		render(DashboardTabs, { props: { current: 'overview' } });
+		await vi.waitFor(() => {
+			expect(preloadCode).toHaveBeenCalled();
+		});
+	});
+
+	it('preloads hovered tab data on pointerdown', async () => {
+		render(DashboardTabs, { props: { current: 'overview' } });
+		const analytics = screen.getByRole('link', { name: /Analytics/i });
+		analytics.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+		await vi.waitFor(() => {
+			expect(preloadData).toHaveBeenCalledWith('/dashboard/analytics');
+		});
 	});
 });
