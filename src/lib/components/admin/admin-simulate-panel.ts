@@ -4,6 +4,7 @@ import type { AdminSimulateTarget } from '$lib/server/admin-targets';
 export interface SimulateHypeResult {
 	ok: boolean;
 	error?: string;
+	step?: string;
 	score?: number;
 	state?: string;
 }

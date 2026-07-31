@@ -11,6 +11,8 @@ export interface SimulateHypeInput {
 	state: HypeState;
 }
 
+export type SimulateHypeBootstrapStep = 'auth' | 'user' | 'channel' | 'session' | 'hype_state';
+
 export type SimulateHypeResult =
 	| {
 			ok: true;
@@ -19,7 +21,7 @@ export type SimulateHypeResult =
 			state: HypeState;
 			channelBootstrapped: boolean;
 	  }
-	| { ok: false; error: 'invalid_state' | 'bootstrap_failed' };
+	| { ok: false; error: 'invalid_state' | 'bootstrap_failed'; step?: SimulateHypeBootstrapStep };
 
 export function scoreForHypeState(state: HypeState): number {
 	switch (state) {
@@ -39,33 +41,110 @@ function syntheticKickUserId(authUserId: string): string {
 	return `9${digits.padEnd(9, '0').slice(0, 9)}`;
 }
 
+async function clearStaleAuthChannelLink(
+	admin: SupabaseClient<Database>,
+	authUserId: string,
+	keepChannelId: string
+): Promise<string | null> {
+	const { data: stale, error } = await admin
+		.from('channels')
+		.select('kick_channel_id')
+		.eq('auth_user_id', authUserId)
+		.neq('kick_channel_id', keepChannelId)
+		.maybeSingle();
+
+	if (error) return error.message;
+	if (!stale?.kick_channel_id) return null;
+
+	const { error: clearError } = await admin
+		.from('channels')
+		.update({ auth_user_id: null })
+		.eq('kick_channel_id', stale.kick_channel_id);
+
+	return clearError?.message ?? null;
+}
+
+async function linkChannelAuthUser(
+	admin: SupabaseClient<Database>,
+	channelId: string,
+	authUserId: string
+): Promise<string | null> {
+	const clearError = await clearStaleAuthChannelLink(admin, authUserId, channelId);
+	if (clearError) return clearError;
+
+	const { data: channel, error: readError } = await admin
+		.from('channels')
+		.select('auth_user_id')
+		.eq('kick_channel_id', channelId)
+		.maybeSingle();
+
+	if (readError) return readError.message;
+	if (channel?.auth_user_id === authUserId) return null;
+
+	const { error: linkError } = await admin
+		.from('channels')
+		.update({ auth_user_id: authUserId })
+		.eq('kick_channel_id', channelId);
+
+	return linkError?.message ?? null;
+}
+
 async function ensureStreamerChannel(
 	admin: SupabaseClient<Database>,
 	authUserId: string,
 	username: string
-): Promise<{ channelId: string; bootstrapped: boolean }> {
-	const { data: existing } = await admin
+): Promise<
+	| { ok: true; channelId: string; bootstrapped: boolean }
+	| { ok: false; step: 'auth' | 'user' | 'channel' }
+> {
+	const { data: linked, error: linkedError } = await admin
 		.from('channels')
 		.select('kick_channel_id')
 		.eq('auth_user_id', authUserId)
 		.maybeSingle();
 
-	if (existing?.kick_channel_id) {
-		return { channelId: existing.kick_channel_id, bootstrapped: false };
+	if (linkedError) {
+		console.error('admin sim channel lookup failed', linkedError.message);
+		return { ok: false, step: 'channel' };
+	}
+
+	if (linked?.kick_channel_id) {
+		return { ok: true, channelId: linked.kick_channel_id, bootstrapped: false };
 	}
 
 	const { data: authData, error: authError } = await admin.auth.admin.getUserById(authUserId);
 	if (authError || !authData.user) {
 		console.error('admin sim auth lookup failed', authError?.message ?? 'missing user');
-		return { channelId: '', bootstrapped: false };
+		return { ok: false, step: 'auth' };
 	}
 
 	const identity = getKickIdentity(authData.user);
 	const kickUserId = identity?.kickUserId ?? syntheticKickUserId(authUserId);
-	const channelId = kickUserId;
 	const channelUsername = identity?.username ?? username;
-	const now = new Date().toISOString();
 
+	if (identity?.kickUserId) {
+		const { data: kickChannel, error: kickChannelError } = await admin
+			.from('channels')
+			.select('kick_channel_id')
+			.eq('kick_channel_id', identity.kickUserId)
+			.maybeSingle();
+
+		if (kickChannelError) {
+			console.error('admin sim kick channel lookup failed', kickChannelError.message);
+			return { ok: false, step: 'channel' };
+		}
+
+		if (kickChannel?.kick_channel_id) {
+			const linkError = await linkChannelAuthUser(admin, kickChannel.kick_channel_id, authUserId);
+			if (linkError) {
+				console.error('admin sim channel link failed', linkError);
+				return { ok: false, step: 'channel' };
+			}
+			return { ok: true, channelId: kickChannel.kick_channel_id, bootstrapped: false };
+		}
+	}
+
+	const now = new Date().toISOString();
 	const { error: userError } = await admin.from('users').upsert(
 		{
 			kick_user_id: kickUserId,
@@ -79,12 +158,18 @@ async function ensureStreamerChannel(
 
 	if (userError) {
 		console.error('admin sim user bootstrap failed', userError.message);
-		return { channelId: '', bootstrapped: false };
+		return { ok: false, step: 'user' };
+	}
+
+	const clearError = await clearStaleAuthChannelLink(admin, authUserId, kickUserId);
+	if (clearError) {
+		console.error('admin sim stale channel clear failed', clearError);
+		return { ok: false, step: 'channel' };
 	}
 
 	const { error: channelError } = await admin.from('channels').upsert(
 		{
-			kick_channel_id: channelId,
+			kick_channel_id: kickUserId,
 			auth_user_id: authUserId,
 			username: channelUsername,
 			owner_user_id: kickUserId
@@ -94,10 +179,10 @@ async function ensureStreamerChannel(
 
 	if (channelError) {
 		console.error('admin sim channel bootstrap failed', channelError.message);
-		return { channelId: '', bootstrapped: false };
+		return { ok: false, step: 'channel' };
 	}
 
-	return { channelId, bootstrapped: true };
+	return { ok: true, channelId: kickUserId, bootstrapped: true };
 }
 
 /** Set hype_states directly so overlay + dashboard pets jump to the chosen state. */
@@ -110,20 +195,35 @@ export async function simulateHypeForUser(
 	}
 
 	const channel = await ensureStreamerChannel(admin, input.authUserId, input.username);
-	if (!channel.channelId) return { ok: false, error: 'bootstrap_failed' };
+	if (!channel.ok) {
+		return { ok: false, error: 'bootstrap_failed', step: channel.step };
+	}
 
-	const sessionId = await startSessionForChannel(admin, channel.channelId);
+	let sessionId: string;
+	try {
+		sessionId = await startSessionForChannel(admin, channel.channelId);
+	} catch (error) {
+		console.error('admin sim session bootstrap failed', error);
+		return { ok: false, error: 'bootstrap_failed', step: 'session' };
+	}
+
 	const score = scoreForHypeState(input.state);
 	const now = new Date().toISOString();
 
-	const { error: stateError } = await admin.from('hype_states').upsert({
-		session_id: sessionId,
-		state: input.state,
-		score,
-		updated_at: now
-	});
+	const { error: stateError } = await admin.from('hype_states').upsert(
+		{
+			session_id: sessionId,
+			state: input.state,
+			score,
+			updated_at: now
+		},
+		{ onConflict: 'session_id' }
+	);
 
-	if (stateError) return { ok: false, error: 'bootstrap_failed' };
+	if (stateError) {
+		console.error('admin sim hype state upsert failed', stateError.message);
+		return { ok: false, error: 'bootstrap_failed', step: 'hype_state' };
+	}
 
 	await admin.from('hype_scores').insert({
 		session_id: sessionId,

@@ -101,7 +101,7 @@
 			{#if result.ok}
 				Pet set to {result.state} (score {result.score}).
 			{:else}
-				Simulate failed: {result.error ?? 'unknown'}.
+				Simulate failed: {result.error ?? 'unknown'}{result.step ? ` (${result.step})` : ''}.
 			{/if}
 		</p>
 	{/if}

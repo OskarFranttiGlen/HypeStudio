@@ -11,20 +11,65 @@ vi.mock('$lib/server/kick/provision', () => ({ startSessionForChannel }));
 import { scoreForHypeState, simulateHypeForUser } from './admin-simulate-hype';
 
 const AUTH_USER_ID = '0f7861b0-0f83-4ff0-b4d7-39dcc6d755c9';
+const KICK_USER_ID = '424242';
 
-function createAdmin(hasChannel: boolean): SupabaseClient<Database> {
-	return {
+function createAdmin(options: {
+	linkedChannelId?: string | null;
+	kickChannelId?: string | null;
+	staleChannelId?: string | null;
+}): {
+	admin: SupabaseClient<Database>;
+	updates: Array<{ table: string; values: Record<string, unknown> }>;
+} {
+	const updates: Array<{ table: string; values: Record<string, unknown> }> = [];
+
+	const admin = {
 		from(table: string) {
 			if (table === 'channels') {
 				return {
 					select: () => ({
-						eq: () => ({
-							maybeSingle: () =>
-								Promise.resolve({
-									data: hasChannel ? { kick_channel_id: '42' } : null,
-									error: null
-								})
+						eq: (column: string, value: string) => ({
+							maybeSingle: () => {
+								if (column === 'auth_user_id' && value === AUTH_USER_ID) {
+									return Promise.resolve({
+										data: options.linkedChannelId
+											? { kick_channel_id: options.linkedChannelId, auth_user_id: AUTH_USER_ID }
+											: null,
+										error: null
+									});
+								}
+								if (column === 'kick_channel_id' && value === KICK_USER_ID) {
+									return Promise.resolve({
+										data: options.kickChannelId
+											? { kick_channel_id: options.kickChannelId, auth_user_id: null }
+											: null,
+										error: null
+									});
+								}
+								if (column === 'auth_user_id' && options.staleChannelId) {
+									return Promise.resolve({
+										data: { kick_channel_id: options.staleChannelId },
+										error: null
+									});
+								}
+								return Promise.resolve({ data: null, error: null });
+							},
+							neq: () => ({
+								maybeSingle: () =>
+									Promise.resolve({
+										data: options.staleChannelId
+											? { kick_channel_id: options.staleChannelId }
+											: null,
+										error: null
+									})
+							})
 						})
+					}),
+					update: (values: Record<string, unknown>) => ({
+						eq: () => {
+							updates.push({ table, values });
+							return Promise.resolve({ error: null });
+						}
 					}),
 					upsert: () => Promise.resolve({ error: null })
 				};
@@ -46,7 +91,11 @@ function createAdmin(hasChannel: boolean): SupabaseClient<Database> {
 					data: {
 						user: {
 							id: AUTH_USER_ID,
-							user_metadata: { user_id: 424242, username: 'nickkick', name: 'Nick' }
+							user_metadata: {
+								user_id: Number(KICK_USER_ID),
+								username: 'OskarFranttiGlen',
+								name: 'Oskar'
+							}
 						}
 					},
 					error: null
@@ -54,6 +103,8 @@ function createAdmin(hasChannel: boolean): SupabaseClient<Database> {
 			}
 		}
 	} as unknown as SupabaseClient<Database>;
+
+	return { admin, updates };
 }
 
 describe('scoreForHypeState', () => {
@@ -65,15 +116,36 @@ describe('scoreForHypeState', () => {
 
 describe('simulateHypeForUser', () => {
 	it('bootstraps users and channel before setting hype state', async () => {
-		const admin = createAdmin(false);
+		const { admin } = createAdmin({});
 		const result = await simulateHypeForUser(admin, {
 			authUserId: AUTH_USER_ID,
-			username: 'Nick',
+			username: 'OskarFranttiGlen',
 			state: 'hyped'
 		});
 
 		expect(result).toMatchObject({ ok: true, state: 'hyped', channelBootstrapped: true });
-		expect(admin.auth.admin.getUserById).toHaveBeenCalledWith(AUTH_USER_ID);
-		expect(startSessionForChannel).toHaveBeenCalledWith(admin, '424242');
+		expect(startSessionForChannel).toHaveBeenCalledWith(admin, KICK_USER_ID);
+	});
+
+	it('links an existing kick channel when auth_user_id is missing', async () => {
+		const { admin, updates } = createAdmin({
+			kickChannelId: KICK_USER_ID,
+			staleChannelId: '999999999'
+		});
+
+		const result = await simulateHypeForUser(admin, {
+			authUserId: AUTH_USER_ID,
+			username: 'OskarFranttiGlen',
+			state: 'hyped'
+		});
+
+		expect(result).toMatchObject({ ok: true, channelBootstrapped: false });
+		expect(startSessionForChannel).toHaveBeenCalledWith(admin, KICK_USER_ID);
+		expect(updates).toEqual(
+			expect.arrayContaining([
+				{ table: 'channels', values: { auth_user_id: null } },
+				{ table: 'channels', values: { auth_user_id: AUTH_USER_ID } }
+			])
+		);
 	});
 });
