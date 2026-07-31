@@ -45,6 +45,30 @@ describe('OverlayPet', () => {
 			'50'
 		);
 		expect(screen.getByText('IDLE')).toBeVisible();
+		expect(screen.getByLabelText('Why this state: warming up')).toBeVisible();
+	});
+
+	it('shows a spike toast when hype tier increases', async () => {
+		const { rerender } = render(OverlayPet, {
+			props: {
+				...BASE_PROPS,
+				showHypeBar: true,
+				hypeScore: 20,
+				hypeThresholds: { t1: 15, t2: 60, t3: 180 }
+			}
+		});
+
+		expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+		await rerender({
+			...BASE_PROPS,
+			state: 'active',
+			showHypeBar: true,
+			hypeScore: 20,
+			hypeThresholds: { t1: 15, t2: 60, t3: 180 }
+		});
+
+		expect(screen.getByRole('status')).toHaveTextContent('HYPE SPIKE');
 	});
 
 	it('crossfades to the incoming state', async () => {

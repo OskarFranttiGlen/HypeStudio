@@ -44,12 +44,8 @@
 
 <style>
 	.hype-bar {
-		position: absolute;
-		/* Sit flush under the sprite — part of the pet stack, not a floating HUD */
-		top: calc(100% - 2px);
-		left: 50%;
-		transform: translateX(-50%);
-		width: 92%;
+		position: relative;
+		width: 100%;
 		display: flex;
 		flex-direction: column;
 		align-items: center;

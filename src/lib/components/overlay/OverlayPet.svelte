@@ -1,8 +1,12 @@
 <script lang="ts">
 	import { petSrcFor, type HypeState, type PetSlot } from '$lib/components/dashboard/studio-config';
-	import OverlayHypeBar from '$lib/components/overlay/OverlayHypeBar.svelte';
+	import { createHypeSpikeToast } from '$lib/components/overlay/create-hype-spike-toast.svelte';
+	import OverlayHypeStack from '$lib/components/overlay/OverlayHypeStack.svelte';
+	import OverlayHypeToast from '$lib/components/overlay/OverlayHypeToast.svelte';
 	import { createPetCrossfade } from '$lib/components/overlay/pet-crossfade.svelte';
+	import './overlay-pet.css';
 	import type { HypeThresholds } from '$lib/hype-engine/score';
+	import { hypeStateReason } from '$lib/overlay/hype-state-reason';
 	import { posToCornerStyle, posToPetTransform, type OverlayPos } from '$lib/overlay/params';
 
 	interface Props {
@@ -28,10 +32,16 @@
 	}: Props = $props();
 
 	const pet = createPetCrossfade(() => targetState);
+	const spikeToast = createHypeSpikeToast(() => targetState);
 	const anchor = $derived(posToCornerStyle(pos));
 	const petTransform = $derived(posToPetTransform(pos, showHypeBar));
 	const incomingPet = $derived(pets[pet.displayState]);
 	const outgoingPet = $derived(pet.outgoingState ? pets[pet.outgoingState] : null);
+	const stateReason = $derived(
+		showHypeBar && hypeThresholds
+			? hypeStateReason(pet.displayState, hypeScore, hypeThresholds)
+			: null
+	);
 </script>
 
 <div
@@ -65,26 +75,15 @@
 		height="256"
 		style:opacity={pet.outgoingState ? pet.mix : 1}
 	/>
-	{#if showHypeBar && hypeThresholds}
-		<OverlayHypeBar state={pet.displayState} score={hypeScore} thresholds={hypeThresholds} />
+	{#if spikeToast.toastText}
+		<OverlayHypeToast text={spikeToast.toastText} />
+	{/if}
+	{#if showHypeBar && hypeThresholds && stateReason}
+		<OverlayHypeStack
+			state={pet.displayState}
+			score={hypeScore}
+			thresholds={hypeThresholds}
+			reason={stateReason}
+		/>
 	{/if}
 </div>
-
-<style>
-	.overlay-pet {
-		position: fixed;
-		z-index: 1;
-		width: calc(180px * var(--overlay-scale, 1));
-		height: calc(180px * var(--overlay-scale, 1));
-		pointer-events: none;
-	}
-	.pet-layer {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
-		image-rendering: pixelated;
-		transition: opacity 80ms linear;
-	}
-</style>
