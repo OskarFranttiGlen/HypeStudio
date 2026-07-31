@@ -54,7 +54,8 @@
 
 	h1 {
 		margin: 0 0 0.75rem;
-		font-family: var(--font-silk);
+		font-family: var(--font-sans);
+		font-weight: 700;
 		font-size: 1.5rem;
 		color: var(--kick-text-white);
 	}

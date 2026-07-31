@@ -66,11 +66,12 @@
 	min-width: 0;
 }
 .docs-content h1 {
-	font-family: var(--font-pixel);
-	font-size: 1.25rem;
+	font-family: var(--font-sans);
+	font-weight: 700;
+	font-size: 1.5rem;
 	color: var(--color-kick-green);
 	margin: 0 0 1.5rem;
-	letter-spacing: 0.03em;
+	letter-spacing: -0.01em;
 }
 .docs-content h2 {
 	font-size: 1.15rem;

@@ -12,7 +12,7 @@
 	}
 	.site-footer p {
 		margin: 0;
-		font-family: var(--font-silk);
+		font-family: var(--font-sans);
 		font-size: 0.72rem;
 		letter-spacing: 0.04em;
 		color: var(--kick-text-gray);

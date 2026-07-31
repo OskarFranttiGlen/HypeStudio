@@ -21,10 +21,10 @@
 	--color-border: #27272a;
 	--color-ring: #53fc18;
 
-	/* Retro fonts (loaded via app.html) */
+	/* Typography — sans for app chrome; pixel fonts reserved for overlay + brand */
+	--font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-pixel: 'Press Start 2P', ui-monospace, monospace;
 	--font-silk: 'Silkscreen', ui-monospace, monospace;
-	--font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 /* CSS custom properties for non-Tailwind usage (existing scoped styles) */
@@ -42,9 +42,9 @@
 	--muted-foreground: #a1a8b3;
 	--border: #27272a;
 	--ring: #53fc18;
+	--font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-pixel: 'Press Start 2P', ui-monospace, monospace;
 	--font-silk: 'Silkscreen', ui-monospace, monospace;
-	--font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 html {

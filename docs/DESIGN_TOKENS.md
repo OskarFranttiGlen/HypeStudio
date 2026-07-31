@@ -48,25 +48,19 @@ Derived (used by Shadcn theme mapping):
 | `--border`             | `#27272A` | Subtle dividers      |
 | `--ring`               | `#53FC18` | Focus ring           |
 
-## Retro / 8-Bit Typography (Hype Studio Theme)
+## Typography
 
-Pixel fonts loaded via Google Fonts in `src/app.html`:
+Pixel fonts load via Google Fonts in `src/app.html` (dashboard/landing only; overlay opts in via `?fonts=true`).
 
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-	href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
-	rel="stylesheet"
-/>
-```
+| Token / font   | Use case                                                                 |
+| -------------- | ------------------------------------------------------------------------ |
+| `--font-sans`  | **Default** — dashboard, settings, profile, auth, landing body, forms    |
+| `--font-pixel` | Overlay hype bar/toast, logo wordmark image alt text, rare retro accents |
+| `--font-silk`  | Overlay state chip labels (secondary retro accent)                       |
 
-| Font             | Use case                                  |
-| ---------------- | ----------------------------------------- |
-| `Press Start 2P` | Overlay sprite captions, big hype numbers |
-| `Silkscreen`     | Body text in retro contexts, badges, tags |
+**Policy:** Match KICK developer settings — clean modern sans-serif for app UI; neon green accents on near-black; white primary text, gray secondary. Pixel type is **not** used for nav, cards, buttons, tables, or body copy.
 
-Body / dashboard UI uses the default Shadcn system stack — pixel fonts are reserved for the pet overlay and retro accents only, to preserve readability.
+Body / dashboard UI uses `--font-sans` (system stack). Pixel fonts are reserved for the pet overlay and brand mark only.
 
 ## Tailwind Integration (when installed)
 
@@ -101,7 +95,7 @@ Usage: `bg-kick-green`, `text-kick-text-gray`, `font-pixel`, `font-silk`.
 
 - Overlay route (`/overlay/[sessionId]`) MUST NOT load Google Fonts by default — bundle budget < 50kb gzipped, first paint < 500ms.
 - Pixel fonts in overlay are opt-in via `?fonts=true` query param (streamer choice). Default: system monospace.
-- Dashboard route loads pixel fonts normally.
+- Dashboard/landing load pixel fonts for overlay preview accents only; app chrome uses `--font-sans`.
 
 ## Reference
 

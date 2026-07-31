@@ -96,12 +96,13 @@
 	margin-bottom: 0.5rem;
 }
 .landing-page .hero-title {
-	font-family: var(--font-pixel);
-	font-size: clamp(1.1rem, 2.8vw, 1.85rem);
-	line-height: 1.35;
+	font-family: var(--font-sans);
+	font-weight: 700;
+	font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+	line-height: 1.25;
 	margin: 0;
 	color: var(--foreground);
-	letter-spacing: 0.03em;
+	letter-spacing: -0.02em;
 }
 .landing-page .hero-title span {
 	color: var(--kick-green);
@@ -130,7 +131,7 @@
 	margin-top: 0.25rem;
 }
 .landing-page .btn {
-	font-family: var(--font-silk);
+	font-family: var(--font-sans);
 	font-size: 1rem;
 	font-weight: 700;
 	padding: 0.85rem 1.75rem;
@@ -474,7 +475,7 @@
 	display: block;
 }
 .landing-page .state-label {
-	font-family: var(--font-silk);
+	font-family: var(--font-sans);
 	font-size: 0.8rem;
 	color: var(--foreground);
 	text-transform: uppercase;
