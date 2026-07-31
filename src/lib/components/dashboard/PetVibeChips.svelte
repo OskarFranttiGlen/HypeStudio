@@ -31,8 +31,7 @@
 			{@const selected = vibes.includes(vibe)}
 			<button
 				type="button"
-				class="vibe-chip"
-				class:vibe-chip-foreign={owner !== null && owner !== petState}
+				class={`vibe-chip${owner !== null && owner !== petState ? ' vibe-chip-foreign' : ''}`}
 				aria-pressed={selected}
 				title={owner !== null && owner !== petState
 					? `Assigned to ${studio.config.levels[owner].label}`

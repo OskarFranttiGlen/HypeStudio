@@ -30,3 +30,15 @@
 	padding: 2px 6px;
 	border-radius: 4px;
 }
+
+html,
+body {
+	margin: 0;
+	background: transparent !important;
+	overflow: hidden;
+}
+.app-shell,
+.app-main {
+	min-height: 0 !important;
+	background: transparent !important;
+}

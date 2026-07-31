@@ -21,8 +21,7 @@
 </script>
 
 <div
-	class="analytics-chart__canvas"
-	class:analytics-chart__canvas--compact={compact}
+	class={`analytics-chart__canvas${compact ? ' analytics-chart__canvas--compact' : ''}`}
 	role="img"
 	aria-label={ariaLabel}
 >

@@ -15,8 +15,7 @@
 </script>
 
 <div
-	class="glance-pet"
-	class:glance-pet--bar={showHypeBar}
+	class={`glance-pet${showHypeBar ? ' glance-pet--bar' : ''}`}
 	data-state={state}
 	aria-label="Overlay pet {level.label}"
 >

@@ -1,12 +1,8 @@
 <script lang="ts">
 	import { DEFAULT_KICK_OAUTH_SCOPES } from '$lib/kick-oauth';
 	import { enhance } from '$app/forms';
-
-	interface OAuthResult {
-		ok: boolean;
-		error: string | null;
-		url: string | null;
-	}
+	import { oauthRedirectTarget } from './oauth-redirect';
+	import type { OAuthResult } from './oauth-result';
 
 	interface Props {
 		callbackUrl: string;
@@ -15,21 +11,22 @@
 		compact?: boolean;
 	}
 
-	let { callbackUrl, form, showScope = false, compact = false }: Props = $props();
+	let { callbackUrl, showScope = false, compact = false }: Props = $props();
 	let scope = $state(DEFAULT_KICK_OAUTH_SCOPES);
 	let isSigningIn = $state(false);
 </script>
 
 <form
-	class:header-sign-in={compact}
+	class={compact ? 'header-sign-in' : undefined}
 	method="POST"
 	action="?/signIn"
 	use:enhance={() => {
 		isSigningIn = true;
-		return async ({ update }) => {
+		return async ({ result, update }) => {
 			await update();
 			isSigningIn = false;
-			if (form?.ok && form.url) window.location.href = form.url;
+			const target = oauthRedirectTarget(result);
+			if (target) window.location.href = target;
 		};
 	}}
 >

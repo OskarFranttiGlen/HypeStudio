@@ -10,7 +10,7 @@ export function createHypeSpikeToast(
 	dismissMs = HYPE_TOAST_DISMISS_MS
 ): { readonly toastText: string | null } {
 	let toastText = $state<string | null>(null);
-	let prevState = $state<HypeState | null>(null);
+	let prevState: HypeState | null = null;
 	let timer: ReturnType<typeof setTimeout> | null = null;
 
 	const clearTimer = (): void => {

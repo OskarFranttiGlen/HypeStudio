@@ -34,26 +34,23 @@
 		);
 	});
 
-	$effect(() => {
-		if (!selectedId && filtered[0]) selectedId = filtered[0].authUserId;
-	});
+	const effectiveSelectedId = $derived(selectedId || filtered[0]?.authUserId || '');
 
 	onMount(() => {
 		void (async () => {
 			const { targets: fresh, error: fetchError } = await fetchAdminTargets();
 			targets = fresh.length > 0 ? fresh : initialTargets;
 			loadError = fetchError;
-			if (!selectedId && targets[0]) selectedId = targets[0].authUserId;
 			loadingTargets = false;
 		})();
 	});
 
 	async function simulate(): Promise<void> {
-		if (!selectedId || busy) return;
+		if (!effectiveSelectedId || busy) return;
 		busy = true;
 		result = null;
 		try {
-			result = await postSimulateHype(selectedId, hypeState);
+			result = await postSimulateHype(effectiveSelectedId, hypeState);
 		} catch {
 			result = { ok: false, error: 'request_failed' };
 		} finally {
@@ -69,7 +66,7 @@
 		{targets}
 		{filtered}
 		{query}
-		{selectedId}
+		selectedId={effectiveSelectedId}
 		loading={loadingTargets}
 		error={loadError}
 		onQueryChange={(value) => {
@@ -90,7 +87,7 @@
 	<button
 		type="button"
 		class="admin-submit"
-		disabled={!selectedId || busy || loadingTargets}
+		disabled={!effectiveSelectedId || busy || loadingTargets}
 		onclick={simulate}
 	>
 		{busy ? 'Simulating…' : 'Simulate'}

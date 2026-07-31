@@ -45,8 +45,7 @@
 </script>
 
 <div
-	class="overlay-pet"
-	class:overlay-pet--center={pos === 'center'}
+	class={`overlay-pet${pos === 'center' ? ' overlay-pet--center' : ''}`}
 	style:top={anchor.top}
 	style:right={anchor.right}
 	style:bottom={anchor.bottom}

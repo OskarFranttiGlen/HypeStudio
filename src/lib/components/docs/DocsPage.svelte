@@ -29,8 +29,9 @@
 	<main class="docs-main">
 		<nav class="docs-nav" aria-label="Documentation">
 			{#each links as link (link.slug)}
-				<a href={`/docs/${link.slug}`} class:active={pathname.endsWith(`/${link.slug}`)}
-					>{link.label}</a
+				<a
+					href={`/docs/${link.slug}`}
+					class={pathname.endsWith(`/${link.slug}`) ? 'active' : undefined}>{link.label}</a
 				>
 			{/each}
 		</nav>

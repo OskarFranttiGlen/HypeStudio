@@ -10,8 +10,7 @@
 </script>
 
 <section
-	class="dash-skeleton"
-	class:dash-page={!embedded}
+	class={`dash-skeleton${!embedded ? ' dash-page' : ''}`}
 	aria-busy="true"
 	aria-label="Loading {variant}"
 >

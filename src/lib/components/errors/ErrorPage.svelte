@@ -9,9 +9,13 @@
 
 	let { code, message, error }: Props = $props();
 	const isNotFound = $derived(code === 404);
+	const isDev = $derived(import.meta.env.DEV);
 	const description = $derived(
-		message ??
-			(isNotFound ? 'The page you’re looking for doesn’t exist.' : 'An unexpected error occurred.')
+		isNotFound
+			? (message ?? 'The page you’re looking for doesn’t exist.')
+			: isDev
+				? (message ?? 'An unexpected error occurred.')
+				: 'An unexpected error occurred.'
 	);
 </script>
 

@@ -11,8 +11,7 @@
 </script>
 
 <a
-	class="dash-webhook"
-	class:dash-webhook--ok={connected}
+	class={`dash-webhook${connected ? ' dash-webhook--ok' : ''}`}
 	href="/dashboard/profile#webhooks"
 	{title}
 	aria-label={connected

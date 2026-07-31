@@ -64,8 +64,7 @@
 <div class="stream-pet" data-state={demoState} aria-live="polite">
 	{#each layers as layer (layer.id)}
 		<img
-			class="stream-pet-img"
-			class:is-visible={layer.visible}
+			class={`stream-pet-img${layer.visible ? ' is-visible' : ''}`}
 			data-state={layer.state}
 			src={layer.src}
 			alt={layer.visible ? `Hype pet in ${layer.state} state` : ''}

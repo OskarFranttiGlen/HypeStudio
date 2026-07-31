@@ -8,7 +8,7 @@ export function createPetCrossfade(targetState: () => HypeState): {
 	readonly outgoingState: HypeState | null;
 	readonly mix: number;
 } {
-	let displayState = $state<HypeState>('idle');
+	let displayState = $state<HypeState>(targetState());
 	let outgoingState = $state<HypeState | null>(null);
 	let mix = $state(1);
 

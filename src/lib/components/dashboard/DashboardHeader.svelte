@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { Clapperboard, Eye, Play, Square } from '@lucide/svelte';
-	import { invalidate } from '$app/navigation';
-	import { resetDashboardShellCache } from '$lib/dashboard/shell-cache';
+	import { Clapperboard, Eye } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import logo from '$lib/assets/logo.svg';
 	import DashboardWebhookBadge from './DashboardWebhookBadge.svelte';
+	import DashboardSessionButton from './DashboardSessionButton.svelte';
 
 	type SessionStatus = 'bypass' | 'live' | 'offline';
 
@@ -33,18 +32,6 @@
 	);
 
 	const onStudio = $derived(page.url.pathname === '/dashboard/studio');
-
-	let busy = $state(false);
-
-	async function toggleSession(): Promise<void> {
-		busy = true;
-		const path = live ? '/api/sessions/end' : '/api/sessions/start';
-		const response = await fetch(path, { method: 'POST' });
-		busy = false;
-		if (!response.ok) return;
-		resetDashboardShellCache();
-		await Promise.all([invalidate('dashboard:shell'), invalidate('dashboard:metrics')]);
-	}
 </script>
 
 <header class="dash-header">
@@ -79,21 +66,6 @@
 		>
 			{statusMeta.label}
 		</span>
-		<button
-			type="button"
-			class="dash-session-btn"
-			class:dash-session-btn--live={live}
-			disabled={busy}
-			onclick={toggleSession}
-			aria-label={live ? 'End session' : 'Start session'}
-		>
-			{#if live}
-				<Square size={12} strokeWidth={2.5} aria-hidden="true" />
-				End
-			{:else}
-				<Play size={12} strokeWidth={2.5} aria-hidden="true" />
-				Start
-			{/if}
-		</button>
+		<DashboardSessionButton {live} />
 	</div>
 </header>

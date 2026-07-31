@@ -80,4 +80,13 @@ describe('OverlayPet', () => {
 		await new Promise((resolve) => setTimeout(resolve, 600));
 		expect(container.querySelectorAll('img')).toHaveLength(1);
 	});
+
+	it('does not crossfade on first paint when initial state is non-idle', () => {
+		const { container } = render(OverlayPet, {
+			props: { ...BASE_PROPS, state: 'hyped' }
+		});
+
+		expect(container.querySelector('[data-state]')).toHaveAttribute('data-state', 'hyped');
+		expect(container.querySelectorAll('img')).toHaveLength(1);
+	});
 });

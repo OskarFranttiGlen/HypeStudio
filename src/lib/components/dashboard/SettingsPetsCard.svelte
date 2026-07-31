@@ -25,7 +25,7 @@
 	</div>
 	{#if studio.levelErrors.length}
 		<ul class="error-list">
-			{#each studio.levelErrors as error, i (i)}
+			{#each studio.levelErrors as error (error)}
 				<li>{error}</li>
 			{/each}
 		</ul>
