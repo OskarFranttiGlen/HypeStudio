@@ -47,9 +47,26 @@ Live pet state uses **`hype_states`** Realtime (overlay + dashboard already subs
 2. **`/api/cron/hype-tick`** recomputes all active sessions on a schedule so scores **decay** when chat quiets down (rolling window + recency weights).
 3. Thresholds come from **`hype_config`** per session (synced when you save Settings → Levels / Engine).
 
-Schedule options:
+Schedule (Supabase Cron + pg_cron migration `0008_hype_tick_cron.sql`):
 
-- **Vercel Cron** — `vercel.json` hits `/api/cron/hype-tick` every minute (`CRON_SECRET` required).
-- **Supabase** — deploy `hype-tick`, schedule in Dashboard (e.g. every 1 min), set secrets: `APP_URL`, `CRON_SECRET` (same value as Vercel).
+1. Deploy edge function and set secrets (see below).
+2. Apply migrations (`npm run supabase:push`) — installs `* * * * *` job calling `hype-tick`.
+3. Edge function POSTs to `APP_URL/api/cron/hype-tick` with `CRON_SECRET`.
+
+Vercel Hobby cannot run minute crons; **do not** re-add `vercel.json` crons unless on Pro.
+
+Edge secrets (`supabase secrets set`):
+
+- `APP_URL=https://hypestudio.vercel.app`
+- `CRON_SECRET` — same value as Vercel production `CRON_SECRET`
+
+Deploy:
+
+```bash
+supabase link --project-ref joeiqsddmwwwolubmtbg
+supabase secrets set APP_URL=https://hypestudio.vercel.app CRON_SECRET=...
+supabase functions deploy hype-tick --no-verify-jwt
+npm run supabase:push
+```
 
 Sentiment (Gemini) still runs on hype **spikes** (`idle|active → hyped|feral`) via the existing SvelteKit pipeline triggered from the cron tick.
