@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type { Database } from '$lib/database.types';
 import { needsEmailCollection } from '$lib/server/auth-email';
 import { formatKickOAuthError } from '$lib/kick-oauth';
@@ -8,9 +8,44 @@ import { provisionStreamerFromAuth } from '$lib/server/kick/provision';
 import { safeNextPath } from '$lib/server/safe-next-path';
 import { createSupabaseAdminClient } from '$lib/server/supabase-admin';
 
+export const AUTH_EXCHANGE_TIMEOUT_MS = 15_000;
+
 export interface AuthCallbackInput {
 	url: URL;
 	supabase: SupabaseClient<Database>;
+	waitUntil?: (promise: Promise<unknown>) => void;
+}
+
+export async function withAuthTimeout<T>(
+	promise: Promise<T>,
+	timeoutMs: number,
+	label: string
+): Promise<T> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timeout = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => reject(new Error(`${label}_timeout`)), timeoutMs);
+	});
+	try {
+		return await Promise.race([promise, timeout]);
+	} finally {
+		if (timer) clearTimeout(timer);
+	}
+}
+
+function scheduleProvision(
+	user: User,
+	accessToken: string | null,
+	waitUntil?: (promise: Promise<unknown>) => void
+): void {
+	const task = provisionStreamerFromAuth(createSupabaseAdminClient(), user, accessToken).catch(
+		(provisionError: unknown) => {
+			const message =
+				provisionError instanceof Error ? provisionError.message : 'Provisioning failed';
+			console.error('auth callback provision failed', message);
+		}
+	);
+	if (waitUntil) waitUntil(task);
+	else void task;
 }
 
 export async function handleAuthCallback(input: AuthCallbackInput): Promise<never> {
@@ -27,7 +62,11 @@ export async function handleAuthCallback(input: AuthCallbackInput): Promise<neve
 	}
 
 	if (code) {
-		const { error } = await input.supabase.auth.exchangeCodeForSession(code);
+		const { error } = await withAuthTimeout(
+			input.supabase.auth.exchangeCodeForSession(code),
+			AUTH_EXCHANGE_TIMEOUT_MS,
+			'auth_exchange'
+		);
 		if (error) {
 			throw redirect(303, `/?error=${encodeURIComponent(error.message)}`);
 		}
@@ -35,7 +74,11 @@ export async function handleAuthCallback(input: AuthCallbackInput): Promise<neve
 
 	const {
 		data: { user }
-	} = await input.supabase.auth.getUser();
+	} = await withAuthTimeout(
+		input.supabase.auth.getUser(),
+		AUTH_EXCHANGE_TIMEOUT_MS,
+		'auth_get_user'
+	);
 
 	if (!user) {
 		if (code) {
@@ -50,21 +93,9 @@ export async function handleAuthCallback(input: AuthCallbackInput): Promise<neve
 	const {
 		data: { session }
 	} = await input.supabase.auth.getSession();
-	const accessToken = getProviderAccessToken(session);
+	scheduleProvision(user, getProviderAccessToken(session), input.waitUntil);
 
-	try {
-		await provisionStreamerFromAuth(createSupabaseAdminClient(), user, accessToken);
-	} catch (provisionError) {
-		const message =
-			provisionError instanceof Error ? provisionError.message : 'Provisioning failed';
-		console.error('auth callback provision failed', message);
-	}
-
-	const {
-		data: { user: freshUser }
-	} = await input.supabase.auth.getUser();
-
-	if (freshUser && needsEmailCollection(freshUser)) {
+	if (needsEmailCollection(user)) {
 		throw redirect(303, `/auth/email?next=${encodeURIComponent(next)}`);
 	}
 
