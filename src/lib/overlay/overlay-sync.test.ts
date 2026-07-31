@@ -4,6 +4,19 @@ import { startOverlaySync } from './overlay-sync';
 import { defaultOverlayPayload, DEV_OVERLAY_USER_ID } from './session';
 import { SOFT_DECAY_TICK_MS } from './soft-decay';
 
+const TEST_USER_ID = '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6';
+
+function mockSupabaseSubscription() {
+	const subscribe = vi.fn((cb: (status: string) => void) => {
+		cb('SUBSCRIBED');
+		return () => {};
+	});
+	const channelBuilder = { on: vi.fn(), subscribe };
+	channelBuilder.on.mockReturnValue(channelBuilder);
+	const channel = vi.fn().mockReturnValue(channelBuilder);
+	return { channel, supabase: { channel, removeChannel: vi.fn() } as never };
+}
+
 describe('overlay sync', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
@@ -16,8 +29,7 @@ describe('overlay sync', () => {
 	});
 
 	it('polls on interval when no session is active', async () => {
-		const userId = '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6';
-		const basePayload = defaultOverlayPayload(userId);
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
 		const fetchState = vi.fn().mockResolvedValue({
 			...basePayload,
 			live: false,
@@ -28,7 +40,7 @@ describe('overlay sync', () => {
 		const supabase = { removeChannel: vi.fn() } as never;
 
 		const handle = startOverlaySync({
-			userId,
+			userId: TEST_USER_ID,
 			initial: { ...basePayload, preview: false, sessionId: null },
 			fetchState,
 			supabase,
@@ -45,18 +57,10 @@ describe('overlay sync', () => {
 	});
 
 	it('re-subscribes when poll discovers a new session id', async () => {
-		const userId = '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6';
-		const basePayload = defaultOverlayPayload(userId);
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
 		const sessionA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 		const sessionB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-		const subscribe = vi.fn((cb: (status: string) => void) => {
-			cb('SUBSCRIBED');
-			return () => {};
-		});
-		const channelBuilder = { on: vi.fn(), subscribe };
-		channelBuilder.on.mockReturnValue(channelBuilder);
-		const channel = vi.fn().mockReturnValue(channelBuilder);
-		const supabase = { channel, removeChannel: vi.fn() } as never;
+		const { channel, supabase } = mockSupabaseSubscription();
 
 		const livePayload = {
 			...basePayload,
@@ -75,7 +79,7 @@ describe('overlay sync', () => {
 
 		const onUpdate = vi.fn();
 		const handle = startOverlaySync({
-			userId,
+			userId: TEST_USER_ID,
 			initial: {
 				...basePayload,
 				live: false,
@@ -98,13 +102,12 @@ describe('overlay sync', () => {
 	});
 
 	it('soft-decays display score between authoritative samples', async () => {
-		const userId = '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6';
-		const basePayload = defaultOverlayPayload(userId);
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
 		const onUpdate = vi.fn();
 		const supabase = { removeChannel: vi.fn() } as never;
 
 		const handle = startOverlaySync({
-			userId,
+			userId: TEST_USER_ID,
 			initial: {
 				...basePayload,
 				preview: false,
@@ -143,17 +146,9 @@ describe('overlay sync', () => {
 	});
 
 	it('keeps polling while Realtime is connected', async () => {
-		const userId = '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6';
 		const sessionId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-		const basePayload = defaultOverlayPayload(userId);
-		const subscribe = vi.fn((cb: (status: string) => void) => {
-			cb('SUBSCRIBED');
-			return () => {};
-		});
-		const channelBuilder = { on: vi.fn(), subscribe };
-		channelBuilder.on.mockReturnValue(channelBuilder);
-		const channel = vi.fn().mockReturnValue(channelBuilder);
-		const supabase = { channel, removeChannel: vi.fn() } as never;
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const { supabase } = mockSupabaseSubscription();
 		const fetchState = vi.fn().mockResolvedValue({
 			...basePayload,
 			live: true,
@@ -164,7 +159,7 @@ describe('overlay sync', () => {
 		});
 
 		const handle = startOverlaySync({
-			userId,
+			userId: TEST_USER_ID,
 			initial: { ...basePayload, live: true, preview: false, sessionId },
 			fetchState,
 			supabase,
@@ -176,6 +171,40 @@ describe('overlay sync', () => {
 
 		await vi.advanceTimersByTimeAsync(OVERLAY_SYNC_POLL_MS);
 		expect(fetchState).toHaveBeenCalledTimes(2);
+
+		handle.stop();
+	});
+
+	it('refreshes state and Realtime when the page becomes visible (OBS focus)', async () => {
+		const sessionId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const { channel, supabase } = mockSupabaseSubscription();
+		const fetchState = vi.fn().mockResolvedValue({
+			...basePayload,
+			live: true,
+			preview: false,
+			sessionId,
+			state: 'hyped',
+			score: 90
+		});
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: { ...basePayload, live: true, preview: false, sessionId },
+			fetchState,
+			supabase,
+			callbacks: { onUpdate: vi.fn() }
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(fetchState).toHaveBeenCalledTimes(1);
+		expect(channel).toHaveBeenCalledTimes(1);
+
+		document.dispatchEvent(new Event('visibilitychange'));
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(fetchState).toHaveBeenCalledTimes(2);
+		expect(channel).toHaveBeenCalledTimes(2);
 
 		handle.stop();
 	});

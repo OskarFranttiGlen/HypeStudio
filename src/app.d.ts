@@ -13,6 +13,9 @@ declare global {
 		// interface PageState {}
 		// interface Platform {}
 	}
+
+	/** Injected by vite define — short git SHA of the deployed build. */
+	const __HYPE_BUILD_SHA__: string;
 }
 
 export {};

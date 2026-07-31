@@ -184,6 +184,18 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		setAuthority(msg.score, msg.state, now());
 	};
 
+	/** OBS/CEF can suspend hidden pages; resync immediately when the source becomes visible. */
+	const onVisibilityChange = (): void => {
+		if (stopped || typeof document === 'undefined') return;
+		if (document.visibilityState !== 'visible') return;
+		void pollOnce();
+		if (sessionId && !isDevOverlayUser(options.userId)) startSubscription(sessionId);
+	};
+
+	if (typeof document !== 'undefined') {
+		document.addEventListener('visibilitychange', onVisibilityChange);
+	}
+
 	emitDisplay();
 	startDecayTick();
 	if (sessionId) startSubscription(sessionId);
@@ -193,6 +205,9 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		stop: () => {
 			stopped = true;
 			channel.close();
+			if (typeof document !== 'undefined') {
+				document.removeEventListener('visibilitychange', onVisibilityChange);
+			}
 			if (pollTimer !== null) clearInterval(pollTimer);
 			stopDecayTick();
 			stopSubscription();

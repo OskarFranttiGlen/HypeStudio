@@ -20,11 +20,15 @@
 
 	let hypeState = $state<HypeState>('idle');
 	let hypeScore = $state(0);
+	let lastUpdateAt = $state<string | null>(null);
 	const pets = $derived(initial.pets);
+	const debug = $derived(page.url.searchParams.has('debug'));
 
 	onMount(() => {
 		hypeState = initial.state;
 		hypeScore = initial.score;
+		lastUpdateAt = new Date().toISOString();
+		console.info('[hype-overlay] build', __HYPE_BUILD_SHA__);
 
 		const sync = startOverlaySync({
 			userId,
@@ -39,6 +43,7 @@
 				onUpdate: (state, score) => {
 					hypeState = state;
 					hypeScore = score;
+					lastUpdateAt = new Date().toISOString();
 				}
 			}
 		});
@@ -56,6 +61,11 @@
 		opacity={params.opacity}
 	/>
 	<span class="sr-only">Score {hypeScore}</span>
+	{#if debug}
+		<p class="overlay-debug" aria-hidden="true">
+			build {__HYPE_BUILD_SHA__} · {hypeState} · {Math.round(hypeScore)} · {lastUpdateAt ?? '—'}
+		</p>
+	{/if}
 </main>
 
 <style>

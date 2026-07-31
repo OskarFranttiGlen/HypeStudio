@@ -20,6 +20,9 @@ export default defineConfig({
 	ssr: {
 		noExternal: ['@lucide/svelte']
 	},
+	define: {
+		__HYPE_BUILD_SHA__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'dev')
+	},
 	test: {
 		environment: 'jsdom',
 		setupFiles: ['./tests/setup.ts'],

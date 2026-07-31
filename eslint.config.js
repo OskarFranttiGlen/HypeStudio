@@ -34,7 +34,7 @@ export default ts.config(
 	},
 	{
 		languageOptions: {
-			globals: { ...globals.browser, ...globals.node }
+			globals: { ...globals.browser, ...globals.node, __HYPE_BUILD_SHA__: 'readonly' }
 		}
 	},
 	{

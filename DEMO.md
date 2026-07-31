@@ -81,13 +81,21 @@ If webhooks are connected and you’re live on Kick, chat on stream. Messages la
 
 ## Troubleshooting
 
-| Symptom                                       | Fix                                                                     |
-| --------------------------------------------- | ----------------------------------------------------------------------- |
-| Admin simulate → `database_permission_denied` | Run migration `0009_table_grants.sql` on Supabase                       |
-| Overlay stuck on idle                         | Re-simulate from `/admin`; check second window URL matches your user id |
-| **Webhooks ✗** in header                      | Set Kick portal URL; re-sign-in with `events:subscribe` scope           |
-| Analytics empty                               | Expected with no session — run `/admin` simulate or start a session     |
-| Pet doesn’t decay between messages            | Deploy hype-tick cron: `./scripts/deploy-hype-tick-cron.sh`             |
+| Symptom                                       | Fix                                                                                                                                                                                                                                 |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Admin simulate → `database_permission_denied` | Run migration `0009_table_grants.sql` on Supabase                                                                                                                                                                                   |
+| Overlay changed once in OBS, then frozen      | **OBS cached an old bundle.** Right-click the browser source → **Refresh cache of current page** (or remove + re-add the source). Verify freshness by loading the URL with `?debug=1` — the build hash must match the latest deploy |
+| Overlay stuck on idle                         | Re-simulate from `/admin`; check second window URL matches your user id                                                                                                                                                             |
+| **Webhooks ✗** in header                      | Set Kick portal URL; re-sign-in with `events:subscribe` scope                                                                                                                                                                       |
+| Analytics empty                               | Expected with no session — run `/admin` simulate or start a session                                                                                                                                                                 |
+| Pet doesn’t decay between messages            | Deploy hype-tick cron: `./scripts/deploy-hype-tick-cron.sh`                                                                                                                                                                         |
+
+### OBS browser source checklist
+
+- **Shutdown source when not visible**: leave **off** (page stays alive across scene switches)
+- **Refresh browser when scene becomes active**: turn **on** if you switch scenes often
+- Overlay URL: `https://hypestudio.vercel.app/overlay/YOUR-AUTH-USER-UUID` (copy from Settings → Overlay)
+- Add `?debug=1` to see build hash + last update timestamp in the corner
 
 ---
 
