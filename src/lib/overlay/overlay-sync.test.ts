@@ -477,4 +477,50 @@ describe('overlay sync', () => {
 		expect(onDecayChange).toHaveBeenCalledWith(nextDecay);
 		handle.stop();
 	});
+
+	it('force-applies preview BroadcastChannel messages but ignores non-preview', () => {
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const onUpdate = vi.fn();
+		const handlerHolder: { current: ((event: MessageEvent) => void) | null } = { current: null };
+
+		class FakeChannel {
+			onmessage: ((event: MessageEvent) => void) | null = null;
+			constructor(public name: string) {
+				handlerHolder.current = (event: MessageEvent) => this.onmessage?.(event);
+			}
+			postMessage = vi.fn();
+			close = vi.fn();
+		}
+		vi.stubGlobal('BroadcastChannel', FakeChannel);
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: { ...basePayload, preview: false, sessionId: null, score: 0, state: 'idle' },
+			fetchState: vi.fn().mockResolvedValue({ ...basePayload, preview: false, sessionId: null }),
+			supabase: { removeChannel: vi.fn() } as never,
+			callbacks: { onUpdate }
+		});
+
+		const dispatch = handlerHolder.current!;
+		// Preview broadcast → force-applied immediately.
+		dispatch({
+			data: { type: 'hype', userId: TEST_USER_ID, state: 'feral', score: 200, preview: true }
+		} as MessageEvent);
+		expect(onUpdate).toHaveBeenLastCalledWith('feral', 200);
+
+		// Non-preview broadcast → ignored, last state retained.
+		dispatch({
+			data: { type: 'hype', userId: TEST_USER_ID, state: 'idle', score: 0, preview: false }
+		} as MessageEvent);
+		expect(onUpdate).toHaveBeenLastCalledWith('feral', 200);
+
+		// Mismatched userId → ignored.
+		dispatch({
+			data: { type: 'hype', userId: 'other-user', state: 'idle', score: 0, preview: true }
+		} as MessageEvent);
+		expect(onUpdate).toHaveBeenLastCalledWith('feral', 200);
+
+		handle.stop();
+		vi.unstubAllGlobals();
+	});
 });

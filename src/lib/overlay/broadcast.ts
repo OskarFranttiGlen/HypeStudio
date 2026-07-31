@@ -9,7 +9,12 @@ function getChannel(): BroadcastChannel | null {
 	return channel;
 }
 
-export function publishOverlayHype(userId: string, state: HypeState, score: number): void {
-	const msg: OverlayBroadcastMessage = { type: 'hype', userId, state, score };
+export function publishOverlayHype(
+	userId: string,
+	state: HypeState,
+	score: number,
+	preview: boolean
+): void {
+	const msg: OverlayBroadcastMessage = { type: 'hype', userId, state, score, preview };
 	getChannel()?.postMessage(msg);
 }

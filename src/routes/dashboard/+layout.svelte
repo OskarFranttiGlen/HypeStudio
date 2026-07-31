@@ -7,6 +7,7 @@
 	import { tabIdFromPath } from '$lib/components/dashboard/dashboard-nav';
 	import { supabaseBrowser } from '$lib/supabase-browser';
 	import {
+		applyDecayThresholds,
 		applyLiveHypeFromPoll,
 		hydrateStudioConfig,
 		setHasLiveSession,
@@ -58,6 +59,7 @@
 			activeSessionId,
 			supabase: supabaseBrowser,
 			applyLive: applyLiveHypeFromPoll,
+			onDecayChange: (decay) => applyDecayThresholds(decay.thresholds),
 			invalidate: (key) => void invalidate(key)
 		});
 	});

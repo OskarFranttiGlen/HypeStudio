@@ -41,7 +41,10 @@ describe('wireDashboardOverlaySync', () => {
 			applyLive
 		});
 
-		expect(applyLive).toHaveBeenCalledWith('hyped', 90);
+		// Cached state seeds the sync engine's `initial` but is NOT applied to the
+		// store — the first poll (or shell seed) drives the store so the dashboard
+		// matches OBS from the start instead of flashing stale state.
+		expect(applyLive).not.toHaveBeenCalled();
 		expect(startOverlaySync).toHaveBeenCalledTimes(1);
 		const arg = startOverlaySync.mock.calls[0]![0];
 		expect(arg.userId).toBe(USER_ID);
@@ -142,5 +145,35 @@ describe('wireDashboardOverlaySync', () => {
 		});
 		const callbacks = startOverlaySync.mock.calls[0]![0].callbacks;
 		expect(callbacks.onSessionChange).toBeUndefined();
+	});
+
+	it('wires onDecayChange when provided', () => {
+		startOverlaySync.mockReturnValueOnce({ stop: vi.fn() });
+		const onDecayChange = vi.fn();
+
+		wireDashboardOverlaySync({
+			userId: USER_ID,
+			activeSessionId: null,
+			supabase: {} as never,
+			applyLive: vi.fn(),
+			onDecayChange
+		});
+
+		const callbacks = startOverlaySync.mock.calls[0]![0].callbacks;
+		const decay = { windowSeconds: 30, thresholds: { t1: 10, t2: 50, t3: 100 } };
+		callbacks.onDecayChange?.(decay);
+		expect(onDecayChange).toHaveBeenCalledWith(decay);
+	});
+
+	it('omits onDecayChange when not provided', () => {
+		startOverlaySync.mockReturnValueOnce({ stop: vi.fn() });
+		wireDashboardOverlaySync({
+			userId: USER_ID,
+			activeSessionId: null,
+			supabase: {} as never,
+			applyLive: vi.fn()
+		});
+		const callbacks = startOverlaySync.mock.calls[0]![0].callbacks;
+		expect(callbacks.onDecayChange).toBeUndefined();
 	});
 });

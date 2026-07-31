@@ -4,7 +4,7 @@ import { publishOverlayHype } from './broadcast';
 describe('publishOverlayHype', () => {
 	it('no-ops when BroadcastChannel unavailable', () => {
 		vi.stubGlobal('BroadcastChannel', undefined);
-		expect(() => publishOverlayHype('u1', 'hyped', 42)).not.toThrow();
+		expect(() => publishOverlayHype('u1', 'hyped', 42, true)).not.toThrow();
 		vi.unstubAllGlobals();
 	});
 
@@ -17,12 +17,13 @@ describe('publishOverlayHype', () => {
 				postMessage = postMessage;
 			}
 		);
-		publishOverlayHype('u1', 'feral', 99);
+		publishOverlayHype('u1', 'feral', 99, true);
 		expect(postMessage).toHaveBeenCalledWith({
 			type: 'hype',
 			userId: 'u1',
 			state: 'feral',
-			score: 99
+			score: 99,
+			preview: true
 		});
 		vi.unstubAllGlobals();
 	});

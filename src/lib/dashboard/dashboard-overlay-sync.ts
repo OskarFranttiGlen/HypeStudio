@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { HypeState } from '$lib/components/dashboard/studio-config';
+import type { OverlayDecayConfig } from '$lib/overlay/session';
 import { persistLastHype, readLastHype } from '$lib/overlay/last-hype';
 import { startOverlaySync } from '$lib/overlay/overlay-sync';
 import { defaultOverlayPayload, type OverlayStatePayload } from '$lib/overlay/session';
@@ -9,6 +10,7 @@ export interface DashboardOverlaySyncDeps {
 	activeSessionId: string | null;
 	supabase: SupabaseClient;
 	applyLive: (state: HypeState, score: number) => void;
+	onDecayChange?: (decay: OverlayDecayConfig) => void;
 	onSessionChange?: (sessionId: string | null) => void;
 }
 
@@ -46,16 +48,18 @@ export function wireDashboardOverlaySync(deps: DashboardOverlaySyncDeps): () => 
 		simulatedUntil: cached?.simulatedUntil ?? null
 	};
 
-	if (cached) {
-		deps.applyLive(cached.state, cached.score);
-	}
-
+	// Don't apply cached state to the store — it may be stale. Let the first
+	// poll (or shell seed) drive the store so dashboard matches OBS from the start.
 	const callbacks: {
 		onUpdate: (state: HypeState, score: number) => void;
+		onDecayChange?: (decay: OverlayDecayConfig) => void;
 		onSessionChange?: (sessionId: string | null) => void;
 	} = {
 		onUpdate: (state, score) => deps.applyLive(state, score)
 	};
+	if (deps.onDecayChange) {
+		callbacks.onDecayChange = deps.onDecayChange;
+	}
 	if (deps.onSessionChange) {
 		callbacks.onSessionChange = deps.onSessionChange;
 	}

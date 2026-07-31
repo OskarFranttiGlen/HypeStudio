@@ -5,6 +5,10 @@ interface OverlaySyncArgs {
 	userId: string;
 	activeSessionId: string | null;
 	applyLive: (state: HypeState, score: number) => void;
+	onDecayChange?: (decay: {
+		windowSeconds: number;
+		thresholds: { t1: number; t2: number; t3: number };
+	}) => void;
 	onSessionChange: () => void;
 }
 
@@ -37,6 +41,7 @@ describe('wireDashboardLiveSync', () => {
 			activeSessionId: 'sess-1',
 			supabase: {} as never,
 			applyLive,
+			onDecayChange: () => {},
 			invalidate
 		});
 

@@ -40,6 +40,15 @@ export function setHasLiveSession(live: boolean): void {
 	studio.hasLiveSession = live;
 }
 
+/** Apply threshold changes from the overlay poll so dashboard pet matches OBS. */
+export function applyDecayThresholds(thresholds: { t1: number; t2: number; t3: number }): void {
+	const next = cloneConfig(studio.config);
+	next.levels.active.minScore = thresholds.t1;
+	next.levels.hyped.minScore = thresholds.t2;
+	next.levels.feral.minScore = thresholds.t3;
+	studio.config = next;
+}
+
 export function setSessionScore(score: number): void {
 	if (studio.hasLiveSession) return;
 	studio.liveHypeState = null;
@@ -63,9 +72,10 @@ export function setOverlayOwnerId(userId: string): void {
 
 function publishCurrentOverlay(): void {
 	if (!overlayOwnerId || typeof window === 'undefined') return;
+	const preview = !studio.hasLiveSession;
 	void import('$lib/overlay/broadcast').then(({ publishOverlayHype }) => {
 		if (!overlayOwnerId) return;
-		publishOverlayHype(overlayOwnerId, currentHypeState(), studio.sessionScore);
+		publishOverlayHype(overlayOwnerId, currentHypeState(), studio.sessionScore, preview);
 	});
 }
 

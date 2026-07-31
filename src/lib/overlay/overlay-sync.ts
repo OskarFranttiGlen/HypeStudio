@@ -216,7 +216,9 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		channel.onmessage = (event: MessageEvent<OverlayBroadcastMessage>) => {
 			const msg = event.data;
 			if (!msg || msg.type !== 'hype' || msg.userId !== options.userId) return;
-			// Manual preview broadcasts are intentional and should win immediately.
+			// Only force-apply manual preview broadcasts; live overrides
+			// would arrive via Realtime/poll with proper updatedAt anchoring.
+			if (!msg.preview) return;
 			setAuthority(msg.score, msg.state, now(), undefined, undefined, true);
 		};
 	} catch {

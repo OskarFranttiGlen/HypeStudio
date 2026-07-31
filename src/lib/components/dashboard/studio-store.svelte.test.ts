@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+	applyDecayThresholds,
 	clearPetUpload,
 	currentHypeState,
 	flashSaved,
@@ -90,6 +91,14 @@ describe('studio store', () => {
 	it('updateLevelMeta merges label and hint', () => {
 		updateLevelMeta('feral', { label: 'Max chaos' });
 		expect(studio.config.levels.feral.label).toBe('Max chaos');
+	});
+
+	it('applyDecayThresholds updates active/hyped/feral minScore from overlay poll', () => {
+		applyDecayThresholds({ t1: 15, t2: 55, t3: 110 });
+		expect(studio.config.levels.active.minScore).toBe(15);
+		expect(studio.config.levels.hyped.minScore).toBe(55);
+		expect(studio.config.levels.feral.minScore).toBe(110);
+		expect(studio.levelErrors).toEqual([]);
 	});
 
 	it('uploadPet rejects oversized/invalid files and stores valid ones', async () => {

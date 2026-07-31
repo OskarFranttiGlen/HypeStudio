@@ -68,4 +68,6 @@ export interface OverlayBroadcastMessage {
 	userId: string;
 	state: HypeState;
 	score: number;
+	/** True for manual preview scrubs (no live session); false would mean live override. */
+	preview: boolean;
 }
