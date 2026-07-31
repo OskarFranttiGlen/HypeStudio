@@ -24,6 +24,8 @@ import {
 export interface OverlaySyncCallbacks {
 	onUpdate: (state: HypeState, score: number) => void;
 	onPlacementChange?: (placement: OverlayPlacement) => void;
+	/** Fires when the synced session id changes (or ends) so callers can refresh SSR data. */
+	onSessionChange?: (sessionId: string | null) => void;
 }
 
 export interface OverlaySyncOptions {
@@ -162,11 +164,13 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		const nextSessionId = payload.sessionId ?? null;
 		if (nextSessionId && nextSessionId !== sessionId) {
 			startSubscription(nextSessionId);
+			options.callbacks.onSessionChange?.(nextSessionId);
 			return;
 		}
 		if (!nextSessionId && sessionId) {
 			stopSubscription();
 			sessionId = null;
+			options.callbacks.onSessionChange?.(null);
 		}
 		syncPoll();
 	};

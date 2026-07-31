@@ -127,6 +127,61 @@ describe('overlay sync', () => {
 		handle.stop();
 	});
 
+	it('fires onSessionChange when the poll discovers a new session id', async () => {
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const sessionB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+		const { supabase } = mockSupabaseSubscription();
+		const livePayload = {
+			...basePayload,
+			state: 'active' as const,
+			score: 40,
+			live: true,
+			preview: false,
+			sessionId: sessionB
+		};
+		const fetchState = vi.fn().mockResolvedValue(livePayload);
+		const onSessionChange = vi.fn();
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: { ...basePayload, live: false, preview: false, sessionId: null },
+			fetchState,
+			supabase,
+			callbacks: { onUpdate: vi.fn(), onSessionChange }
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(onSessionChange).toHaveBeenCalledWith(sessionB);
+
+		handle.stop();
+	});
+
+	it('fires onSessionChange(null) when the session ends', async () => {
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const sessionA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+		const { supabase } = mockSupabaseSubscription();
+		const fetchState = vi.fn().mockResolvedValue({
+			...basePayload,
+			live: false,
+			preview: false,
+			sessionId: null
+		});
+		const onSessionChange = vi.fn();
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: { ...basePayload, live: true, preview: false, sessionId: sessionA },
+			fetchState,
+			supabase,
+			callbacks: { onUpdate: vi.fn(), onSessionChange }
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(onSessionChange).toHaveBeenCalledWith(null);
+
+		handle.stop();
+	});
+
 	it('soft-decays display score between authoritative samples', async () => {
 		const basePayload = defaultOverlayPayload(TEST_USER_ID);
 		const onUpdate = vi.fn();

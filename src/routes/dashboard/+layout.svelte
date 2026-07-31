@@ -5,16 +5,16 @@
 	import DashboardTabs from '$lib/components/dashboard/DashboardTabs.svelte';
 	import { createDefaultConfig, type HypeState } from '$lib/components/dashboard/studio-config';
 	import { tabIdFromPath } from '$lib/components/dashboard/dashboard-nav';
+	import { supabaseBrowser } from '$lib/supabase-browser';
 	import {
 		applyLiveHypeFromPoll,
 		hydrateStudioConfig,
 		setOverlayOwnerId,
 		studio
 	} from '$lib/components/dashboard/studio-store.svelte';
-	import { wireDashboardLivePoll } from '$lib/dashboard/dashboard-sync';
-	import { wireDashboardVisibilitySync } from '$lib/dashboard/dashboard-visibility-sync.svelte';
+	import { wireDashboardOverlaySync } from '$lib/dashboard/dashboard-overlay-sync';
 	import { shouldSeedHypeFromInitial } from '$lib/dashboard/live-hype';
-	import { fetchDashboardShell } from '$lib/dashboard/shell-cache';
+	import { fetchDashboardShell, resetDashboardShellCache } from '$lib/dashboard/shell-cache';
 	import '$lib/components/dashboard/dashboard.css';
 	import { invalidate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
@@ -53,29 +53,42 @@
 		};
 	});
 
-	// Demo: poll overlay state every 5s (same endpoint OBS uses).
+	// Drive the studio store from the SAME engine the OBS overlay uses
+	// (Realtime + soft-decay + 5s poll) so dashboard and stream match 1:1.
 	$effect(() => {
 		if (authBypass || !overlayUserId) return;
 
-		return wireDashboardLivePoll({
+		return wireDashboardOverlaySync({
 			userId: overlayUserId,
 			activeSessionId,
-			refreshSessions: () => {
+			supabase: supabaseBrowser,
+			applyLive: applyLiveHypeFromPoll,
+			onSessionChange: () => {
 				void invalidate('dashboard:session');
 				void invalidate('dashboard:metrics');
 			}
 		});
 	});
 
-	// Refresh on tab/window regain so a simulated state changed elsewhere is
-	// reflected immediately (the 5s poll is throttled while hidden).
+	// On tab/window regain, refresh SSR-loaded metrics/session (the overlay sync
+	// above already resyncs the studio store on visibility).
 	$effect(() => {
 		if (authBypass || !overlayUserId) return;
-		return wireDashboardVisibilitySync({
-			userId: overlayUserId,
-			invalidate,
-			applyLive: applyLiveHypeFromPoll
-		});
+
+		const onVisible = (): void => {
+			if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+			resetDashboardShellCache();
+			void invalidate('dashboard:session');
+			void invalidate('dashboard:metrics');
+		};
+		if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible);
+		if (typeof window !== 'undefined') window.addEventListener('focus', onVisible);
+
+		return () => {
+			if (typeof document !== 'undefined')
+				document.removeEventListener('visibilitychange', onVisible);
+			if (typeof window !== 'undefined') window.removeEventListener('focus', onVisible);
+		};
 	});
 
 	/** Highlight target as soon as nav starts (SvelteKit navigating state). */
