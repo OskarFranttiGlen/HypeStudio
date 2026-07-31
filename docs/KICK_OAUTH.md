@@ -29,6 +29,13 @@ Our app exposes **`GET /api/auth/kick/userinfo`**, which:
 1. Accepts `Authorization: Bearer <access_token>` (called by Supabase Auth)
 2. Fetches `GET https://api.kick.com/public/v1/users`
 3. Returns OIDC-shaped JSON with `sub` = Kick `user_id`
+4. **Does not forward Kick email** — Kick often returns unverified addresses, which blocks OAuth when Supabase Confirm email is enabled
+
+### Post-OAuth email collection
+
+After Kick sign-in, users without a confirmed email are sent to **`/auth/email`** to enter one. Supabase sends a confirmation link; dashboard access requires a confirmed email.
+
+Keep **Allow users without email** enabled on the custom provider and **Confirm email** enabled under Email auth so collected addresses are verified.
 
 ### Local development
 
@@ -52,12 +59,13 @@ Kick developer portal redirect URI remains the Supabase callback:
 
 ## App routes
 
-| Route                     | Purpose                          |
-| ------------------------- | -------------------------------- |
-| `/`                       | Sign in with Kick                |
-| `/auth/callback`          | Exchange code, provision channel |
-| `/auth/logout`            | Sign out                         |
-| `/api/auth/kick/userinfo` | Supabase userinfo shim (public)  |
+| Route                     | Purpose                            |
+| ------------------------- | ---------------------------------- |
+| `/`                       | Sign in with Kick                  |
+| `/auth/callback`          | Exchange code, provision channel   |
+| `/auth/email`             | Collect + confirm email post-OAuth |
+| `/auth/logout`            | Sign out                           |
+| `/api/auth/kick/userinfo` | Supabase userinfo shim (public)    |
 
 ## Error: missing provider id
 

@@ -6,10 +6,10 @@ export interface KickOidcUserInfo {
 	name: string;
 	preferred_username: string;
 	picture?: string;
-	email?: string;
 	user_id: number;
 }
 
+/** Kick email is often unverified — omit so Supabase does not block OAuth. */
 export function kickUserToOidcUserInfo(user: KickUser): KickOidcUserInfo {
 	const name = user.name.trim();
 	return {
@@ -17,8 +17,7 @@ export function kickUserToOidcUserInfo(user: KickUser): KickOidcUserInfo {
 		user_id: user.user_id,
 		name,
 		preferred_username: name,
-		...(user.profile_picture ? { picture: user.profile_picture } : {}),
-		...(user.email ? { email: user.email } : {})
+		...(user.profile_picture ? { picture: user.profile_picture } : {})
 	};
 }
 

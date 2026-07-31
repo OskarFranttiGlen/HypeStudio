@@ -3,6 +3,7 @@ import type { LayoutServerLoad } from './$types';
 import { createDefaultConfig } from '$lib/components/dashboard/studio-config';
 import { buildOverlayUrl } from '$lib/overlay/params';
 import { DEV_OVERLAY_USER_ID } from '$lib/overlay/session';
+import { needsEmailCollection } from '$lib/server/auth-email';
 import { createDevBypassUser, isAuthBypassEnabled } from '$lib/server/auth-bypass';
 import { getPublicAppUrl } from '$lib/server/env';
 import { loadHypeConfigPayload } from '$lib/server/hype-config';
@@ -20,6 +21,11 @@ export const load: LayoutServerLoad = async ({ locals, url, depends, untrack }) 
 	if (!user && !authBypass) {
 		const next = untrack(() => url.pathname);
 		throw redirect(303, `/?next=${encodeURIComponent(next)}`);
+	}
+
+	if (user && needsEmailCollection(user)) {
+		const next = untrack(() => url.pathname);
+		throw redirect(303, `/auth/email?next=${encodeURIComponent(next)}`);
 	}
 
 	const defaults = createDefaultConfig().overlay;

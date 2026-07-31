@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
+import { needsEmailCollection } from '$lib/server/auth-email';
 import { formatKickOAuthError } from '$lib/kick-oauth';
 import { getProviderAccessToken } from '$lib/server/kick/identity';
 import { provisionStreamerFromAuth } from '$lib/server/kick/provision';
@@ -45,6 +46,14 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			const message =
 				provisionError instanceof Error ? provisionError.message : 'Provisioning failed';
 			throw redirect(303, `${next}?error=${encodeURIComponent(message)}`);
+		}
+
+		const {
+			data: { user: freshUser }
+		} = await locals.supabase.auth.getUser();
+
+		if (freshUser && needsEmailCollection(freshUser)) {
+			throw redirect(303, `/auth/email?next=${encodeURIComponent(next)}`);
 		}
 	} else if (code) {
 		throw redirect(

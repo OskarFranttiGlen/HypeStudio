@@ -15,9 +15,17 @@ describe('kickUserToOidcUserInfo', () => {
 			user_id: 42,
 			name: 'OskarFranttiGlen',
 			preferred_username: 'OskarFranttiGlen',
-			email: 'oskar@example.com',
 			picture: 'https://kick.com/avatar.webp'
 		});
+	});
+
+	it('does not forward Kick email even when present', () => {
+		const info = kickUserToOidcUserInfo({
+			user_id: 1,
+			name: 'streamer',
+			email: 'unverified@kick.com'
+		});
+		expect(info).not.toHaveProperty('email');
 	});
 });
 
