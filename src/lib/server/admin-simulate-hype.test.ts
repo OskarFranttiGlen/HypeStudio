@@ -7,6 +7,21 @@ const { startSessionForChannel } = vi.hoisted(() => ({
 }));
 
 vi.mock('$lib/server/kick/provision', () => ({ startSessionForChannel }));
+vi.mock('$lib/server/studio-settings', () => ({
+	resolveStudioConfig: vi.fn(async () => ({
+		petName: 'Pip',
+		windowSeconds: 30,
+		levels: {
+			idle: { minScore: 0 },
+			active: { minScore: 15 },
+			hyped: { minScore: 60 },
+			feral: { minScore: 180 }
+		}
+	}))
+}));
+vi.mock('$lib/server/hype-config', () => ({
+	upsertHypeConfigForSession: vi.fn(async () => {})
+}));
 
 import { scoreForHypeState } from '$lib/hype-engine/score-for-state';
 import { simulateHypeForUser } from './admin-simulate-hype';
@@ -21,8 +36,10 @@ function createAdmin(options: {
 }): {
 	admin: SupabaseClient<Database>;
 	updates: Array<{ table: string; values: Record<string, unknown> }>;
+	hypeStateUpserts: Array<Record<string, unknown>>;
 } {
 	const updates: Array<{ table: string; values: Record<string, unknown> }> = [];
+	const hypeStateUpserts: Array<Record<string, unknown>> = [];
 
 	const admin = {
 		from(table: string) {
@@ -79,7 +96,12 @@ function createAdmin(options: {
 				return { upsert: () => Promise.resolve({ error: null }) };
 			}
 			if (table === 'hype_states') {
-				return { upsert: () => Promise.resolve({ error: null }) };
+				return {
+					upsert: (values: Record<string, unknown>) => {
+						hypeStateUpserts.push(values);
+						return Promise.resolve({ error: null });
+					}
+				};
 			}
 			if (table === 'hype_config') {
 				return {
@@ -118,7 +140,7 @@ function createAdmin(options: {
 		}
 	} as unknown as SupabaseClient<Database>;
 
-	return { admin, updates };
+	return { admin, updates, hypeStateUpserts };
 }
 
 describe('scoreForHypeState', () => {
@@ -161,5 +183,23 @@ describe('simulateHypeForUser', () => {
 				{ table: 'channels', values: { auth_user_id: AUTH_USER_ID } }
 			])
 		);
+	});
+
+	it('updates hype state again when channel is already linked', async () => {
+		const { admin, hypeStateUpserts } = createAdmin({ linkedChannelId: KICK_USER_ID });
+
+		await simulateHypeForUser(admin, {
+			authUserId: AUTH_USER_ID,
+			username: 'OskarFranttiGlen',
+			state: 'hyped'
+		});
+		await simulateHypeForUser(admin, {
+			authUserId: AUTH_USER_ID,
+			username: 'OskarFranttiGlen',
+			state: 'feral'
+		});
+
+		expect(hypeStateUpserts).toHaveLength(2);
+		expect(hypeStateUpserts[1]).toMatchObject({ state: 'feral', session_id: 'session-1' });
 	});
 });

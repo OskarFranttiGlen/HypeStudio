@@ -3,15 +3,18 @@ import type { HypeState } from '$lib/components/dashboard/studio-config';
 import { HYPE_STATES } from '$lib/components/dashboard/studio-config';
 
 export const OVERLAY_RECONNECT_DELAYS_MS = [250, 500, 1000, 2000, 5000] as const;
-export const OVERLAY_FALLBACK_POLL_MS = 10_000;
+/** Poll interval — runs even when Realtime is connected (missed events backup). */
+export const OVERLAY_SYNC_POLL_MS = 5_000;
+/** @deprecated use OVERLAY_SYNC_POLL_MS */
+export const OVERLAY_FALLBACK_POLL_MS = OVERLAY_SYNC_POLL_MS;
 
 export function getReconnectDelayMs(attempt: number): number {
 	const index = Math.min(attempt, OVERLAY_RECONNECT_DELAYS_MS.length - 1);
 	return OVERLAY_RECONNECT_DELAYS_MS[index] ?? 5000;
 }
 
-export function shouldPollFallback(realtimeConnected: boolean, sessionId: string | null): boolean {
-	return !realtimeConnected || sessionId === null;
+export function shouldPollOverlay(): boolean {
+	return true;
 }
 
 function isHypeState(value: unknown): value is HypeState {
@@ -102,6 +105,21 @@ export function subscribeOverlayHypeStates(
 
 		channel = supabase
 			.channel(`hype:${options.sessionId}`)
+			.on(
+				'postgres_changes',
+				{
+					event: 'INSERT',
+					schema: 'public',
+					table: 'hype_states',
+					filter: `session_id=eq.${options.sessionId}`
+				},
+				(payload) => {
+					const parsed = parseHypeStateChange(payload.new);
+					if (parsed) {
+						options.onUpdate(parsed.state, parsed.score, parsed.updatedAtMs, parsed.simulatedUntil);
+					}
+				}
+			)
 			.on(
 				'postgres_changes',
 				{

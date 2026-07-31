@@ -9,8 +9,8 @@ import {
 	type OverlayStatePayload
 } from '$lib/overlay/session';
 import {
-	OVERLAY_FALLBACK_POLL_MS,
-	shouldPollFallback,
+	OVERLAY_SYNC_POLL_MS,
+	shouldPollOverlay,
 	subscribeOverlayHypeStates,
 	type OverlayHypeSubscription
 } from '$lib/overlay/realtime';
@@ -67,7 +67,6 @@ function authorityFromSample(
 export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle {
 	const now = options.now ?? Date.now;
 	let sessionId = options.initial.sessionId ?? null;
-	let realtimeConnected = false;
 	let subscription: OverlayHypeSubscription | null = null;
 	let pollTimer: ReturnType<typeof setInterval> | null = null;
 	let decayTimer: ReturnType<typeof setInterval> | null = null;
@@ -119,7 +118,6 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 	const stopSubscription = (): void => {
 		subscription?.stop();
 		subscription = null;
-		realtimeConnected = false;
 	};
 
 	const startSubscription = (nextSessionId: string): void => {
@@ -131,8 +129,7 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 			onUpdate: (state, score, updatedAtMs, simulatedUntil) => {
 				setAuthority(score, state, updatedAtMs, undefined, simulatedUntil);
 			},
-			onConnectionChange: (connected) => {
-				realtimeConnected = connected;
+			onConnectionChange: () => {
 				syncPoll();
 			}
 		});
@@ -171,18 +168,12 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 	};
 
 	const syncPoll = (): void => {
-		if (stopped) return;
-		const needsPoll = shouldPollFallback(realtimeConnected, sessionId);
-		if (needsPoll && pollTimer === null) {
+		if (stopped || !shouldPollOverlay()) return;
+		if (pollTimer === null) {
 			pollTimer = setInterval(() => {
 				void pollOnce();
-			}, OVERLAY_FALLBACK_POLL_MS);
+			}, OVERLAY_SYNC_POLL_MS);
 			void pollOnce();
-			return;
-		}
-		if (!needsPoll && pollTimer !== null) {
-			clearInterval(pollTimer);
-			pollTimer = null;
 		}
 	};
 

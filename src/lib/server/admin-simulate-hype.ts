@@ -2,9 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '$lib/database.types';
 import type { HypeState } from '$lib/components/dashboard/studio-config';
 import { DEFAULT_THRESHOLDS, type HypeThresholds } from '$lib/hype-engine/score';
+import { studioConfigToPayload } from '$lib/components/dashboard/hype-config-persist';
 import { scoreForHypeState } from '$lib/hype-engine/score-for-state';
+import { upsertHypeConfigForSession } from '$lib/server/hype-config';
 import { getKickIdentity } from '$lib/server/kick/identity';
 import { startSessionForChannel } from '$lib/server/kick/provision';
+import { resolveStudioConfig } from '$lib/server/studio-settings';
 import { databasePermissionHint, isDatabasePermissionError } from '$lib/server/database-permission';
 
 export const ADMIN_SIMULATE_HOLD_MS = 120_000;
@@ -250,6 +253,8 @@ export async function simulateHypeForUser(
 		return { ok: false, error: 'bootstrap_failed', step: 'session' };
 	}
 
+	const studioConfig = await resolveStudioConfig(admin, input.authUserId);
+	await upsertHypeConfigForSession(admin, sessionId, studioConfigToPayload(studioConfig));
 	const thresholds = await loadSessionThresholds(admin, sessionId);
 	const score = scoreForHypeState(input.state, thresholds);
 	const now = new Date();

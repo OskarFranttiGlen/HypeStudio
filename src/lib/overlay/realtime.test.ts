@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
 	getReconnectDelayMs,
 	OVERLAY_RECONNECT_DELAYS_MS,
+	OVERLAY_SYNC_POLL_MS,
 	parseHypeStateChange,
-	shouldPollFallback
+	shouldPollOverlay
 } from './realtime';
 
 describe('overlay realtime', () => {
@@ -46,8 +47,7 @@ describe('overlay realtime', () => {
 	});
 
 	it('polls when disconnected or awaiting session', () => {
-		expect(shouldPollFallback(true, 'sess-1')).toBe(false);
-		expect(shouldPollFallback(false, 'sess-1')).toBe(true);
-		expect(shouldPollFallback(true, null)).toBe(true);
+		expect(OVERLAY_SYNC_POLL_MS).toBe(5_000);
+		expect(shouldPollOverlay()).toBe(true);
 	});
 });
