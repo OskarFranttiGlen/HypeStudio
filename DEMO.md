@@ -45,12 +45,19 @@ If OAuth fails in the room, skip to step 4 and use `/admin` (deterministic fallb
 
 1. Go to **`/admin`**
 2. Select your streamer (username or auth UUID)
-3. Click **Simulate** for each state: **idle → active → hyped → feral**
+
+Two cards are available:
+
+- **Simulate hype** — sets `hype_states` directly with a 10-minute hold pin. Click **Simulate** for each state: **idle → active → hyped → feral**. Best for a quick “jump to feral” beat.
+- **Simulate chat (real engine)** — the demo-friendly path that exercises the **actual** weighted engine with mock Kick chat (no live API needed):
+  1. Pick a **scenario**: `calm` / `active` / `hyped` / `feral` (each tuned to cross its threshold via role-weighted senders).
+  2. Set **messages per wave** (5–50) and hit **Send hype wave**, **or**
+  3. Hit **Start live chat** — waves drip on an interval so the overlay **climbs live** as mock chat accumulates in the 30s scoring window.
 
 Watch the **second window overlay** and **Dashboard → Overview** update together.
 The **8-bit hype bar** under the pet fills as score climbs toward feral. Toggle it in Settings → Overlay; the existing OBS source updates within about 5 seconds after Save.
 
-**Say:** “Admin simulate writes `hype_states` with a 10-minute hold pin so judges see transitions without live chat. Overlay/dashboard poll that state every 5s.”
+**Say:** “The chat simulator injects mock Kick messages through the real weighted engine — mods, subs, and founders count more — so the overlay reacts exactly as it would to live chat, no Kick API needed on the day.”
 
 ### 5. Analytics & Studio (30s)
 
@@ -74,6 +81,7 @@ If webhooks are connected and you’re live on Kick, chat on stream. Messages la
 | --------------------- | ---------------------------------------------------------------- |
 | Weighted hype engine  | `src/lib/hype-engine/score.ts`, `docs/HYPE_ENGINE.md`            |
 | Chat ingest           | `src/routes/api/webhooks/kick`, `src/lib/server/chat-ingest.ts`  |
+| Admin chat simulator  | `src/lib/server/admin-mock-chat.ts`, `/api/admin/simulate-chat`  |
 | Overlay Realtime      | `src/lib/overlay/overlay-sync.ts`, `src/lib/overlay/realtime.ts` |
 | Gemini on spikes only | `src/lib/server/sentiment/pipeline.ts`                           |
 | Pet crossfade         | `src/lib/components/overlay/OverlayPet.svelte`                   |
@@ -86,6 +94,7 @@ If webhooks are connected and you’re live on Kick, chat on stream. Messages la
 | Symptom                                       | Fix                                                                                                                                                                                                                                 |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Admin simulate → `database_permission_denied` | Run migration `0009_table_grants.sql` on Supabase                                                                                                                                                                                   |
+| Chat simulator state doesn’t change           | A prior direct **Simulate hype** set a 10-min hold. Each chat wave clears it, but if you mixed both, send another wave or pick `calm` then your scenario                                                                            |
 | Overlay changed once in OBS, then frozen      | **OBS cached an old bundle.** Right-click the browser source → **Refresh cache of current page** (or remove + re-add the source). Verify freshness by loading the URL with `?debug=1` — the build hash must match the latest deploy |
 | Overlay stuck on idle                         | Re-simulate from `/admin`; check second window URL matches your user id                                                                                                                                                             |
 | **Webhooks ✗** in header                      | Set Kick portal URL; re-sign-in with `events:subscribe` scope                                                                                                                                                                       |

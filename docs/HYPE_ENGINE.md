@@ -98,3 +98,12 @@ Top-N minutes (default 10) surfaced in the dashboard as clip suggestions, each l
 ## Tuning Knobs
 
 All weights and thresholds live in `supabase/migrations/0002_hype_config.sql` as a `hype_config` table keyed by `session_id` (with sensible defaults in a `default` row). Editable from dashboard settings later.
+
+## Demoing the Engine (no live Kick API)
+
+The admin **Simulate chat (real engine)** card at `/admin` exercises this exact scoring pipeline with mock data:
+
+- `src/lib/server/admin-mock-chat.ts` generates batches of mock `KickChatMessageEvent`s with role-weighted sender mixes (viewer / subscriber / moderator / founder) tuned so each scenario (`calm` / `active` / `hyped` / `feral`) reliably crosses its threshold (T1=15, T2=60, T3=180).
+- `POST /api/admin/simulate-chat` clears any direct-simulate hold pin, bulk-inserts the mock senders + messages, and runs the real `recomputeSessionHype` — so the overlay climbs live via Realtime as waves accumulate in the 30s window.
+
+This is the recommended hackathon-demo path: it shows the weighted engine end-to-end without depending on live Kick webhooks.

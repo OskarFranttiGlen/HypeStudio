@@ -72,6 +72,7 @@ Scaffold + TDD tooling done. Build features in this order for shippable slices.
 
 ## Phase 7 — Polish
 
+- [x] Admin demo tooling: direct simulate + real-engine chat simulator (`/admin`, `/api/admin/simulate-chat`)
 - [ ] Real 8-bit sprite art (replace placeholders)
 - [ ] Accessory animations (sunglasses, hearts, flames)
 - [ ] Onboarding wizard for new streamers

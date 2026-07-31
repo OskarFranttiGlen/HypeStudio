@@ -79,6 +79,15 @@
 - Callback at `/auth/callback` exchanges code for tokens.
 - Stores refresh token (encrypted) in `auth_sessions` table; access token in HTTP-only session cookie.
 
+### 7. Admin Simulate (`/admin`)
+
+Admin-only route (gated by `ADMIN_USER_IDS`) for demoing the pipeline without live Kick chat. Two modes:
+
+- **Direct simulate** (`POST /api/admin/simulate-hype`): bootstraps a channel + active session + hype config, then writes `hype_states` directly with a 10-minute `simulated_until` hold pin so the overlay/dashboard hold a chosen state. `recomputeSessionHype` respects the pin and won't overwrite it while active.
+- **Chat simulate** (`POST /api/admin/simulate-chat`): the real-engine demo path. Generates a batch of mock Kick chat messages (`src/lib/server/admin-mock-chat.ts`) with role-weighted sender mixes (viewer / subscriber / moderator / founder) tuned to cross each threshold, clears any hold pin, bulk-inserts senders + messages, and runs the real `recomputeSessionHype`. The overlay reacts live via Realtime exactly as it would to live chat — no Kick API needed.
+
+Both modes share `bootstrapSimSession` (channel + session + config) so the demo is self-contained.
+
 ## Realtime Channels
 
 | Channel                 | Payload                     | Subscribers        |

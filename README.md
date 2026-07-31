@@ -87,7 +87,7 @@ cp .env.example .env   # fill PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_ANON_KEY + K
 npm run dev -- --open
 ```
 
-**Judge / demo walkthrough:** see **[DEMO.md](DEMO.md)** — overlay copy, `/admin` simulate, live chat checklist.
+**Judge / demo walkthrough:** see **[DEMO.md](DEMO.md)** — overlay copy, `/admin` simulate (direct state + real-engine chat simulator), live chat checklist.
 
 Production: **https://hypestudio.vercel.app**
 
