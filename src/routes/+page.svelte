@@ -6,7 +6,11 @@
 	import '$lib/components/landing/landing.css';
 
 	let { data, form } = $props();
-	const callbackUrl = $derived(`${page.url.origin}/auth/callback?next=/dashboard`);
+	const callbackUrl = $derived(
+		data.next
+			? `${page.url.origin}/auth/callback?next=${encodeURIComponent(data.next)}`
+			: `${page.url.origin}/auth/callback?next=/dashboard`
+	);
 </script>
 
 <svelte:head>
