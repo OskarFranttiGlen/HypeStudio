@@ -25,6 +25,8 @@ export default defineConfig({
 	},
 	test: {
 		environment: 'jsdom',
+		// pretendToBeVisual enables requestAnimationFrame in jsdom (overlay crossfade tests).
+		environmentOptions: { jsdom: { pretendToBeVisual: true } },
 		setupFiles: ['./tests/setup.ts'],
 		include: ['src/**/*.{test,spec}.{ts,js}'],
 		clearMocks: true,

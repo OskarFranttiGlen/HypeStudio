@@ -7,6 +7,8 @@ export interface OverlayParams {
 	scale: number;
 	opacity: number;
 	bg: string | null;
+	/** Hype bar override: null = fall back to studio placement setting. */
+	bar: boolean | null;
 }
 
 export interface OverlayPlacement {
@@ -15,6 +17,7 @@ export interface OverlayPlacement {
 	scale: number;
 	/** Percent 10–100 */
 	opacity: number;
+	hypeBar: boolean;
 }
 
 const POS_VALUES = new Set<OverlayPos>(['tl', 'tr', 'bl', 'br', 'center']);
@@ -29,7 +32,10 @@ export function parseOverlayParams(search: URLSearchParams): OverlayParams {
 	const rawBg = search.get('bg');
 	const bg = rawBg && /^[0-9a-fA-F]{6}$/.test(rawBg) ? `#${rawBg}` : null;
 
-	return { pos, scale, opacity, bg };
+	const rawBar = search.get('bar');
+	const bar = rawBar === '1' ? true : rawBar === '0' ? false : null;
+
+	return { pos, scale, opacity, bg, bar };
 }
 
 export function cornerToPos(corner: OverlayCorner): OverlayPos {
@@ -74,6 +80,17 @@ export function posToCornerStyle(pos: OverlayPos): {
 	}
 }
 
+/**
+ * Pet container transform. When the hype bar is on, bottom-anchored pets lift so
+ * the bar lands in the freed strip at the screen edge instead of clipping off-screen.
+ */
+export function posToPetTransform(pos: OverlayPos, barLift: boolean): string {
+	if (barLift && (pos === 'bl' || pos === 'br')) {
+		return 'translateY(calc(-48px * var(--overlay-scale, 1)))';
+	}
+	return posToCornerStyle(pos).transform;
+}
+
 /** Stable OBS browser-source URL keyed by auth user id (not per-session). */
 export function buildOverlayUrl(
 	baseUrl: string,
@@ -84,7 +101,8 @@ export function buildOverlayUrl(
 	const params = new URLSearchParams({
 		pos: cornerToPos(placement.corner),
 		scale: String(Number((placement.scale / 100).toFixed(2))),
-		opacity: String(Number((placement.opacity / 100).toFixed(2)))
+		opacity: String(Number((placement.opacity / 100).toFixed(2))),
+		bar: placement.hypeBar ? '1' : '0'
 	});
 	return `${origin}/overlay/${userId}?${params.toString()}`;
 }

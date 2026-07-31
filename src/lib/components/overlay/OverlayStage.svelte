@@ -4,7 +4,7 @@
 	import type { HypeState } from '$lib/components/dashboard/studio-config';
 	import { parseOverlayParamsWithDefaults } from '$lib/overlay/resolve-settings';
 	import { startOverlaySync } from '$lib/overlay/overlay-sync';
-	import type { OverlayStatePayload } from '$lib/overlay/session';
+	import { defaultOverlayDecayConfig, type OverlayStatePayload } from '$lib/overlay/session';
 	import { supabaseBrowser } from '$lib/supabase-browser';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -17,6 +17,10 @@
 	let { userId, initial }: Props = $props();
 
 	const params = $derived(parseOverlayParamsWithDefaults(page.url.searchParams, initial.placement));
+	const showHypeBar = $derived(params.bar ?? initial.placement.hypeBar);
+	const hypeThresholds = $derived(
+		initial.decay?.thresholds ?? defaultOverlayDecayConfig().thresholds
+	);
 
 	let hypeState = $state<HypeState>('idle');
 	let hypeScore = $state(0);
@@ -59,6 +63,9 @@
 		pos={params.pos}
 		scale={params.scale}
 		opacity={params.opacity}
+		{showHypeBar}
+		{hypeScore}
+		{hypeThresholds}
 	/>
 	<span class="sr-only">Score {hypeScore}</span>
 	{#if debug}

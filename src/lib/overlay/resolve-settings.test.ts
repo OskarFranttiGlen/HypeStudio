@@ -30,14 +30,15 @@ describe('resolvePetSlots', () => {
 });
 
 describe('resolveOverlayPlacement', () => {
-	it('reads corner, scale, and opacity from studio config', () => {
+	it('reads corner, scale, opacity, and hype bar from studio config', () => {
 		const config = createDefaultConfig();
-		config.overlay = { corner: 'top-left', scale: 120, opacity: 75 };
+		config.overlay = { corner: 'top-left', scale: 120, opacity: 75, hypeBar: false };
 
 		expect(resolveOverlayPlacement(config)).toEqual({
 			corner: 'top-left',
 			scale: 120,
-			opacity: 75
+			opacity: 75,
+			hypeBar: false
 		});
 	});
 
@@ -45,31 +46,37 @@ describe('resolveOverlayPlacement', () => {
 		expect(resolveOverlayPlacement(null)).toEqual({
 			corner: 'bottom-right',
 			scale: 100,
-			opacity: 100
+			opacity: 100,
+			hypeBar: true
 		});
 	});
 });
 
 describe('parseOverlayParamsWithDefaults', () => {
-	const placement = { corner: 'top-left' as const, scale: 120, opacity: 80 };
+	const placement = { corner: 'top-left' as const, scale: 120, opacity: 80, hypeBar: false };
 
 	it('uses studio placement when query params are absent', () => {
 		expect(parseOverlayParamsWithDefaults(new URLSearchParams(), placement)).toEqual({
 			pos: 'tl',
 			scale: 1.2,
 			opacity: 0.8,
-			bg: null
+			bg: null,
+			bar: false
 		});
 	});
 
 	it('prefers explicit query params over studio placement', () => {
 		expect(
-			parseOverlayParamsWithDefaults(new URLSearchParams('pos=br&scale=2&opacity=0.5'), placement)
+			parseOverlayParamsWithDefaults(
+				new URLSearchParams('pos=br&scale=2&opacity=0.5&bar=1'),
+				placement
+			)
 		).toEqual({
 			pos: 'br',
 			scale: 2,
 			opacity: 0.5,
-			bg: null
+			bg: null,
+			bar: true
 		});
 	});
 
@@ -78,7 +85,8 @@ describe('parseOverlayParamsWithDefaults', () => {
 			pos: 'br',
 			scale: 1,
 			opacity: 1,
-			bg: null
+			bg: null,
+			bar: null
 		});
 	});
 });

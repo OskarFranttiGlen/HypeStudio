@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { petSrcFor, type HypeState, type PetSlot } from '$lib/components/dashboard/studio-config';
-	import { crossfadeMix } from '$lib/components/overlay/overlay-pet-transition';
-	import { posToCornerStyle, type OverlayPos } from '$lib/overlay/params';
+	import OverlayHypeBar from '$lib/components/overlay/OverlayHypeBar.svelte';
+	import { createPetCrossfade } from '$lib/components/overlay/pet-crossfade.svelte';
+	import type { HypeThresholds } from '$lib/hype-engine/score';
+	import { posToCornerStyle, posToPetTransform, type OverlayPos } from '$lib/overlay/params';
 
 	interface Props {
 		state: HypeState;
@@ -9,41 +11,27 @@
 		pos: OverlayPos;
 		scale: number;
 		opacity: number;
+		showHypeBar?: boolean;
+		hypeScore?: number;
+		hypeThresholds?: HypeThresholds | null;
 	}
 
-	let { state: targetState, pets, pos, scale, opacity }: Props = $props();
+	let {
+		state: targetState,
+		pets,
+		pos,
+		scale,
+		opacity,
+		showHypeBar = false,
+		hypeScore = 0,
+		hypeThresholds = null
+	}: Props = $props();
 
-	let displayState = $state<HypeState>('idle');
-	let outgoingState = $state<HypeState | null>(null);
-	let mix = $state(1);
-
+	const pet = createPetCrossfade(() => targetState);
 	const anchor = $derived(posToCornerStyle(pos));
-	const incomingPet = $derived(pets[displayState]);
-	const outgoingPet = $derived(outgoingState ? pets[outgoingState] : null);
-
-	$effect(() => {
-		const next = targetState;
-		if (next === displayState && mix >= 1) return;
-
-		outgoingState = displayState;
-		displayState = next;
-		mix = 0;
-
-		const started = performance.now();
-		let frame = 0;
-
-		const tick = (now: number): void => {
-			mix = crossfadeMix(now - started);
-			if (mix < 1) {
-				frame = requestAnimationFrame(tick);
-				return;
-			}
-			outgoingState = null;
-		};
-
-		frame = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(frame);
-	});
+	const petTransform = $derived(posToPetTransform(pos, showHypeBar));
+	const incomingPet = $derived(pets[pet.displayState]);
+	const outgoingPet = $derived(pet.outgoingState ? pets[pet.outgoingState] : null);
 </script>
 
 <div
@@ -53,20 +41,20 @@
 	style:right={anchor.right}
 	style:bottom={anchor.bottom}
 	style:left={anchor.left}
-	style:transform={anchor.transform}
+	style:transform={petTransform}
 	style:--overlay-scale={scale}
 	style:opacity
-	data-state={displayState}
-	aria-label="Hype pet {displayState}"
+	data-state={pet.displayState}
+	aria-label="Hype pet {pet.displayState}"
 >
-	{#if outgoingPet && outgoingState}
+	{#if outgoingPet && pet.outgoingState}
 		<img
 			class="pet-layer pet-layer--out"
 			src={petSrcFor(outgoingPet)}
 			alt=""
 			width="256"
 			height="256"
-			style:opacity={1 - mix}
+			style:opacity={1 - pet.mix}
 		/>
 	{/if}
 	<img
@@ -75,8 +63,11 @@
 		alt=""
 		width="256"
 		height="256"
-		style:opacity={outgoingState ? mix : 1}
+		style:opacity={pet.outgoingState ? pet.mix : 1}
 	/>
+	{#if showHypeBar && hypeThresholds}
+		<OverlayHypeBar state={pet.displayState} score={hypeScore} thresholds={hypeThresholds} />
+	{/if}
 </div>
 
 <style>

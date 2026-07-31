@@ -66,12 +66,13 @@ interface HypeStatePayload {
 
 ## Query Params (planned)
 
-| Param     | Values                 | Default     | Notes                          |
-| --------- | ---------------------- | ----------- | ------------------------------ |
-| `pos`     | tl, tr, bl, br, center | bl          | Sprite anchor                  |
-| `scale`   | 0.5 – 3.0              | 1.0         | Sprite scale                   |
-| `caption` | true, false            | false       | Show sentiment summary caption |
-| `bg`      | hex (no #)             | transparent | For non-OBS preview use        |
+| Param     | Values                 | Default        | Notes                          |
+| --------- | ---------------------- | -------------- | ------------------------------ |
+| `pos`     | tl, tr, bl, br, center | bl             | Sprite anchor                  |
+| `scale`   | 0.5 – 3.0              | 1.0            | Sprite scale                   |
+| `bar`     | 1, 0                   | studio setting | 8-bit hype bar below the pet   |
+| `caption` | true, false            | false          | Show sentiment summary caption |
+| `bg`      | hex (no #)             | transparent    | For non-OBS preview use        |
 
 ## Security
 

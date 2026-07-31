@@ -164,6 +164,8 @@ export function parseStudioConfig(body: unknown): ParseStudioConfigResult {
 	const scale = readFiniteNumber(body.overlay.scale);
 	const opacity = readFiniteNumber(body.overlay.opacity);
 	if (scale === null || opacity === null) return { ok: false, error: 'Invalid overlay' };
+	// Older stored configs predate hypeBar — default to on.
+	const hypeBar = typeof body.overlay.hypeBar === 'boolean' ? body.overlay.hypeBar : true;
 
 	const featuresSection = body.features;
 	const readBool = (key: string): boolean | null =>
@@ -187,7 +189,7 @@ export function parseStudioConfig(body: unknown): ParseStudioConfigResult {
 			windowSeconds,
 			roleWeights: roleWeights as StudioConfig['roleWeights'],
 			eventWeights: eventWeights as StudioConfig['eventWeights'],
-			overlay: { corner, scale, opacity },
+			overlay: { corner, scale, opacity, hypeBar },
 			features: features as StudioConfig['features']
 		}
 	};

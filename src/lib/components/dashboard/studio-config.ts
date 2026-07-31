@@ -57,6 +57,8 @@ export interface StudioConfig {
 		corner: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
 		scale: number;
 		opacity: number;
+		/** 8-bit hype level + status bar below the pet. */
+		hypeBar: boolean;
 	};
 	features: {
 		soundAlerts: boolean;
@@ -131,7 +133,8 @@ export function createDefaultConfig(): StudioConfig {
 		overlay: {
 			corner: 'bottom-right',
 			scale: 100,
-			opacity: 100
+			opacity: 100,
+			hypeBar: true
 		},
 		features: {
 			soundAlerts: true,

@@ -23,7 +23,7 @@ describe('overlay session', () => {
 			score: 0,
 			live: false,
 			preview: true,
-			placement: { corner: 'bottom-right', scale: 100, opacity: 100 }
+			placement: { corner: 'bottom-right', scale: 100, opacity: 100, hypeBar: true }
 		});
 		expect(payload.pets.idle.defaultSrc).toBe('/pets/idle.webp');
 	});

@@ -27,7 +27,12 @@ export function resolvePetSrc(state: HypeState, pets: Record<HypeState, PetSlot>
 
 export function resolveOverlayPlacement(config: StudioConfig | null): OverlayPlacement {
 	const overlay = (config ?? createDefaultConfig()).overlay;
-	return { corner: overlay.corner, scale: overlay.scale, opacity: overlay.opacity };
+	return {
+		corner: overlay.corner,
+		scale: overlay.scale,
+		opacity: overlay.opacity,
+		hypeBar: overlay.hypeBar
+	};
 }
 
 export function parseOverlayParamsWithDefaults(
@@ -41,6 +46,7 @@ export function parseOverlayParamsWithDefaults(
 		pos: search.has('pos') ? parsed.pos : cornerToPos(placement.corner),
 		scale: search.has('scale') ? parsed.scale : placement.scale / 100,
 		opacity: search.has('opacity') ? parsed.opacity : placement.opacity / 100,
-		bg: parsed.bg
+		bg: parsed.bg,
+		bar: search.has('bar') ? parsed.bar : placement.hypeBar
 	};
 }

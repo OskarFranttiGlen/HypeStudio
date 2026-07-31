@@ -47,6 +47,7 @@ If OAuth fails in the room, skip to step 4 and use `/admin` (deterministic fallb
 3. Click **Simulate** for each state: **idle → active → hyped → feral**
 
 Watch the **second window overlay** and **Dashboard → Overview** update together.
+The **8-bit hype bar** under the pet fills as score climbs toward feral (toggle in Settings → Overlay, or `?bar=0` per source).
 
 **Say:** “Admin simulate writes `hype_states` with a 120s hold pin so judges see transitions without live chat. Same path Realtime uses for production ingest.”
 

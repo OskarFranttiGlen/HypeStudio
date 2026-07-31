@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildOverlayUrl, cornerToPos, parseOverlayParams, posToCornerStyle } from './params';
+import {
+	buildOverlayUrl,
+	cornerToPos,
+	parseOverlayParams,
+	posToCornerStyle,
+	posToPetTransform
+} from './params';
 
 describe('overlay params', () => {
 	it('parses position, scale, and opacity with defaults', () => {
@@ -7,7 +13,8 @@ describe('overlay params', () => {
 			pos: 'br',
 			scale: 1,
 			opacity: 1,
-			bg: null
+			bg: null,
+			bar: null
 		});
 
 		expect(
@@ -16,8 +23,16 @@ describe('overlay params', () => {
 			pos: 'tl',
 			scale: 1.5,
 			opacity: 0.8,
-			bg: '#00ff00'
+			bg: '#00ff00',
+			bar: null
 		});
+	});
+
+	it('parses the hype bar toggle override', () => {
+		expect(parseOverlayParams(new URLSearchParams('bar=0')).bar).toBe(false);
+		expect(parseOverlayParams(new URLSearchParams('bar=1')).bar).toBe(true);
+		expect(parseOverlayParams(new URLSearchParams('bar=yes')).bar).toBeNull();
+		expect(parseOverlayParams(new URLSearchParams()).bar).toBeNull();
 	});
 
 	it('maps studio corner to OBS position and CSS anchors', () => {
@@ -41,10 +56,11 @@ describe('overlay params', () => {
 			buildOverlayUrl('http://localhost:5173', '00000000-0000-4000-8000-000000000001', {
 				corner: 'bottom-right',
 				scale: 120,
-				opacity: 90
+				opacity: 90,
+				hypeBar: true
 			})
 		).toBe(
-			'http://localhost:5173/overlay/00000000-0000-4000-8000-000000000001?pos=br&scale=1.2&opacity=0.9'
+			'http://localhost:5173/overlay/00000000-0000-4000-8000-000000000001?pos=br&scale=1.2&opacity=0.9&bar=1'
 		);
 	});
 
@@ -53,13 +69,15 @@ describe('overlay params', () => {
 			pos: 'br',
 			scale: 3,
 			opacity: 0.1,
-			bg: null
+			bg: null,
+			bar: null
 		});
 		expect(parseOverlayParams(new URLSearchParams('scale=abc&opacity=xyz'))).toEqual({
 			pos: 'br',
 			scale: 1,
 			opacity: 1,
-			bg: null
+			bg: null,
+			bar: null
 		});
 	});
 
@@ -80,15 +98,25 @@ describe('overlay params', () => {
 		});
 	});
 
+	it('lifts bottom-anchored pets only when the hype bar is on', () => {
+		const lift = 'translateY(calc(-48px * var(--overlay-scale, 1)))';
+		expect(posToPetTransform('br', true)).toBe(lift);
+		expect(posToPetTransform('bl', true)).toBe(lift);
+		expect(posToPetTransform('tr', true)).toBe('none');
+		expect(posToPetTransform('br', false)).toBe('none');
+		expect(posToPetTransform('center', true)).toBe('translate(-50%, -50%)');
+	});
+
 	it('strips trailing slash from base URL', () => {
 		expect(
 			buildOverlayUrl('https://hypestudio.app/', '00000000-0000-4000-8000-000000000001', {
 				corner: 'top-left',
 				scale: 100,
-				opacity: 100
+				opacity: 100,
+				hypeBar: false
 			})
 		).toBe(
-			'https://hypestudio.app/overlay/00000000-0000-4000-8000-000000000001?pos=tl&scale=1&opacity=1'
+			'https://hypestudio.app/overlay/00000000-0000-4000-8000-000000000001?pos=tl&scale=1&opacity=1&bar=0'
 		);
 	});
 });
