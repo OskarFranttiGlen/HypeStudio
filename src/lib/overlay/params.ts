@@ -7,8 +7,6 @@ export interface OverlayParams {
 	scale: number;
 	opacity: number;
 	bg: string | null;
-	/** Hype bar override: null = fall back to studio placement setting. */
-	bar: boolean | null;
 }
 
 export interface OverlayPlacement {
@@ -32,10 +30,7 @@ export function parseOverlayParams(search: URLSearchParams): OverlayParams {
 	const rawBg = search.get('bg');
 	const bg = rawBg && /^[0-9a-fA-F]{6}$/.test(rawBg) ? `#${rawBg}` : null;
 
-	const rawBar = search.get('bar');
-	const bar = rawBar === '1' ? true : rawBar === '0' ? false : null;
-
-	return { pos, scale, opacity, bg, bar };
+	return { pos, scale, opacity, bg };
 }
 
 export function cornerToPos(corner: OverlayCorner): OverlayPos {
@@ -101,8 +96,7 @@ export function buildOverlayUrl(
 	const params = new URLSearchParams({
 		pos: cornerToPos(placement.corner),
 		scale: String(Number((placement.scale / 100).toFixed(2))),
-		opacity: String(Number((placement.opacity / 100).toFixed(2))),
-		bar: placement.hypeBar ? '1' : '0'
+		opacity: String(Number((placement.opacity / 100).toFixed(2)))
 	});
 	return `${origin}/overlay/${userId}?${params.toString()}`;
 }

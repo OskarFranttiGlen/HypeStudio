@@ -61,7 +61,9 @@
 			onclick={() => patchOverlay('hypeBar', !studio.config.overlay.hypeBar)}
 		></button>
 	</div>
-	<p class="dash-muted">Retro level + status bar below the pet. Override per source with ?bar=0.</p>
+	<p class="dash-muted">
+		Save updates your existing OBS overlay within about 5 seconds—no URL change needed.
+	</p>
 	<div class="dash-actions">
 		<button type="button" class="primary" onclick={() => void flashSaved()}>Save</button>
 	</div>

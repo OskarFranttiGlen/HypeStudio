@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { SupabaseClient } from '@supabase/supabase-js';
+	import { untrack } from 'svelte';
 	import type { OverlayHypeSubscription } from '$lib/overlay/realtime';
 	import { startDashboardLiveSync } from '../dashboard-sync.svelte';
 	import type { DashboardHypeSyncOptions, LiveHypeStore } from '../live-hype';
@@ -31,14 +32,14 @@
 
 	startDashboardLiveSync({
 		supabase: {} as SupabaseClient,
-		store,
+		store: untrack(() => store),
 		authBypass: () => authBypass,
 		overlayUserId: () => overlayUserId,
 		activeSessionId: () => activeSessionId,
 		shellReady: () => shellReady,
 		initialHypeState: () => initialHypeState,
-		refreshSessions,
-		realtime,
-		poll
+		refreshSessions: () => refreshSessions(),
+		realtime: (options) => realtime(options),
+		poll: (options) => poll(options)
 	});
 </script>

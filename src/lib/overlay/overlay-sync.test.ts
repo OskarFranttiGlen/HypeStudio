@@ -56,6 +56,32 @@ describe('overlay sync', () => {
 		handle.stop();
 	});
 
+	it('applies hype bar setting changes from the existing overlay poll', async () => {
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const onPlacementChange = vi.fn();
+		const fetchState = vi.fn().mockResolvedValue({
+			...basePayload,
+			preview: false,
+			placement: { ...basePayload.placement, hypeBar: false }
+		});
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: { ...basePayload, preview: false },
+			fetchState,
+			supabase: { removeChannel: vi.fn() } as never,
+			callbacks: { onUpdate: vi.fn(), onPlacementChange }
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(onPlacementChange).toHaveBeenCalledWith({
+			...basePayload.placement,
+			hypeBar: false
+		});
+
+		handle.stop();
+	});
+
 	it('re-subscribes when poll discovers a new session id', async () => {
 		const basePayload = defaultOverlayPayload(TEST_USER_ID);
 		const sessionA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

@@ -46,7 +46,6 @@ export function parseOverlayParamsWithDefaults(
 		pos: search.has('pos') ? parsed.pos : cornerToPos(placement.corner),
 		scale: search.has('scale') ? parsed.scale : placement.scale / 100,
 		opacity: search.has('opacity') ? parsed.opacity : placement.opacity / 100,
-		bg: parsed.bg,
-		bar: search.has('bar') ? parsed.bar : placement.hypeBar
+		bg: parsed.bg
 	};
 }

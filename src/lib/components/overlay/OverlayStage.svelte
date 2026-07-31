@@ -17,7 +17,7 @@
 	let { userId, initial }: Props = $props();
 
 	const params = $derived(parseOverlayParamsWithDefaults(page.url.searchParams, initial.placement));
-	const showHypeBar = $derived(params.bar ?? initial.placement.hypeBar);
+	let showHypeBar = $state(false);
 	const hypeThresholds = $derived(
 		initial.decay?.thresholds ?? defaultOverlayDecayConfig().thresholds
 	);
@@ -29,6 +29,7 @@
 	const debug = $derived(page.url.searchParams.has('debug'));
 
 	onMount(() => {
+		showHypeBar = initial.placement.hypeBar;
 		hypeState = initial.state;
 		hypeScore = initial.score;
 		lastUpdateAt = new Date().toISOString();
@@ -48,6 +49,9 @@
 					hypeState = state;
 					hypeScore = score;
 					lastUpdateAt = new Date().toISOString();
+				},
+				onPlacementChange: (placement) => {
+					showHypeBar = placement.hypeBar;
 				}
 			}
 		});

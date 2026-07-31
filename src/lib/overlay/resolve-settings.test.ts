@@ -60,8 +60,7 @@ describe('parseOverlayParamsWithDefaults', () => {
 			pos: 'tl',
 			scale: 1.2,
 			opacity: 0.8,
-			bg: null,
-			bar: false
+			bg: null
 		});
 	});
 
@@ -75,8 +74,7 @@ describe('parseOverlayParamsWithDefaults', () => {
 			pos: 'br',
 			scale: 2,
 			opacity: 0.5,
-			bg: null,
-			bar: true
+			bg: null
 		});
 	});
 
@@ -85,8 +83,7 @@ describe('parseOverlayParamsWithDefaults', () => {
 			pos: 'br',
 			scale: 1,
 			opacity: 1,
-			bg: null,
-			bar: null
+			bg: null
 		});
 	});
 });

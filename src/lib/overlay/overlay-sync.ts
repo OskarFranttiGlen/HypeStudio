@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { HypeState } from '$lib/components/dashboard/studio-config';
+import type { OverlayPlacement } from '$lib/overlay/params';
 import {
 	OVERLAY_BROADCAST_CHANNEL,
 	defaultOverlayDecayConfig,
@@ -22,6 +23,7 @@ import {
 
 export interface OverlaySyncCallbacks {
 	onUpdate: (state: HypeState, score: number) => void;
+	onPlacementChange?: (placement: OverlayPlacement) => void;
 }
 
 export interface OverlaySyncOptions {
@@ -137,6 +139,7 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 
 	const applyPayload = (payload: OverlayStatePayload): void => {
 		if (payload.preview) return;
+		options.callbacks.onPlacementChange?.(payload.placement);
 		const updatedAtMs = payload.updatedAt ? Date.parse(payload.updatedAt) : NaN;
 		setAuthority(
 			payload.score,

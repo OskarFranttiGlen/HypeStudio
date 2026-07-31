@@ -13,8 +13,7 @@ describe('overlay params', () => {
 			pos: 'br',
 			scale: 1,
 			opacity: 1,
-			bg: null,
-			bar: null
+			bg: null
 		});
 
 		expect(
@@ -23,16 +22,17 @@ describe('overlay params', () => {
 			pos: 'tl',
 			scale: 1.5,
 			opacity: 0.8,
-			bg: '#00ff00',
-			bar: null
+			bg: '#00ff00'
 		});
 	});
 
-	it('parses the hype bar toggle override', () => {
-		expect(parseOverlayParams(new URLSearchParams('bar=0')).bar).toBe(false);
-		expect(parseOverlayParams(new URLSearchParams('bar=1')).bar).toBe(true);
-		expect(parseOverlayParams(new URLSearchParams('bar=yes')).bar).toBeNull();
-		expect(parseOverlayParams(new URLSearchParams()).bar).toBeNull();
+	it('ignores legacy bar query params so studio settings stay authoritative', () => {
+		expect(parseOverlayParams(new URLSearchParams('bar=0'))).toEqual({
+			pos: 'br',
+			scale: 1,
+			opacity: 1,
+			bg: null
+		});
 	});
 
 	it('maps studio corner to OBS position and CSS anchors', () => {
@@ -60,7 +60,7 @@ describe('overlay params', () => {
 				hypeBar: true
 			})
 		).toBe(
-			'http://localhost:5173/overlay/00000000-0000-4000-8000-000000000001?pos=br&scale=1.2&opacity=0.9&bar=1'
+			'http://localhost:5173/overlay/00000000-0000-4000-8000-000000000001?pos=br&scale=1.2&opacity=0.9'
 		);
 	});
 
@@ -69,15 +69,13 @@ describe('overlay params', () => {
 			pos: 'br',
 			scale: 3,
 			opacity: 0.1,
-			bg: null,
-			bar: null
+			bg: null
 		});
 		expect(parseOverlayParams(new URLSearchParams('scale=abc&opacity=xyz'))).toEqual({
 			pos: 'br',
 			scale: 1,
 			opacity: 1,
-			bg: null,
-			bar: null
+			bg: null
 		});
 	});
 
@@ -116,7 +114,7 @@ describe('overlay params', () => {
 				hypeBar: false
 			})
 		).toBe(
-			'https://hypestudio.app/overlay/00000000-0000-4000-8000-000000000001?pos=tl&scale=1&opacity=1&bar=0'
+			'https://hypestudio.app/overlay/00000000-0000-4000-8000-000000000001?pos=tl&scale=1&opacity=1'
 		);
 	});
 });
