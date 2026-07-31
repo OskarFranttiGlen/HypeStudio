@@ -13,12 +13,11 @@
 		setOverlayOwnerId,
 		studio
 	} from '$lib/components/dashboard/studio-store.svelte';
-	import { wireDashboardOverlaySync } from '$lib/dashboard/dashboard-overlay-sync';
 	import {
 		wireDashboardShellLoad,
 		wireDashboardVisibilityRefresh
 	} from '$lib/dashboard/dashboard-shell-effects';
-	import { wireSentimentMetricsRefresh } from '$lib/dashboard/wire-sentiment-metrics-refresh';
+	import { wireDashboardLiveSync } from '$lib/dashboard/wire-dashboard-live-sync';
 	import '$lib/components/dashboard/dashboard.css';
 	import { invalidate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
@@ -54,27 +53,13 @@
 
 	$effect(() => {
 		if (authBypass || !overlayUserId) return;
-
-		const sentimentRefresh = wireSentimentMetricsRefresh({
-			applyLive: applyLiveHypeFromPoll,
-			invalidate: (key) => void invalidate(key)
-		});
-
-		const stopSync = wireDashboardOverlaySync({
+		return wireDashboardLiveSync({
 			userId: overlayUserId,
 			activeSessionId,
 			supabase: supabaseBrowser,
-			applyLive: sentimentRefresh.applyLive,
-			onSessionChange: () => {
-				void invalidate('dashboard:session');
-				void invalidate('dashboard:metrics');
-			}
+			applyLive: applyLiveHypeFromPoll,
+			invalidate: (key) => void invalidate(key)
 		});
-
-		return () => {
-			stopSync();
-			sentimentRefresh.stop();
-		};
 	});
 
 	$effect(() => {

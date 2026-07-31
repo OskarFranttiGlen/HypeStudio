@@ -19,8 +19,9 @@ export function wireSentimentMetricsRefresh(deps: WireSentimentMetricsRefreshDep
 
 	const applyLive = (state: HypeState, score: number): void => {
 		deps.applyLive(state, score);
-		if (shouldScheduleSentimentRefresh(lastHypeState, state)) {
-			cancelRefresh?.();
+		// Schedule once per spike entry; don't reset on soft-decay fluctuations
+		// so the first refresh always fires after the delay.
+		if (shouldScheduleSentimentRefresh(lastHypeState, state) && !cancelRefresh) {
 			cancelRefresh = scheduleSentimentMetricsRefresh(deps.invalidate);
 		}
 		lastHypeState = state;

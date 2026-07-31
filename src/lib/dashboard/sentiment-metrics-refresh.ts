@@ -1,10 +1,10 @@
 import type { HypeState } from '$lib/components/dashboard/studio-config';
+import { isSpikeHypeState } from '$lib/hype-engine/spike-state';
 
-const DEFAULT_SENTIMENT_REFRESH_MS = 3_000;
+export { isSpikeHypeState };
 
-export function isSpikeHypeState(state: HypeState): boolean {
-	return state === 'hyped' || state === 'feral';
-}
+/** Refresh delays (ms) after a spike transition — covers Gemini p50..p99 latency. */
+const REFRESH_DELAYS_MS = [3_000, 7_000, 12_000];
 
 /** True when live hype enters a spike tier (hyped/feral), including hyped → feral. */
 export function shouldScheduleSentimentRefresh(
@@ -14,14 +14,28 @@ export function shouldScheduleSentimentRefresh(
 	return isSpikeHypeState(next) && previous !== next;
 }
 
-/** Refresh SSR metrics after Gemini has time to write sentiment_summaries. */
+/**
+ * Retry-refresh SSR metrics so Chat insights appear even when Gemini is slow.
+ * Fires at 3s, 7s, 12s after a spike transition; stops early when cancelled.
+ */
 export function scheduleSentimentMetricsRefresh(
 	invalidate: (key: string) => void,
-	options?: { delayMs?: number }
+	options?: { delaysMs?: readonly number[] }
 ): () => void {
-	const delayMs = options?.delayMs ?? DEFAULT_SENTIMENT_REFRESH_MS;
-	const timer = setTimeout(() => {
-		void invalidate('dashboard:metrics');
-	}, delayMs);
-	return () => clearTimeout(timer);
+	const delays = options?.delaysMs ?? REFRESH_DELAYS_MS;
+	const timers: ReturnType<typeof setTimeout>[] = [];
+	let cancelled = false;
+
+	for (const delay of delays) {
+		timers.push(
+			setTimeout(() => {
+				if (!cancelled) void invalidate('dashboard:metrics');
+			}, delay)
+		);
+	}
+
+	return () => {
+		cancelled = true;
+		for (const timer of timers) clearTimeout(timer);
+	};
 }

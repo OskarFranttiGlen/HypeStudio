@@ -26,19 +26,36 @@ describe('sentiment metrics refresh', () => {
 		expect(shouldScheduleSentimentRefresh('hyped', 'active')).toBe(false);
 	});
 
-	it('invalidates dashboard metrics after the delay', () => {
+	it('fires retry invalidates at 3s, 7s, 12s to cover Gemini p99', () => {
 		vi.useFakeTimers();
 		const invalidate = vi.fn();
-		const cancel = scheduleSentimentMetricsRefresh(invalidate, { delayMs: 3000 });
+		const cancel = scheduleSentimentMetricsRefresh(invalidate);
 
-		expect(invalidate).not.toHaveBeenCalled();
 		vi.advanceTimersByTime(2999);
 		expect(invalidate).not.toHaveBeenCalled();
 		vi.advanceTimersByTime(1);
-		expect(invalidate).toHaveBeenCalledWith('dashboard:metrics');
+		expect(invalidate).toHaveBeenCalledTimes(1);
+
+		vi.advanceTimersByTime(4000);
+		expect(invalidate).toHaveBeenCalledTimes(2);
+
+		vi.advanceTimersByTime(5000);
+		expect(invalidate).toHaveBeenCalledTimes(3);
 
 		cancel();
+		vi.advanceTimersByTime(60_000);
+		expect(invalidate).toHaveBeenCalledTimes(3);
+		vi.useRealTimers();
+	});
+
+	it('cancel stops pending retries', () => {
+		vi.useFakeTimers();
+		const invalidate = vi.fn();
+		const cancel = scheduleSentimentMetricsRefresh(invalidate);
+
 		vi.advanceTimersByTime(3000);
+		cancel();
+		vi.advanceTimersByTime(60_000);
 		expect(invalidate).toHaveBeenCalledTimes(1);
 		vi.useRealTimers();
 	});

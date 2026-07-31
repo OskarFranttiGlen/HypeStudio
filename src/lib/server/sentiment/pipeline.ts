@@ -2,6 +2,7 @@ import { env } from '$env/dynamic/private';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, HypeState } from '$lib/database.types';
 import { resolveAuthorRole } from '$lib/hype-engine/score';
+import { isSpikeHypeState } from '$lib/hype-engine/spike-state';
 import { analyzeSentiment as defaultAnalyzeSentiment } from '$lib/server/gemini/client';
 import type { SentimentAnalysis, SentimentInput } from '$lib/server/gemini/types';
 import {
@@ -36,10 +37,6 @@ export type SentimentPipelineResult =
 	| 'empty_messages'
 	| 'budget_exceeded'
 	| 'invalid_state';
-
-function isHypeSpikeState(state: HypeState): boolean {
-	return state === 'hyped' || state === 'feral';
-}
 
 async function readDailySpendUsd(admin: SupabaseClient<Database>, now: Date): Promise<number> {
 	const { data } = await admin
@@ -121,7 +118,7 @@ export async function runSentimentPipeline(
 	const analyze = options.analyzeSentiment ?? defaultAnalyzeSentiment;
 	const env = options.env ?? { dailyBudgetUsd: 5, circuitBreakerUsd: 20 };
 
-	if (!isHypeSpikeState(options.state)) {
+	if (!isSpikeHypeState(options.state)) {
 		return 'invalid_state';
 	}
 

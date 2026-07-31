@@ -51,17 +51,20 @@ describe('parseGeminiSentimentJson', () => {
 		});
 	});
 
-	it('returns error when suggested_action is missing', () => {
-		expect(
-			parseGeminiSentimentJson(
-				JSON.stringify({
-					summary: 'x',
-					sentiment: 'neutral',
-					topics: ['a'],
-					confidence: 0.5
-				})
-			)
-		).toMatchObject({ ok: false, error: 'invalid_shape' });
+	it('parses with null suggested_action when the field is missing', () => {
+		const result = parseGeminiSentimentJson(
+			JSON.stringify({
+				summary: 'x',
+				sentiment: 'neutral',
+				topics: ['a'],
+				confidence: 0.5
+			})
+		);
+
+		expect(result.ok).toBe(true);
+		if (result.ok) {
+			expect(result.suggested_action).toBeNull();
+		}
 	});
 
 	it('returns error for invalid sentiment label', () => {
