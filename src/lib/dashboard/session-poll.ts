@@ -1,9 +1,11 @@
 import { HYPE_STATES, type HypeState } from '$lib/components/dashboard/studio-config';
+import {
+	persistLastHype as persistLastHypeSnapshot,
+	readLastHype as readLastHypeSnapshot
+} from '$lib/overlay/last-hype';
 
 /** Demo sync cadence — same interval the OBS overlay uses as backup. */
 export const DASHBOARD_SESSION_POLL_MS = 5_000;
-
-const LAST_HYPE_STORAGE_PREFIX = 'hype-studio:last-hype:';
 
 export interface OverlayPollPayload {
 	state: HypeState;
@@ -34,23 +36,23 @@ export function sessionMismatch(current: string | null, discovered: string | nul
 
 /** Survive tab switches so remount can paint last known score before the first poll. */
 export function persistLastHype(userId: string, payload: OverlayPollPayload): void {
-	if (typeof sessionStorage === 'undefined') return;
-	try {
-		sessionStorage.setItem(`${LAST_HYPE_STORAGE_PREFIX}${userId}`, JSON.stringify(payload));
-	} catch {
-		/* private mode / quota */
-	}
+	persistLastHypeSnapshot(userId, {
+		state: payload.state,
+		score: payload.score,
+		sessionId: payload.sessionId,
+		updatedAt: null,
+		simulatedUntil: null
+	});
 }
 
 export function readLastHype(userId: string): OverlayPollPayload | null {
-	if (typeof sessionStorage === 'undefined') return null;
-	try {
-		const raw = sessionStorage.getItem(`${LAST_HYPE_STORAGE_PREFIX}${userId}`);
-		if (!raw) return null;
-		return parseOverlayPollPayload(JSON.parse(raw) as unknown);
-	} catch {
-		return null;
-	}
+	const snapshot = readLastHypeSnapshot(userId);
+	if (!snapshot) return null;
+	return {
+		state: snapshot.state,
+		score: snapshot.score,
+		sessionId: snapshot.sessionId
+	};
 }
 
 export interface DashboardSessionPollOptions {

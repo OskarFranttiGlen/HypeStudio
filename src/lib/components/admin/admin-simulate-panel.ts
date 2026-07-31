@@ -56,7 +56,21 @@ export async function postSimulateHype(
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ authUserId, state })
 	});
-	return (await response.json()) as SimulateHypeResult;
+	let payload: SimulateHypeResult;
+	try {
+		payload = (await response.json()) as SimulateHypeResult;
+	} catch {
+		return { ok: false, error: 'request_failed' };
+	}
+	if (!response.ok) {
+		return {
+			ok: false,
+			error: payload.error ?? 'request_failed',
+			...(payload.step ? { step: payload.step } : {}),
+			...(payload.detail ? { detail: payload.detail } : {})
+		};
+	}
+	return payload;
 }
 
 export interface SimulateChatResult {
@@ -77,10 +91,30 @@ export async function postSimulateChat(
 	scenario: string,
 	count?: number
 ): Promise<SimulateChatResult> {
+	const body: { authUserId: string; scenario: string; count?: number } = {
+		authUserId,
+		scenario
+	};
+	if (count !== undefined && count > 0) body.count = count;
+
 	const response = await fetch('/api/admin/simulate-chat', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ authUserId, scenario, count })
+		body: JSON.stringify(body)
 	});
-	return (await response.json()) as SimulateChatResult;
+	let payload: SimulateChatResult;
+	try {
+		payload = (await response.json()) as SimulateChatResult;
+	} catch {
+		return { ok: false, error: 'request_failed' };
+	}
+	if (!response.ok) {
+		return {
+			ok: false,
+			error: payload.error ?? 'request_failed',
+			...(payload.step ? { step: payload.step } : {}),
+			...(payload.detail ? { detail: payload.detail } : {})
+		};
+	}
+	return payload;
 }

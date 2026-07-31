@@ -342,4 +342,139 @@ describe('overlay sync', () => {
 		expect(channel).not.toHaveBeenCalled();
 		handle.stop();
 	});
+
+	it('ignores preview/error fallback payloads', async () => {
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const onUpdate = vi.fn();
+		const fetchState = vi.fn().mockResolvedValue({
+			...basePayload,
+			preview: true,
+			state: 'idle',
+			score: 0
+		});
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: {
+				...basePayload,
+				preview: false,
+				sessionId: null,
+				state: 'hyped',
+				score: 90,
+				updatedAt: '2026-01-01T00:00:00.000Z'
+			},
+			fetchState,
+			supabase: { removeChannel: vi.fn() } as never,
+			callbacks: { onUpdate }
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(onUpdate).toHaveBeenLastCalledWith('hyped', 90);
+		handle.stop();
+	});
+
+	it('ignores stale samples with older updatedAt', async () => {
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const onUpdate = vi.fn();
+		const fetchState = vi
+			.fn()
+			.mockResolvedValueOnce({
+				...basePayload,
+				preview: false,
+				live: true,
+				sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+				state: 'feral' as const,
+				score: 200,
+				updatedAt: '2026-01-01T00:00:20.000Z'
+			})
+			.mockResolvedValueOnce({
+				...basePayload,
+				preview: false,
+				live: true,
+				sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+				state: 'idle' as const,
+				score: 0,
+				updatedAt: '2026-01-01T00:00:10.000Z'
+			});
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: { ...basePayload, preview: false, sessionId: null },
+			fetchState,
+			supabase: mockSupabaseSubscription().supabase,
+			callbacks: { onUpdate }
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(onUpdate).toHaveBeenLastCalledWith('feral', 200);
+
+		await vi.advanceTimersByTimeAsync(OVERLAY_SYNC_POLL_MS);
+		expect(onUpdate).toHaveBeenLastCalledWith('feral', 200);
+
+		handle.stop();
+	});
+
+	it('does not apply polls that resolve after stop', async () => {
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const onUpdate = vi.fn();
+		let resolveFetch!: (value: ReturnType<typeof defaultOverlayPayload>) => void;
+		const latePayload = {
+			...basePayload,
+			preview: false,
+			state: 'feral' as const,
+			score: 200,
+			updatedAt: '2026-01-01T00:00:30.000Z'
+		};
+		const fetchState = vi.fn(
+			() =>
+				new Promise<ReturnType<typeof defaultOverlayPayload>>((resolve) => {
+					resolveFetch = resolve;
+				})
+		);
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: {
+				...basePayload,
+				preview: false,
+				sessionId: null,
+				state: 'idle',
+				score: 0
+			},
+			fetchState,
+			supabase: { removeChannel: vi.fn() } as never,
+			callbacks: { onUpdate }
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		handle.stop();
+		resolveFetch(latePayload);
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(onUpdate).not.toHaveBeenCalledWith('feral', 200);
+	});
+
+	it('notifies onDecayChange from poll payloads', async () => {
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const onDecayChange = vi.fn();
+		const nextDecay = { windowSeconds: 45, thresholds: { t1: 10, t2: 40, t3: 120 } };
+		const fetchState = vi.fn().mockResolvedValue({
+			...basePayload,
+			preview: false,
+			decay: nextDecay,
+			updatedAt: '2026-01-01T00:00:05.000Z'
+		});
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: { ...basePayload, preview: false, sessionId: null },
+			fetchState,
+			supabase: { removeChannel: vi.fn() } as never,
+			callbacks: { onUpdate: vi.fn(), onDecayChange }
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(onDecayChange).toHaveBeenCalledWith(nextDecay);
+		handle.stop();
+	});
 });

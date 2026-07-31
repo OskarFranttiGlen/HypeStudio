@@ -4,9 +4,11 @@ import { bootstrapSimSession } from './admin-simulate-hype';
 import { recomputeSessionHype } from './hype-recompute';
 import {
 	generateMockChatBatch,
+	scenarioDefaultCount,
 	type MockChatScenario,
 	type MockChatSender
 } from './admin-mock-chat';
+import { databasePermissionHint, isDatabasePermissionError } from './database-permission';
 
 export interface SimulateChatInput {
 	authUserId: string;
@@ -28,7 +30,7 @@ export type SimulateChatResult =
 	| {
 			ok: false;
 			error: 'invalid_scenario' | 'database_permission_denied' | 'bootstrap_failed';
-			step?: 'channel' | 'session';
+			step?: 'channel' | 'session' | 'messages' | 'users' | 'hype_state';
 			detail?: string;
 	  };
 
@@ -45,6 +47,26 @@ function userRowFromSender(sender: MockChatSender, lastSeenAt: string) {
 		is_verified: sender.is_verified ?? false,
 		...(sender.account_created_at ? { account_created_at: sender.account_created_at } : {}),
 		last_seen_at: lastSeenAt
+	};
+}
+
+function dbFailure(
+	step: 'messages' | 'users' | 'hype_state',
+	error: { message: string; code?: string } | null | undefined
+): Extract<SimulateChatResult, { ok: false }> {
+	if (isDatabasePermissionError(error)) {
+		return {
+			ok: false,
+			error: 'database_permission_denied',
+			step,
+			detail: databasePermissionHint()
+		};
+	}
+	return {
+		ok: false,
+		error: 'bootstrap_failed',
+		step,
+		...(error?.message ? { detail: error.message } : {})
 	};
 }
 
@@ -75,13 +97,15 @@ export async function simulateChatForUser(
 	}
 
 	const now = new Date();
-	const batch = generateMockChatBatch(input.scenario, boot.channelId, now, input.count);
+	const count = input.count ?? scenarioDefaultCount(input.scenario);
+	const batch = generateMockChatBatch(input.scenario, boot.channelId, now, count);
 
-	// Clear any pinned simulate hold so recompute is free to update hype_states.
-	await admin
+	const { error: holdError } = await admin
 		.from('hype_states')
 		.update({ simulated_until: null })
 		.eq('session_id', boot.sessionId);
+
+	if (holdError) return dbFailure('hype_state', holdError);
 
 	const uniqueSenders = new Map<number, MockChatSender>();
 	for (const message of batch) uniqueSenders.set(message.sender.user_id, message.sender);
@@ -90,7 +114,10 @@ export async function simulateChatForUser(
 		const userRows = [...uniqueSenders.values()].map((sender) =>
 			userRowFromSender(sender, now.toISOString())
 		);
-		await admin.from('users').upsert(userRows, { onConflict: 'kick_user_id' });
+		const { error: userError } = await admin
+			.from('users')
+			.upsert(userRows, { onConflict: 'kick_user_id' });
+		if (userError) return dbFailure('users', userError);
 	}
 
 	const messageRows = batch.map((message) => ({
@@ -103,7 +130,8 @@ export async function simulateChatForUser(
 	}));
 
 	if (messageRows.length > 0) {
-		await admin.from('messages').insert(messageRows);
+		const { error: messageError } = await admin.from('messages').insert(messageRows);
+		if (messageError) return dbFailure('messages', messageError);
 	}
 
 	const hype = await recomputeSessionHype(admin, boot.sessionId, now);

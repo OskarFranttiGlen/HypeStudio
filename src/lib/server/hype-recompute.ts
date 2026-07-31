@@ -117,6 +117,7 @@ export async function recomputeSessionHype(
 		.eq('session_id', sessionId)
 		.maybeSingle();
 
+	const hadSimulateHold = Boolean(pinnedRow?.simulated_until);
 	if (pinnedRow?.simulated_until) {
 		const holdUntil = Date.parse(pinnedRow.simulated_until);
 		if (Number.isFinite(holdUntil) && holdUntil > now.getTime()) {
@@ -154,11 +155,13 @@ export async function recomputeSessionHype(
 	const changed =
 		previousState !== state || previousScore === null || Math.abs(previousScore - score) >= 0.01;
 
-	if (changed) {
+	// Clear expired simulate holds even when score/state did not change.
+	if (changed || hadSimulateHold) {
 		await admin.from('hype_states').upsert({
 			session_id: sessionId,
 			state,
 			score,
+			simulated_until: null,
 			...(spike ? { last_spike_at: now.toISOString() } : {}),
 			updated_at: now.toISOString()
 		});

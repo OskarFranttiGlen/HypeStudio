@@ -5,6 +5,7 @@ import {
 	flashSaved,
 	patchConfig,
 	resetConfig,
+	setHasLiveSession,
 	setOverlayOwnerId,
 	setSessionScore,
 	setSessionVibe,
@@ -159,7 +160,21 @@ describe('studio store', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('setOverlayOwnerId publishes via BroadcastChannel', async () => {
+	it('setOverlayOwnerId does not publish stale idle state on mount', async () => {
+		const postMessage = vi.fn();
+		vi.stubGlobal(
+			'BroadcastChannel',
+			class {
+				postMessage = postMessage;
+			}
+		);
+		setOverlayOwnerId('user-1');
+		await Promise.resolve();
+		expect(postMessage).not.toHaveBeenCalled();
+		vi.unstubAllGlobals();
+	});
+
+	it('intentional score scrub publishes via BroadcastChannel', async () => {
 		const postMessage = vi.fn();
 		vi.stubGlobal(
 			'BroadcastChannel',
@@ -175,6 +190,15 @@ describe('studio store', () => {
 			);
 		});
 		vi.unstubAllGlobals();
+	});
+
+	it('blocks local score scrub while a live session is active', () => {
+		setHasLiveSession(true);
+		setSessionScore(120);
+		expect(studio.sessionScore).toBe(0);
+		setHasLiveSession(false);
+		setSessionScore(120);
+		expect(studio.sessionScore).toBe(120);
 	});
 
 	it('resetConfig restores defaults and flashes message', () => {

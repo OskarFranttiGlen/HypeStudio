@@ -1,5 +1,13 @@
 import type { KickChatMessageEvent, KickChatSender } from '$lib/server/kick/types';
 import { type MockChatScenario } from '$lib/admin/mock-chat-scenarios';
+import {
+	computeWindowScore,
+	DEFAULT_THRESHOLDS,
+	resolveAuthorRole,
+	resolveScoreState,
+	type HypeThresholds,
+	type MessageWeightInput
+} from '$lib/hype-engine/score';
 
 export { MOCK_CHAT_SCENARIOS, type MockChatScenario } from '$lib/admin/mock-chat-scenarios';
 
@@ -27,10 +35,13 @@ export interface MockChatMessage {
 
 interface ScenarioPlan {
 	count: number;
-	/** Fraction of messages from each role bucket. Must sum to 1. */
+	/** Fraction of messages from each role bucket. Must sum to ~1. */
 	mix: { viewer: number; subscriber: number; moderator: number; founder: number };
 	content: string[];
 }
+
+/** Stagger between mock messages (ms). Dense enough that large waves stay in-window. */
+export const MOCK_CHAT_STAGGER_MS = 50;
 
 const SCENARIO_PLANS: Record<MockChatScenario, ScenarioPlan> = {
 	calm: {
@@ -39,8 +50,8 @@ const SCENARIO_PLANS: Record<MockChatScenario, ScenarioPlan> = {
 		content: ['hey', 'nice', 'cool stream', 'first time here', 'gl hf', 'o7']
 	},
 	active: {
-		count: 24,
-		mix: { viewer: 0.7, subscriber: 0.25, moderator: 0.05, founder: 0 },
+		count: 20,
+		mix: { viewer: 0.5, subscriber: 0.4, moderator: 0.1, founder: 0 },
 		content: [
 			'lets go',
 			'pog',
@@ -53,8 +64,8 @@ const SCENARIO_PLANS: Record<MockChatScenario, ScenarioPlan> = {
 		]
 	},
 	hyped: {
-		count: 60,
-		mix: { viewer: 0.55, subscriber: 0.3, moderator: 0.1, founder: 0.05 },
+		count: 45,
+		mix: { viewer: 0.2, subscriber: 0.3, moderator: 0.4, founder: 0.1 },
 		content: [
 			'LETS GOOOO',
 			'CLUTCH',
@@ -68,8 +79,8 @@ const SCENARIO_PLANS: Record<MockChatScenario, ScenarioPlan> = {
 		]
 	},
 	feral: {
-		count: 80,
-		mix: { viewer: 0.35, subscriber: 0.3, moderator: 0.25, founder: 0.1 },
+		count: 70,
+		mix: { viewer: 0.05, subscriber: 0.15, moderator: 0.5, founder: 0.3 },
 		content: [
 			'LETS GOOOOOOO',
 			'FERAL ARC',
@@ -83,6 +94,15 @@ const SCENARIO_PLANS: Record<MockChatScenario, ScenarioPlan> = {
 		]
 	}
 };
+
+export function scenarioDefaultCount(scenario: MockChatScenario): number {
+	return SCENARIO_PLANS[scenario].count;
+}
+
+/** Max messages that still fit inside a scoring window at MOCK_CHAT_STAGGER_MS. */
+export function maxCountForWindow(windowSeconds: number): number {
+	return Math.max(1, Math.floor((windowSeconds * 1000) / MOCK_CHAT_STAGGER_MS));
+}
 
 function roundCount(fraction: number, total: number): number {
 	return Math.max(0, Math.round(fraction * total));
@@ -144,20 +164,62 @@ function pickContent(pool: string[], i: number): string {
 	return pool[i % pool.length]!;
 }
 
+/** Convert mock messages into weight inputs for the real scoring engine. */
+export function mockMessagesToWeightInputs(
+	messages: MockChatMessage[],
+	now: Date,
+	windowSeconds: number
+): MessageWeightInput[] {
+	return messages.map((message) => ({
+		createdAt: new Date(message.createdAt),
+		now,
+		windowSeconds,
+		role: resolveAuthorRole({
+			isBroadcaster: message.sender.is_broadcaster ?? false,
+			isModerator: message.sender.is_moderator ?? false,
+			isVip: message.sender.is_vip ?? false,
+			isSubscriber: message.sender.is_subscribed ?? false
+		}),
+		subscriberTier: message.sender.subscriber_tier ?? 0,
+		isFounder: message.sender.is_founder ?? false,
+		isVerified: message.sender.is_verified ?? false,
+		accountCreatedAt: message.sender.account_created_at
+			? new Date(message.sender.account_created_at)
+			: null
+	}));
+}
+
+/** Score a mock batch with the real weighted engine (for tests + demos). */
+export function scoreMockChatBatch(
+	messages: MockChatMessage[],
+	now: Date,
+	windowSeconds = 30,
+	thresholds: HypeThresholds = DEFAULT_THRESHOLDS
+): { score: number; state: ReturnType<typeof resolveScoreState> } {
+	const score = computeWindowScore(
+		mockMessagesToWeightInputs(messages, now, windowSeconds),
+		now,
+		windowSeconds
+	);
+	return { score, state: resolveScoreState(score, thresholds) };
+}
+
 /**
  * Generate a batch of mock Kick chat messages for a demo scenario.
  * Timestamps are staggered backwards from `now` so every message lands inside
- * the hype scoring window, guaranteeing the weighted engine crosses the
- * threshold for the chosen tier.
+ * the hype scoring window. Counts/mixes are calibrated against the real
+ * weighted engine for default thresholds (t1=15, t2=60, t3=180, window=30s).
  */
 export function generateMockChatBatch(
 	scenario: MockChatScenario,
 	channelId: string,
 	now: Date,
-	countOverride?: number
+	countOverride?: number,
+	windowSeconds = 30
 ): MockChatMessage[] {
 	const plan = SCENARIO_PLANS[scenario];
-	const count = countOverride ?? plan.count;
+	const maxCount = maxCountForWindow(windowSeconds);
+	const count = Math.min(countOverride ?? plan.count, maxCount);
 
 	const roles: Array<'viewer' | 'subscriber' | 'moderator' | 'founder'> = [];
 	for (const role of ['viewer', 'subscriber', 'moderator', 'founder'] as const) {
@@ -167,18 +229,18 @@ export function generateMockChatBatch(
 	while (roles.length < count) roles.push('viewer');
 
 	const messages: MockChatMessage[] = [];
+	const nonce = `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`;
 	for (let i = 0; i < count; i++) {
 		const role = roles[i]!;
 		const sender = senderForRole(role, i);
-		// Stagger 250ms apart going back from `now`, all within a 30s window.
-		const createdAt = new Date(now.getTime() - i * 250).toISOString();
+		const createdAt = new Date(now.getTime() - i * MOCK_CHAT_STAGGER_MS).toISOString();
 		const content = pickContent(plan.content, i);
 		messages.push({
 			createdAt,
 			sender,
 			content,
 			event: {
-				message_id: `demo-${now.getTime()}-${i}`,
+				message_id: `demo-${nonce}-${i}`,
 				broadcaster: { user_id: Number(channelId) || 900000001 },
 				sender: toKickSender(sender),
 				content,

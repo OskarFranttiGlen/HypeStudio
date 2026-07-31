@@ -166,4 +166,77 @@ describe('simulateChatForUser', () => {
 		const spread = Math.max(...timestamps) - Math.min(...timestamps);
 		expect(spread).toBeGreaterThan(0);
 	});
+
+	it('uses calibrated scenario default count when count is omitted', async () => {
+		bootstrapSimSession.mockResolvedValueOnce({
+			ok: true,
+			sessionId: SESSION_ID,
+			channelId: CHANNEL_ID,
+			bootstrapped: false
+		});
+		recomputeSessionHype.mockResolvedValueOnce({
+			sessionId: SESSION_ID,
+			score: 210,
+			state: 'feral',
+			spike: true,
+			changed: true,
+			previousState: null
+		});
+
+		const { admin, calls } = createAdmin();
+		const result = await simulateChatForUser(admin, {
+			authUserId: AUTH_USER_ID,
+			username: 'streamer',
+			scenario: 'feral'
+		});
+
+		expect(result).toMatchObject({ ok: true, messagesSent: 70 });
+		expect(calls.messageInserts[0]).toHaveLength(70);
+	});
+
+	it('fails when message insert errors', async () => {
+		bootstrapSimSession.mockResolvedValueOnce({
+			ok: true,
+			sessionId: SESSION_ID,
+			channelId: CHANNEL_ID,
+			bootstrapped: false
+		});
+
+		const admin = {
+			from(table: string) {
+				if (table === 'hype_states') {
+					return {
+						update: () => ({
+							eq: () => Promise.resolve({ error: null })
+						})
+					};
+				}
+				if (table === 'users') {
+					return {
+						upsert: () => Promise.resolve({ error: null })
+					};
+				}
+				if (table === 'messages') {
+					return {
+						insert: () => Promise.resolve({ error: { message: 'insert denied', code: '42501' } })
+					};
+				}
+				throw new Error(`unexpected table ${table}`);
+			}
+		} as unknown as SupabaseClient<Database>;
+
+		const result = await simulateChatForUser(admin, {
+			authUserId: AUTH_USER_ID,
+			username: 'streamer',
+			scenario: 'active',
+			count: 5
+		});
+
+		expect(result.ok).toBe(false);
+		if (!result.ok) {
+			expect(result.step).toBe('messages');
+			expect(result.error).toMatch(/database_permission_denied|bootstrap_failed/);
+		}
+		expect(recomputeSessionHype).not.toHaveBeenCalled();
+	});
 });

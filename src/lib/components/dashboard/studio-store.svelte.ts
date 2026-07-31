@@ -17,6 +17,8 @@ export const studio = $state({
 	sessionScore: 0,
 	sessionVibe: null as ChatSentiment | null,
 	liveHypeState: null as HypeState | null,
+	/** True while an active Kick session is running — disables local score scrub preview. */
+	hasLiveSession: false,
 	saveMessage: '' as string,
 	levelErrors: [] as string[],
 	configEpoch: 0
@@ -34,13 +36,19 @@ export function applyLiveHypeFromPoll(state: HypeState, score: number): void {
 	studio.sessionVibe = null;
 }
 
+export function setHasLiveSession(live: boolean): void {
+	studio.hasLiveSession = live;
+}
+
 export function setSessionScore(score: number): void {
+	if (studio.hasLiveSession) return;
 	studio.liveHypeState = null;
 	studio.sessionScore = Math.max(0, score);
 	publishCurrentOverlay();
 }
 
 export function setSessionVibe(vibe: ChatSentiment | null): void {
+	if (studio.hasLiveSession) return;
 	studio.liveHypeState = null;
 	studio.sessionVibe = vibe;
 	publishCurrentOverlay();
@@ -48,9 +56,9 @@ export function setSessionVibe(vibe: ChatSentiment | null): void {
 
 let overlayOwnerId: string | null = null;
 
+/** Register the OBS overlay user id. Does not broadcast — only intentional scrubbing does. */
 export function setOverlayOwnerId(userId: string): void {
 	overlayOwnerId = userId;
-	publishCurrentOverlay();
 }
 
 function publishCurrentOverlay(): void {
@@ -163,6 +171,7 @@ export function resetConfig(): void {
 	studio.sessionScore = 0;
 	studio.sessionVibe = null;
 	studio.liveHypeState = null;
+	studio.hasLiveSession = false;
 	studio.levelErrors = [];
 	studio.configEpoch += 1;
 	studio.saveMessage = 'Reset to defaults';

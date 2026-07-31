@@ -19,8 +19,20 @@ vi.mock('$lib/server/studio-settings', () => ({
 		}
 	}))
 }));
+const { upsertHypeConfigForSession, loadHypeConfigPayload } = vi.hoisted(() => ({
+	upsertHypeConfigForSession: vi.fn(async () => {}),
+	loadHypeConfigPayload: vi.fn(async () => ({
+		captionEnabled: true,
+		windowSeconds: 30,
+		t1: 15,
+		t2: 60,
+		t3: 180
+	}))
+}));
+
 vi.mock('$lib/server/hype-config', () => ({
-	upsertHypeConfigForSession: vi.fn(async () => {})
+	upsertHypeConfigForSession,
+	loadHypeConfigPayload
 }));
 
 import { scoreForHypeState } from '$lib/hype-engine/score-for-state';
@@ -161,6 +173,11 @@ describe('simulateHypeForUser', () => {
 
 		expect(result).toMatchObject({ ok: true, state: 'hyped', channelBootstrapped: true });
 		expect(startSessionForChannel).toHaveBeenCalledWith(admin, KICK_USER_ID);
+		expect(upsertHypeConfigForSession).toHaveBeenCalledWith(
+			admin,
+			'session-1',
+			expect.objectContaining({ captionEnabled: true })
+		);
 	});
 
 	it('links an existing kick channel when auth_user_id is missing', async () => {

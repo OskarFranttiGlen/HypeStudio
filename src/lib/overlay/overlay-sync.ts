@@ -24,6 +24,7 @@ import {
 export interface OverlaySyncCallbacks {
 	onUpdate: (state: HypeState, score: number) => void;
 	onPlacementChange?: (placement: OverlayPlacement) => void;
+	onDecayChange?: (decay: OverlayDecayConfig) => void;
 	/** Fires when the synced session id changes (or ends) so callers can refresh SSR data. */
 	onSessionChange?: (sessionId: string | null) => void;
 }
@@ -75,15 +76,22 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 	let pollTimer: ReturnType<typeof setInterval> | null = null;
 	let decayTimer: ReturnType<typeof setInterval> | null = null;
 	let stopped = false;
+	let inFlight = false;
+	let pollGeneration = 0;
+	let lastAuthorityMs = 0;
 	let decay = decayConfigFromPayload(options.initial);
 	let heldUntilMs = parseSimulatedUntil(options.initial.simulatedUntil);
+	const initialUpdatedAt = options.initial.updatedAt
+		? Date.parse(options.initial.updatedAt) || now()
+		: now();
 	let authority = authorityFromSample(
 		options.initial.score,
 		options.initial.state,
-		options.initial.updatedAt ? Date.parse(options.initial.updatedAt) || now() : now(),
+		initialUpdatedAt,
 		decay,
 		heldUntilMs
 	);
+	lastAuthorityMs = authority.updatedAtMs;
 
 	const emitDisplay = (): void => {
 		const display = softDecayHype(authority, now());
@@ -95,13 +103,19 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		state: HypeState | undefined,
 		updatedAtMs: number | null | undefined,
 		nextDecay?: OverlayDecayConfig,
-		simulatedUntil?: string | null
+		simulatedUntil?: string | null,
+		force = false
 	): void => {
+		if (stopped) return;
 		if (nextDecay) decay = nextDecay;
 		if (simulatedUntil !== undefined) {
 			heldUntilMs = parseSimulatedUntil(simulatedUntil);
 		}
-		authority = authorityFromSample(score, state, updatedAtMs ?? now(), decay, heldUntilMs);
+		const at = updatedAtMs ?? now();
+		// Ignore stale samples (out-of-order polls / late Realtime) unless forced.
+		if (!force && Number.isFinite(at) && at < lastAuthorityMs) return;
+		lastAuthorityMs = Number.isFinite(at) ? at : now();
+		authority = authorityFromSample(score, state, lastAuthorityMs, decay, heldUntilMs);
 		emitDisplay();
 	};
 
@@ -131,35 +145,32 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		subscription = subscribeOverlayHypeStates(options.supabase, {
 			sessionId: nextSessionId,
 			onUpdate: (state, score, updatedAtMs, simulatedUntil) => {
-				setAuthority(score, state, updatedAtMs, undefined, simulatedUntil);
+				setAuthority(score, state, updatedAtMs ?? now(), undefined, simulatedUntil);
 			},
 			onConnectionChange: () => {
-				syncPoll();
+				void pollOnce();
 			}
 		});
 	};
 
 	const applyPayload = (payload: OverlayStatePayload): void => {
+		if (stopped) return;
+		// Error/fallback preview payloads must not clobber live state.
 		if (payload.preview) return;
 		options.callbacks.onPlacementChange?.(payload.placement);
+		const nextDecay = decayConfigFromPayload(payload);
+		options.callbacks.onDecayChange?.(nextDecay);
 		const updatedAtMs = payload.updatedAt ? Date.parse(payload.updatedAt) : NaN;
 		const holdMs = parseSimulatedUntil(payload.simulatedUntil);
-		// Poll is source of truth for demos/admin simulate. Soft-decay ages from the
-		// last successful poll (now), not the possibly-stale DB updated_at — otherwise
-		// a simulate sample older than the decay window paints idle immediately.
+		// Anchor decay to the DB write time so dashboard + OBS stay 1:1.
+		// Active simulate holds still freeze via softDecay heldUntilMs.
 		const authorityAt =
-			(holdMs !== null && holdMs > now()) || payload.live
+			holdMs !== null && holdMs > now()
 				? now()
 				: Number.isFinite(updatedAtMs)
 					? updatedAtMs
 					: now();
-		setAuthority(
-			payload.score,
-			payload.state,
-			authorityAt,
-			decayConfigFromPayload(payload),
-			payload.simulatedUntil
-		);
+		setAuthority(payload.score, payload.state, authorityAt, nextDecay, payload.simulatedUntil);
 
 		const nextSessionId = payload.sessionId ?? null;
 		if (nextSessionId && nextSessionId !== sessionId) {
@@ -172,15 +183,20 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 			sessionId = null;
 			options.callbacks.onSessionChange?.(null);
 		}
-		syncPoll();
 	};
 
 	const pollOnce = async (): Promise<void> => {
+		if (stopped || inFlight) return;
+		inFlight = true;
+		const generation = ++pollGeneration;
 		try {
 			const payload = await options.fetchState();
+			if (stopped || generation !== pollGeneration) return;
 			applyPayload(payload);
 		} catch {
 			/* keep last known state */
+		} finally {
+			inFlight = false;
 		}
 	};
 
@@ -194,12 +210,18 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		}
 	};
 
-	const channel = new BroadcastChannel(OVERLAY_BROADCAST_CHANNEL);
-	channel.onmessage = (event: MessageEvent<OverlayBroadcastMessage>) => {
-		const msg = event.data;
-		if (!msg || msg.type !== 'hype' || msg.userId !== options.userId) return;
-		setAuthority(msg.score, msg.state, now());
-	};
+	let channel: BroadcastChannel | null = null;
+	try {
+		channel = new BroadcastChannel(OVERLAY_BROADCAST_CHANNEL);
+		channel.onmessage = (event: MessageEvent<OverlayBroadcastMessage>) => {
+			const msg = event.data;
+			if (!msg || msg.type !== 'hype' || msg.userId !== options.userId) return;
+			// Manual preview broadcasts are intentional and should win immediately.
+			setAuthority(msg.score, msg.state, now(), undefined, undefined, true);
+		};
+	} catch {
+		/* BroadcastChannel unavailable (SSR / some embeds) */
+	}
 
 	/** OBS/CEF can suspend hidden pages; resync immediately when the source becomes visible. */
 	const onVisibilityChange = (): void => {
@@ -209,8 +231,16 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		if (sessionId && !isDevOverlayUser(options.userId)) startSubscription(sessionId);
 	};
 
+	const onFocus = (): void => {
+		if (stopped) return;
+		void pollOnce();
+	};
+
 	if (typeof document !== 'undefined') {
 		document.addEventListener('visibilitychange', onVisibilityChange);
+	}
+	if (typeof window !== 'undefined') {
+		window.addEventListener('focus', onFocus);
 	}
 
 	emitDisplay();
@@ -221,9 +251,14 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 	return {
 		stop: () => {
 			stopped = true;
-			channel.close();
+			pollGeneration += 1;
+			channel?.close();
+			channel = null;
 			if (typeof document !== 'undefined') {
 				document.removeEventListener('visibilitychange', onVisibilityChange);
+			}
+			if (typeof window !== 'undefined') {
+				window.removeEventListener('focus', onFocus);
 			}
 			if (pollTimer !== null) clearInterval(pollTimer);
 			stopDecayTick();

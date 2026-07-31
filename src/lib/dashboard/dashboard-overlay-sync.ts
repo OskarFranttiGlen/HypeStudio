@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { HypeState } from '$lib/components/dashboard/studio-config';
+import { persistLastHype, readLastHype } from '$lib/overlay/last-hype';
 import { startOverlaySync } from '$lib/overlay/overlay-sync';
 import { defaultOverlayPayload, type OverlayStatePayload } from '$lib/overlay/session';
-import { readLastHype } from './session-poll';
 
 export interface DashboardOverlaySyncDeps {
 	userId: string;
@@ -18,6 +18,17 @@ async function fetchOverlayState(userId: string): Promise<OverlayStatePayload> {
 	return (await res.json()) as OverlayStatePayload;
 }
 
+function rememberPayload(userId: string, payload: OverlayStatePayload): void {
+	if (payload.preview) return;
+	persistLastHype(userId, {
+		state: payload.state,
+		score: payload.score,
+		sessionId: payload.sessionId ?? null,
+		updatedAt: payload.updatedAt ?? null,
+		simulatedUntil: payload.simulatedUntil ?? null
+	});
+}
+
 /**
  * Drive the dashboard studio store from the SAME engine the OBS overlay uses
  * (Supabase Realtime + soft-decay + 5s poll), so the dashboard pet/score and
@@ -27,11 +38,17 @@ export function wireDashboardOverlaySync(deps: DashboardOverlaySyncDeps): () => 
 	const cached = readLastHype(deps.userId);
 	const initial: OverlayStatePayload = {
 		...defaultOverlayPayload(deps.userId),
-		sessionId: deps.activeSessionId,
+		sessionId: deps.activeSessionId ?? cached?.sessionId ?? null,
 		state: cached?.state ?? 'idle',
 		score: cached?.score ?? 0,
-		live: Boolean(deps.activeSessionId)
+		live: Boolean(deps.activeSessionId ?? cached?.sessionId),
+		updatedAt: cached?.updatedAt ?? null,
+		simulatedUntil: cached?.simulatedUntil ?? null
 	};
+
+	if (cached) {
+		deps.applyLive(cached.state, cached.score);
+	}
 
 	const callbacks: {
 		onUpdate: (state: HypeState, score: number) => void;
@@ -47,7 +64,11 @@ export function wireDashboardOverlaySync(deps: DashboardOverlaySyncDeps): () => 
 		userId: deps.userId,
 		initial,
 		supabase: deps.supabase,
-		fetchState: () => fetchOverlayState(deps.userId),
+		fetchState: async () => {
+			const payload = await fetchOverlayState(deps.userId);
+			rememberPayload(deps.userId, payload);
+			return payload;
+		},
 		callbacks
 	});
 

@@ -1,5 +1,10 @@
 <script lang="ts">
-	import { createChatSimulator, MOCK_CHAT_SCENARIOS } from './admin-chat-simulator.svelte';
+	import { onDestroy } from 'svelte';
+	import {
+		AUTO_MESSAGE_COUNT,
+		createChatSimulator,
+		MOCK_CHAT_SCENARIOS
+	} from './admin-chat-simulator.svelte';
 
 	interface Props {
 		authUserId: string;
@@ -12,9 +17,13 @@
 		() => authUserId,
 		() => disabled
 	);
-</script>
 
-<svelte:window onbeforeunload={sim.stopLive} />
+	onDestroy(() => sim.destroy());
+
+	const countLabel = $derived(
+		sim.count === AUTO_MESSAGE_COUNT ? 'auto (scenario default)' : String(sim.count)
+	);
+</script>
 
 <section class="admin-card admin-chat-sim">
 	<h2>Simulate chat (real engine)</h2>
@@ -29,12 +38,12 @@
 		{/each}
 	</select>
 
-	<label class="admin-field" for="admin-chat-count">Messages per wave: {sim.count}</label>
+	<label class="admin-field" for="admin-chat-count">Messages per wave: {countLabel}</label>
 	<input
 		id="admin-chat-count"
 		type="range"
-		min="5"
-		max="50"
+		min="0"
+		max="70"
 		step="5"
 		bind:value={sim.count}
 		{disabled}
