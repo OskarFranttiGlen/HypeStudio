@@ -5,7 +5,6 @@ import { resolveOverlayPlacement, resolvePetSlots } from '$lib/overlay/resolve-s
 import {
 	defaultOverlayDecayConfig,
 	defaultOverlayPayload,
-	isDevOverlayUser,
 	isOverlayUserId,
 	type OverlayDecayConfig,
 	type OverlayStatePayload
@@ -40,13 +39,9 @@ export async function resolveOverlayStateForUser(
 ): Promise<OverlayStatePayload | null> {
 	if (!isOverlayUserId(userId)) return null;
 
-	const studioConfig = isDevOverlayUser(userId) ? null : await loadStudioSettings(supabase, userId);
+	const studioConfig = await loadStudioSettings(supabase, userId);
 	const pets = resolvePetSlots(studioConfig);
 	const placement = resolveOverlayPlacement(studioConfig);
-
-	if (isDevOverlayUser(userId)) {
-		return { ...defaultOverlayPayload(userId), pets, placement };
-	}
 
 	const { data: channel } = await supabase
 		.from('channels')

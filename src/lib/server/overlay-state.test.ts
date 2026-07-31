@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultConfig } from '$lib/components/dashboard/studio-config';
+import { DEV_OVERLAY_USER_ID } from '$lib/overlay/session';
 import { serializeStudioConfig } from '$lib/server/studio-settings';
 import { resolveOverlayStateForUser } from './overlay-state';
 
@@ -129,6 +130,78 @@ describe('resolveOverlayStateForUser', () => {
 				windowSeconds: 45,
 				thresholds: { t1: 10, t2: 40, t3: 90 }
 			},
+			live: true,
+			preview: false
+		});
+	});
+
+	it('returns live hype state for the dev overlay user when a session exists', async () => {
+		const sessionId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+		const supabase = {
+			from(table: string) {
+				if (table === 'studio_settings') {
+					return {
+						select: () => ({
+							eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) })
+						})
+					};
+				}
+				if (table === 'channels') {
+					return {
+						select: () => ({
+							eq: () => ({
+								maybeSingle: () => Promise.resolve({ data: { kick_channel_id: 'dev-channel' } })
+							})
+						})
+					};
+				}
+				if (table === 'sessions') {
+					return {
+						select: () => ({
+							eq: () => ({
+								is: () => ({
+									order: () => ({
+										limit: () => ({
+											maybeSingle: () => Promise.resolve({ data: { id: sessionId } })
+										})
+									})
+								})
+							})
+						})
+					};
+				}
+				if (table === 'hype_states') {
+					return {
+						select: () => ({
+							eq: () => ({
+								maybeSingle: () =>
+									Promise.resolve({
+										data: {
+											state: 'feral',
+											score: 200,
+											updated_at: '2026-01-01T00:00:00.000Z',
+											simulated_until: null
+										}
+									})
+							})
+						})
+					};
+				}
+				if (table === 'hype_config') {
+					return {
+						select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }) })
+					};
+				}
+				throw new Error(`unexpected table ${table}`);
+			}
+		};
+
+		const state = await resolveOverlayStateForUser(supabase as never, DEV_OVERLAY_USER_ID);
+		expect(state).toMatchObject({
+			userId: DEV_OVERLAY_USER_ID,
+			sessionId,
+			state: 'feral',
+			score: 200,
 			live: true,
 			preview: false
 		});

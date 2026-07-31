@@ -322,24 +322,38 @@ describe('overlay sync', () => {
 		handle.stop();
 	});
 
-	it('skips supabase subscription for dev preview user', () => {
-		const channel = vi.fn();
+	it('subscribes supabase realtime for dev preview user once a session is discovered', async () => {
+		const subscribe = vi.fn((cb: (status: string) => void) => {
+			cb('SUBSCRIBED');
+			return () => {};
+		});
+		const channelBuilder = { on: vi.fn(), subscribe };
+		channelBuilder.on.mockReturnValue(channelBuilder);
+		const channel = vi.fn().mockReturnValue(channelBuilder);
 		const supabase = { channel, removeChannel: vi.fn() } as never;
 		const basePayload = defaultOverlayPayload(DEV_OVERLAY_USER_ID);
 
+		const fetchState = vi.fn().mockResolvedValue({
+			...basePayload,
+			preview: false,
+			live: true,
+			sessionId: 'dev-session-1',
+			state: 'hyped' as const,
+			score: 90,
+			updatedAt: '2026-01-01T00:00:05.000Z'
+		});
+
 		const handle = startOverlaySync({
 			userId: DEV_OVERLAY_USER_ID,
-			initial: {
-				...basePayload,
-				preview: true,
-				sessionId: null
-			},
-			fetchState: vi.fn(),
+			initial: { ...basePayload, preview: true, sessionId: null },
+			fetchState,
 			supabase,
 			callbacks: { onUpdate: vi.fn() }
 		});
 
-		expect(channel).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync(0);
+		// Poll discovered a real session → subscription started despite dev user.
+		expect(channel).toHaveBeenCalledWith('hype:dev-session-1');
 		handle.stop();
 	});
 

@@ -73,7 +73,7 @@ describe('overlay realtime', () => {
 	});
 
 	it('polls when disconnected or awaiting session', () => {
-		expect(OVERLAY_SYNC_POLL_MS).toBe(5_000);
+		expect(OVERLAY_SYNC_POLL_MS).toBe(2_000);
 		expect(shouldPollOverlay()).toBe(true);
 	});
 });

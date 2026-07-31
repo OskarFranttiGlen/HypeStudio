@@ -4,7 +4,7 @@ import { HYPE_STATES } from '$lib/components/dashboard/studio-config';
 
 export const OVERLAY_RECONNECT_DELAYS_MS = [250, 500, 1000, 2000, 5000] as const;
 /** Poll interval — runs even when Realtime is connected (missed events backup). */
-export const OVERLAY_SYNC_POLL_MS = 5_000;
+export const OVERLAY_SYNC_POLL_MS = 2_000;
 /** @deprecated use OVERLAY_SYNC_POLL_MS */
 export const OVERLAY_FALLBACK_POLL_MS = OVERLAY_SYNC_POLL_MS;
 

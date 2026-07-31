@@ -4,7 +4,6 @@ import type { OverlayPlacement } from '$lib/overlay/params';
 import {
 	OVERLAY_BROADCAST_CHANNEL,
 	defaultOverlayDecayConfig,
-	isDevOverlayUser,
 	type OverlayBroadcastMessage,
 	type OverlayDecayConfig,
 	type OverlayStatePayload
@@ -139,7 +138,7 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 	};
 
 	const startSubscription = (nextSessionId: string): void => {
-		if (stopped || isDevOverlayUser(options.userId)) return;
+		if (stopped) return;
 		stopSubscription();
 		sessionId = nextSessionId;
 		subscription = subscribeOverlayHypeStates(options.supabase, {
@@ -230,7 +229,7 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		if (stopped || typeof document === 'undefined') return;
 		if (document.visibilityState !== 'visible') return;
 		void pollOnce();
-		if (sessionId && !isDevOverlayUser(options.userId)) startSubscription(sessionId);
+		if (sessionId) startSubscription(sessionId);
 	};
 
 	const onFocus = (): void => {
