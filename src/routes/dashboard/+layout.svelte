@@ -3,14 +3,16 @@
 	import DashboardHeader from '$lib/components/dashboard/DashboardHeader.svelte';
 	import DashboardOutlet from '$lib/components/dashboard/DashboardOutlet.svelte';
 	import DashboardTabs from '$lib/components/dashboard/DashboardTabs.svelte';
-	import { createDefaultConfig } from '$lib/components/dashboard/studio-config';
+	import { createDefaultConfig, type HypeState } from '$lib/components/dashboard/studio-config';
 	import { tabIdFromPath } from '$lib/components/dashboard/dashboard-nav';
 	import {
+		applyLiveHypeFromPoll,
 		hydrateStudioConfig,
 		setOverlayOwnerId,
 		studio
 	} from '$lib/components/dashboard/studio-store.svelte';
-	import { startDashboardLiveSync } from '$lib/dashboard/dashboard-sync.svelte';
+	import { wireDashboardLivePoll } from '$lib/dashboard/dashboard-sync';
+	import { shouldSeedHypeFromInitial } from '$lib/dashboard/live-hype';
 	import { fetchDashboardShell } from '$lib/dashboard/shell-cache';
 	import '$lib/components/dashboard/dashboard.css';
 	import { invalidate } from '$app/navigation';
@@ -40,6 +42,9 @@
 			if (cancelled) return;
 			hydrateStudioConfig(shell.studioConfig);
 			messageCount = shell.messageCount;
+			if (shell.hypeState && shouldSeedHypeFromInitial(studio)) {
+				applyLiveHypeFromPoll(shell.hypeState.state as HypeState, shell.hypeState.score);
+			}
 		});
 
 		return () => {
@@ -48,15 +53,17 @@
 	});
 
 	// Demo: poll overlay state every 5s (same endpoint OBS uses).
-	startDashboardLiveSync({
-		store: studio,
-		authBypass: () => authBypass,
-		overlayUserId: () => overlayUserId,
-		activeSessionId: () => activeSessionId,
-		refreshSessions: () => {
-			void invalidate('dashboard:session');
-			void invalidate('dashboard:metrics');
-		}
+	$effect(() => {
+		if (authBypass || !overlayUserId) return;
+
+		return wireDashboardLivePoll({
+			userId: overlayUserId,
+			activeSessionId,
+			refreshSessions: () => {
+				void invalidate('dashboard:session');
+				void invalidate('dashboard:metrics');
+			}
+		});
 	});
 
 	/** Highlight target as soon as nav starts (SvelteKit navigating state). */

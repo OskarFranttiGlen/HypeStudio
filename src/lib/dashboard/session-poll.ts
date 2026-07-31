@@ -3,6 +3,8 @@ import { HYPE_STATES, type HypeState } from '$lib/components/dashboard/studio-co
 /** Demo sync cadence — same interval the OBS overlay uses as backup. */
 export const DASHBOARD_SESSION_POLL_MS = 5_000;
 
+const LAST_HYPE_STORAGE_PREFIX = 'hype-studio:last-hype:';
+
 export interface OverlayPollPayload {
 	state: HypeState;
 	score: number;
@@ -30,11 +32,34 @@ export function sessionMismatch(current: string | null, discovered: string | nul
 	return current !== discovered;
 }
 
+/** Survive tab switches so remount can paint last known score before the first poll. */
+export function persistLastHype(userId: string, payload: OverlayPollPayload): void {
+	if (typeof sessionStorage === 'undefined') return;
+	try {
+		sessionStorage.setItem(`${LAST_HYPE_STORAGE_PREFIX}${userId}`, JSON.stringify(payload));
+	} catch {
+		/* private mode / quota */
+	}
+}
+
+export function readLastHype(userId: string): OverlayPollPayload | null {
+	if (typeof sessionStorage === 'undefined') return null;
+	try {
+		const raw = sessionStorage.getItem(`${LAST_HYPE_STORAGE_PREFIX}${userId}`);
+		if (!raw) return null;
+		return parseOverlayPollPayload(JSON.parse(raw) as unknown);
+	} catch {
+		return null;
+	}
+}
+
 export interface DashboardSessionPollOptions {
 	userId: string;
 	intervalMs?: number;
 	fetchImpl?: typeof fetch;
 	onPayload: (payload: OverlayPollPayload) => void;
+	documentRef?: Document | null;
+	windowRef?: Window | null;
 }
 
 /**
@@ -46,28 +71,65 @@ export function startDashboardSessionPoll(options: DashboardSessionPollOptions):
 } {
 	const fetchImpl = options.fetchImpl ?? fetch;
 	const intervalMs = options.intervalMs ?? DASHBOARD_SESSION_POLL_MS;
+	const doc = options.documentRef === undefined ? globalThis.document : options.documentRef;
+	const win = options.windowRef === undefined ? globalThis.window : options.windowRef;
 	let stopped = false;
 	let timer: ReturnType<typeof setTimeout> | null = null;
+	let inFlight = false;
+
+	const clearTimer = (): void => {
+		if (timer !== null) {
+			clearTimeout(timer);
+			timer = null;
+		}
+	};
+
+	const schedule = (): void => {
+		clearTimer();
+		if (!stopped) timer = setTimeout(() => void tick(), intervalMs);
+	};
 
 	const tick = async (): Promise<void> => {
+		if (stopped || inFlight) {
+			if (!stopped) schedule();
+			return;
+		}
+		inFlight = true;
 		try {
 			const res = await fetchImpl(`/api/overlay/${options.userId}`, { cache: 'no-store' });
 			if (res.ok) {
 				const parsed = parseOverlayPollPayload(await res.json());
-				if (parsed) options.onPayload(parsed);
+				if (parsed) {
+					persistLastHype(options.userId, parsed);
+					options.onPayload(parsed);
+				}
 			}
 		} catch {
 			/* retry next interval */
+		} finally {
+			inFlight = false;
+			if (!stopped) schedule();
 		}
-		if (!stopped) timer = setTimeout(() => void tick(), intervalMs);
 	};
+
+	const onVisible = (): void => {
+		if (stopped) return;
+		if (doc && doc.visibilityState !== 'visible') return;
+		clearTimer();
+		void tick();
+	};
+
+	if (doc) doc.addEventListener('visibilitychange', onVisible);
+	if (win) win.addEventListener('focus', onVisible);
 
 	void tick();
 
 	return {
 		stop: () => {
 			stopped = true;
-			if (timer !== null) clearTimeout(timer);
+			clearTimer();
+			if (doc) doc.removeEventListener('visibilitychange', onVisible);
+			if (win) win.removeEventListener('focus', onVisible);
 		}
 	};
 }

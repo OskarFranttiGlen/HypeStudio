@@ -1,22 +1,16 @@
 import { render } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
-import type { HypeState } from '$lib/components/dashboard/studio-config';
-import type { LiveHypeStore } from './live-hype';
+import { applyLiveHypeFromPoll, studio } from '$lib/components/dashboard/studio-store.svelte';
 import type { OverlayPollPayload } from './session-poll';
 import DashboardSyncHarness from './test-harness/DashboardSyncHarness.svelte';
 
-function makeStore(): LiveHypeStore {
-	return { sessionScore: 0, sessionVibe: null, liveHypeState: null };
-}
-
-const HYPED: { state: HypeState; score: number; sessionId: string | null } = {
+const HYPED: OverlayPollPayload = {
 	state: 'hyped',
 	score: 90,
 	sessionId: 'session-2'
 };
 
 function setup(activeSessionId: string | null) {
-	const store = makeStore();
 	const refreshSessions = vi.fn();
 	let pollCallback: ((payload: OverlayPollPayload) => void) | null = null;
 	const poll = vi.fn((opts: { onPayload: (payload: OverlayPollPayload) => void }) => {
@@ -29,31 +23,31 @@ function setup(activeSessionId: string | null) {
 			authBypass: false,
 			overlayUserId: 'user-1',
 			activeSessionId,
-			store,
 			refreshSessions,
 			poll
 		}
 	});
 
 	return {
-		store,
 		refreshSessions,
 		poll,
 		emitPoll: (payload: OverlayPollPayload) => pollCallback?.(payload)
 	};
 }
 
-describe('startDashboardLiveSync', () => {
+describe('wireDashboardLivePoll', () => {
 	it('starts a 5s overlay poll for demo sync (no Realtime)', () => {
 		const { poll } = setup('session-1');
 		expect(poll).toHaveBeenCalledTimes(1);
 	});
 
 	it('applies polled hype into the studio store', () => {
-		const { store, emitPoll } = setup(null);
+		studio.sessionScore = 0;
+		studio.liveHypeState = null;
+		const { emitPoll } = setup(null);
 		emitPoll(HYPED);
-		expect(store.sessionScore).toBe(90);
-		expect(store.liveHypeState).toBe('hyped');
+		expect(studio.sessionScore).toBe(90);
+		expect(studio.liveHypeState).toBe('hyped');
 	});
 
 	it('refreshes SSR data once when the poll discovers a different session', () => {
@@ -67,5 +61,31 @@ describe('startDashboardLiveSync', () => {
 		const { refreshSessions, emitPoll } = setup('session-1');
 		emitPoll({ state: 'idle', score: 0, sessionId: null });
 		expect(refreshSessions).toHaveBeenCalledTimes(1);
+	});
+
+	it('skips poll wiring when auth bypass is enabled', () => {
+		const poll = vi.fn(() => ({ stop: vi.fn() }));
+		render(DashboardSyncHarness, {
+			props: {
+				authBypass: true,
+				overlayUserId: 'user-1',
+				activeSessionId: null,
+				refreshSessions: vi.fn(),
+				poll
+			}
+		});
+		expect(poll).not.toHaveBeenCalled();
+	});
+});
+
+describe('applyLiveHypeFromPoll', () => {
+	it('sets authoritative live state on the studio store', () => {
+		studio.sessionScore = 0;
+		studio.liveHypeState = null;
+		studio.sessionVibe = 'hyped';
+		applyLiveHypeFromPoll('active', 20);
+		expect(studio.sessionScore).toBe(20);
+		expect(studio.liveHypeState).toBe('active');
+		expect(studio.sessionVibe).toBeNull();
 	});
 });

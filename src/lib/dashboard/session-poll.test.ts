@@ -105,4 +105,47 @@ describe('startDashboardSessionPoll', () => {
 		expect(onPayload).toHaveBeenCalledTimes(1);
 		poll.stop();
 	});
+
+	it('forces a poll when the tab becomes visible again', async () => {
+		const fetchImpl = vi.fn(async () => new Response(JSON.stringify(okPayload), { status: 200 }));
+		const onPayload = vi.fn();
+		let visibilityState: DocumentVisibilityState = 'visible';
+		const doc = {
+			visibilityState,
+			addEventListener: vi.fn((event: string, handler: () => void) => {
+				if (event === 'visibilitychange') {
+					(doc as Document & { _onVisible?: () => void })._onVisible = handler;
+				}
+			}),
+			removeEventListener: vi.fn()
+		} as unknown as Document;
+
+		Object.defineProperty(doc, 'visibilityState', {
+			get: () => visibilityState
+		});
+
+		const poll = startDashboardSessionPoll({
+			userId: 'u1',
+			intervalMs: 5000,
+			fetchImpl,
+			onPayload,
+			documentRef: doc,
+			windowRef: null
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(onPayload).toHaveBeenCalledTimes(1);
+
+		visibilityState = 'hidden';
+		(doc as Document & { _onVisible?: () => void })._onVisible?.();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(onPayload).toHaveBeenCalledTimes(1);
+
+		visibilityState = 'visible';
+		(doc as Document & { _onVisible?: () => void })._onVisible?.();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(onPayload).toHaveBeenCalledTimes(2);
+
+		poll.stop();
+	});
 });

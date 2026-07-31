@@ -27,6 +27,13 @@ export function currentHypeState(): HypeState {
 	return resolvePetState(studio.sessionScore, studio.sessionVibe, studio.config.levels);
 }
 
+/** Apply overlay poll / DB-driven hype into the reactive studio store. */
+export function applyLiveHypeFromPoll(state: HypeState, score: number): void {
+	studio.sessionScore = Math.max(0, score);
+	studio.liveHypeState = state;
+	studio.sessionVibe = null;
+}
+
 export function setSessionScore(score: number): void {
 	studio.liveHypeState = null;
 	studio.sessionScore = Math.max(0, score);
