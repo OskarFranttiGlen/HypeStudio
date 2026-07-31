@@ -21,7 +21,9 @@
 		"supabase:start": "supabase start",
 		"supabase:stop": "supabase stop",
 		"supabase:reset": "supabase db reset",
-		"supabase:push": "supabase db push"
+		"supabase:push": "supabase db push",
+		"types:generate": "node scripts/gen-database-types.mjs",
+		"db:types": "npm run types:generate"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

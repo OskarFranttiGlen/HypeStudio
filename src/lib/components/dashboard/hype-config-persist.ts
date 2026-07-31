@@ -60,14 +60,15 @@ export function studioConfigToHypeConfigInsert(
 }
 
 export function hypeConfigRowToPayload(row: HypeConfigRow): HypeConfigPayload {
+	const defaults = payloadFromDefaults();
 	return {
-		windowSeconds: row.window_seconds,
+		windowSeconds: row.window_seconds ?? defaults.windowSeconds,
 		thresholds: {
-			active: Number(row.t1),
-			hyped: Number(row.t2),
-			feral: Number(row.t3)
+			active: Number(row.t1 ?? defaults.thresholds.active),
+			hyped: Number(row.t2 ?? defaults.thresholds.hyped),
+			feral: Number(row.t3 ?? defaults.thresholds.feral)
 		},
-		captionEnabled: row.caption_enabled
+		captionEnabled: row.caption_enabled ?? defaults.captionEnabled
 	};
 }
 

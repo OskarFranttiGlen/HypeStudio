@@ -17,6 +17,14 @@ Push to remote:
 npm run supabase:push
 ```
 
+Regenerate TypeScript DB types into `src/lib/database.types.ts`:
+
+```bash
+npm run types:generate
+```
+
+Uses the linked project ref (`supabase link` / `supabase/.temp/project-ref`). Override with `SUPABASE_PROJECT_ID=...` if needed.
+
 Key tables: `users`, `channels`, `sessions`, `messages`, `hype_scores`, `hype_states`.
 
 Migration `0004_auth_bridge.sql` links `channels.auth_user_id` → `auth.users` and fixes RLS ownership checks.
