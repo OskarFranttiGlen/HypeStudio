@@ -7,11 +7,21 @@
 		query: string;
 		selectedId: string;
 		loading: boolean;
+		error?: string | null;
 		onQueryChange: (value: string) => void;
 		onSelect: (authUserId: string) => void;
 	}
 
-	let { targets, filtered, query, selectedId, loading, onQueryChange, onSelect }: Props = $props();
+	let {
+		targets,
+		filtered,
+		query,
+		selectedId,
+		loading,
+		error = null,
+		onQueryChange,
+		onSelect
+	}: Props = $props();
 </script>
 
 <label class="admin-field" for="admin-user-search">Filter</label>
@@ -27,6 +37,8 @@
 
 {#if loading}
 	<p class="admin-muted">Loading streamers…</p>
+{:else if error}
+	<p class="admin-muted">Could not load streamers: {error}</p>
 {:else if targets.length === 0}
 	<p class="admin-muted">No auth users found in Supabase.</p>
 {:else if filtered.length === 0}

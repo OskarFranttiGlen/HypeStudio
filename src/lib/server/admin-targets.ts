@@ -57,16 +57,16 @@ export async function listAdminSimulateTargets(
 	const { data: authData, error: authError } = await admin.auth.admin.listUsers({ perPage: 200 });
 	if (authError) {
 		console.error('admin listUsers failed', authError.message);
-	} else {
-		for (const user of authData.users) {
-			if (byAuthId.has(user.id)) continue;
-			byAuthId.set(user.id, {
-				authUserId: user.id,
-				username: usernameForAuthUser(user),
-				channelId: '',
-				activeSessionId: null
-			});
-		}
+		throw new Error(`auth_users_unavailable:${authError.message}`);
+	}
+	for (const user of authData.users) {
+		if (byAuthId.has(user.id)) continue;
+		byAuthId.set(user.id, {
+			authUserId: user.id,
+			username: usernameForAuthUser(user),
+			channelId: '',
+			activeSessionId: null
+		});
 	}
 
 	return [...byAuthId.values()].sort((a, b) => a.username.localeCompare(b.username));

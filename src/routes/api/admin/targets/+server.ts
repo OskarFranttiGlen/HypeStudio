@@ -11,17 +11,24 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 	assertAdminUser(user);
 
 	const q = url.searchParams.get('q')?.trim().toLowerCase() ?? '';
-	const admin = createSupabaseAdminClient();
-	let targets = await listAdminSimulateTargets(admin);
 
-	if (q) {
-		targets = targets.filter(
-			(target) =>
-				target.username.toLowerCase().includes(q) ||
-				target.authUserId.toLowerCase().includes(q) ||
-				target.channelId.toLowerCase().includes(q)
-		);
+	try {
+		const admin = createSupabaseAdminClient();
+		let targets = await listAdminSimulateTargets(admin);
+
+		if (q) {
+			targets = targets.filter(
+				(target) =>
+					target.username.toLowerCase().includes(q) ||
+					target.authUserId.toLowerCase().includes(q) ||
+					target.channelId.toLowerCase().includes(q)
+			);
+		}
+
+		return json({ targets });
+	} catch (err) {
+		const message = err instanceof Error ? err.message : 'targets_unavailable';
+		console.error('admin targets API failed', message);
+		return json({ targets: [], error: message }, { status: 503 });
 	}
-
-	return json({ targets });
 };

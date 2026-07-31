@@ -22,6 +22,7 @@
 	let hypeState = $state<HypeState>('hyped');
 	let busy = $state(false);
 	let loadingTargets = $state(true);
+	let loadError = $state<string | null>(null);
 	let result = $state<SimulateHypeResult | null>(null);
 
 	const filtered = $derived.by(() => {
@@ -39,8 +40,9 @@
 
 	onMount(() => {
 		void (async () => {
-			const fresh = await fetchAdminTargets();
+			const { targets: fresh, error: fetchError } = await fetchAdminTargets();
 			targets = fresh.length > 0 ? fresh : initialTargets;
+			loadError = fetchError;
 			if (!selectedId && targets[0]) selectedId = targets[0].authUserId;
 			loadingTargets = false;
 		})();
@@ -69,6 +71,7 @@
 		{query}
 		{selectedId}
 		loading={loadingTargets}
+		error={loadError}
 		onQueryChange={(value) => {
 			query = value;
 		}}

@@ -31,12 +31,20 @@ export function findTargetByUsername(
 	return targets.find((target) => target.username.toLowerCase() === q);
 }
 
-export async function fetchAdminTargets(query = ''): Promise<AdminSimulateTarget[]> {
+export async function fetchAdminTargets(query = ''): Promise<{
+	targets: AdminSimulateTarget[];
+	error: string | null;
+}> {
 	const params = query.trim() ? `?q=${encodeURIComponent(query.trim())}` : '';
 	const response = await fetch(`/api/admin/targets${params}`);
-	if (!response.ok) return [];
-	const payload = (await response.json()) as { targets?: AdminSimulateTarget[] };
-	return payload.targets ?? [];
+	const payload = (await response.json()) as {
+		targets?: AdminSimulateTarget[];
+		error?: string;
+	};
+	if (!response.ok) {
+		return { targets: [], error: payload.error ?? 'targets_unavailable' };
+	}
+	return { targets: payload.targets ?? [], error: null };
 }
 
 export async function postSimulateHype(
