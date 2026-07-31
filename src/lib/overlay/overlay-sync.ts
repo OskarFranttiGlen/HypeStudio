@@ -141,10 +141,20 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		if (payload.preview) return;
 		options.callbacks.onPlacementChange?.(payload.placement);
 		const updatedAtMs = payload.updatedAt ? Date.parse(payload.updatedAt) : NaN;
+		const holdMs = parseSimulatedUntil(payload.simulatedUntil);
+		// Poll is source of truth for demos/admin simulate. Soft-decay ages from the
+		// last successful poll (now), not the possibly-stale DB updated_at — otherwise
+		// a simulate sample older than the decay window paints idle immediately.
+		const authorityAt =
+			(holdMs !== null && holdMs > now()) || payload.live
+				? now()
+				: Number.isFinite(updatedAtMs)
+					? updatedAtMs
+					: now();
 		setAuthority(
 			payload.score,
 			payload.state,
-			Number.isFinite(updatedAtMs) ? updatedAtMs : now(),
+			authorityAt,
 			decayConfigFromPayload(payload),
 			payload.simulatedUntil
 		);

@@ -146,13 +146,8 @@ describe('overlay sync', () => {
 					thresholds: { t1: 15, t2: 60, t3: 180 }
 				}
 			},
-			fetchState: vi.fn().mockResolvedValue({
-				...basePayload,
-				preview: false,
-				sessionId: null,
-				score: 100,
-				updatedAt: '2026-01-01T00:00:00.000Z'
-			}),
+			// Poll failures keep the initial sample so soft-decay can run uninterrupted.
+			fetchState: vi.fn().mockRejectedValue(new Error('offline')),
 			supabase,
 			callbacks: { onUpdate }
 		});
@@ -169,6 +164,43 @@ describe('overlay sync', () => {
 
 		handle.stop();
 		expect(SOFT_DECAY_TICK_MS).toBeGreaterThan(0);
+	});
+
+	it('keeps admin-simulate state while the API still returns it (stale updatedAt)', async () => {
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const onUpdate = vi.fn();
+		const fetchState = vi.fn().mockResolvedValue({
+			...basePayload,
+			preview: false,
+			live: true,
+			sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+			state: 'active' as const,
+			score: 20,
+			// DB write was minutes ago — soft decay used to zero this immediately.
+			updatedAt: '2026-01-01T00:00:00.000Z',
+			simulatedUntil: '2026-01-01T00:10:00.000Z',
+			decay: {
+				windowSeconds: 30,
+				thresholds: { t1: 15, t2: 60, t3: 180 }
+			}
+		});
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: { ...basePayload, preview: false, sessionId: null, state: 'idle', score: 0 },
+			fetchState,
+			supabase: mockSupabaseSubscription().supabase,
+			callbacks: { onUpdate }
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(onUpdate).toHaveBeenLastCalledWith('active', 20);
+
+		// Well past the 30s soft-decay window from updatedAt — must still show active.
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(onUpdate).toHaveBeenLastCalledWith('active', 20);
+
+		handle.stop();
 	});
 
 	it('keeps polling while Realtime is connected', async () => {

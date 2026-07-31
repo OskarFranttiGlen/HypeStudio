@@ -49,7 +49,7 @@ If OAuth fails in the room, skip to step 4 and use `/admin` (deterministic fallb
 Watch the **second window overlay** and **Dashboard → Overview** update together.
 The **8-bit hype bar** under the pet fills as score climbs toward feral. Toggle it in Settings → Overlay; the existing OBS source updates within about 5 seconds after Save.
 
-**Say:** “Admin simulate writes `hype_states` with a 120s hold pin so judges see transitions without live chat. Same path Realtime uses for production ingest.”
+**Say:** “Admin simulate writes `hype_states` with a 10-minute hold pin so judges see transitions without live chat. Overlay/dashboard poll that state every 5s.”
 
 ### 5. Analytics & Studio (30s)
 

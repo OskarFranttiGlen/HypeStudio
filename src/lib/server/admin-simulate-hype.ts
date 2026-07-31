@@ -10,7 +10,8 @@ import { startSessionForChannel } from '$lib/server/kick/provision';
 import { resolveStudioConfig } from '$lib/server/studio-settings';
 import { databasePermissionHint, isDatabasePermissionError } from '$lib/server/database-permission';
 
-export const ADMIN_SIMULATE_HOLD_MS = 120_000;
+/** How long hype-tick must leave a simulated state alone (demo-friendly). */
+export const ADMIN_SIMULATE_HOLD_MS = 10 * 60_000;
 
 export interface SimulateHypeInput {
 	authUserId: string;
