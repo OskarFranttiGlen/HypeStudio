@@ -50,7 +50,7 @@
 <main class="overlay-root" style:background={params.bg ?? 'transparent'}>
 	<OverlayPet
 		state={hypeState}
-		pet={pets[hypeState]}
+		{pets}
 		pos={params.pos}
 		scale={params.scale}
 		opacity={params.opacity}

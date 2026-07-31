@@ -31,6 +31,32 @@ describe('softDecayHype', () => {
 		expect(mid.state).toBe('active');
 	});
 
+	it('trusts authoritative state briefly when score thresholds disagree', () => {
+		const result = softDecayHype(
+			authority({
+				score: 200,
+				state: 'feral',
+				windowSeconds: 30,
+				thresholds: { t1: 15, t2: 60, t3: 240 }
+			}),
+			1_000_000
+		);
+		expect(result.state).toBe('feral');
+	});
+
+	it('holds score and state while admin simulate pin is active', () => {
+		const result = softDecayHype(
+			authority({
+				score: 260,
+				state: 'feral',
+				windowSeconds: 30,
+				heldUntilMs: 1_000_000 + 60_000
+			}),
+			1_000_000 + 45_000
+		);
+		expect(result).toEqual({ score: 260, state: 'feral' });
+	});
+
 	it('reaches idle at zero once the window elapses', () => {
 		const result = softDecayHype(authority({ score: 200, windowSeconds: 30 }), 1_000_000 + 30_000);
 		expect(result.score).toBe(0);

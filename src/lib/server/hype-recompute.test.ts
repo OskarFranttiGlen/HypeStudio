@@ -220,4 +220,33 @@ describe('recomputeSessionHype persistence', () => {
 		expect(result.state).toBe('hyped');
 		expect(upserts).toHaveLength(1);
 	});
+
+	it('skips recompute while admin simulate pin is active', async () => {
+		const admin = {
+			from: vi.fn((table: string) => {
+				if (table === 'hype_states') {
+					return {
+						select: () => ({
+							eq: () => ({
+								maybeSingle: () =>
+									Promise.resolve({
+										data: {
+											state: 'feral',
+											score: 260,
+											simulated_until: '2026-01-01T00:05:00.000Z'
+										},
+										error: null
+									})
+							})
+						})
+					};
+				}
+				throw new Error(`Unexpected table ${table}`);
+			})
+		} as unknown as SupabaseClient<Database>;
+
+		const result = await recomputeSessionHype(admin, SESSION_ID, new Date('2026-01-01T00:01:00Z'));
+
+		expect(result).toMatchObject({ state: 'feral', score: 260, changed: false, spike: false });
+	});
 });

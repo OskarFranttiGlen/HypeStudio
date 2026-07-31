@@ -1,10 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '$lib/database.types';
 import type { HypeState } from '$lib/components/dashboard/studio-config';
-import { DEFAULT_THRESHOLDS } from '$lib/hype-engine/score';
+import { DEFAULT_THRESHOLDS, type HypeThresholds } from '$lib/hype-engine/score';
+import { scoreForHypeState } from '$lib/hype-engine/score-for-state';
 import { getKickIdentity } from '$lib/server/kick/identity';
 import { startSessionForChannel } from '$lib/server/kick/provision';
 import { databasePermissionHint, isDatabasePermissionError } from '$lib/server/database-permission';
+
+export const ADMIN_SIMULATE_HOLD_MS = 120_000;
 
 export interface SimulateHypeInput {
 	authUserId: string;
@@ -29,17 +32,21 @@ export type SimulateHypeResult =
 			detail?: string;
 	  };
 
-export function scoreForHypeState(state: HypeState): number {
-	switch (state) {
-		case 'idle':
-			return 0;
-		case 'active':
-			return DEFAULT_THRESHOLDS.t1 + 5;
-		case 'hyped':
-			return DEFAULT_THRESHOLDS.t2 + 10;
-		case 'feral':
-			return DEFAULT_THRESHOLDS.t3 + 20;
-	}
+async function loadSessionThresholds(
+	admin: SupabaseClient<Database>,
+	sessionId: string
+): Promise<HypeThresholds> {
+	const { data } = await admin
+		.from('hype_config')
+		.select('t1, t2, t3')
+		.eq('session_id', sessionId)
+		.maybeSingle();
+
+	return {
+		t1: Number(data?.t1 ?? DEFAULT_THRESHOLDS.t1),
+		t2: Number(data?.t2 ?? DEFAULT_THRESHOLDS.t2),
+		t3: Number(data?.t3 ?? DEFAULT_THRESHOLDS.t3)
+	};
 }
 
 function syntheticKickUserId(authUserId: string): string {
@@ -243,15 +250,20 @@ export async function simulateHypeForUser(
 		return { ok: false, error: 'bootstrap_failed', step: 'session' };
 	}
 
-	const score = scoreForHypeState(input.state);
-	const now = new Date().toISOString();
+	const thresholds = await loadSessionThresholds(admin, sessionId);
+	const score = scoreForHypeState(input.state, thresholds);
+	const now = new Date();
+	const nowIso = now.toISOString();
+	const simulatedUntil =
+		input.state === 'idle' ? null : new Date(now.getTime() + ADMIN_SIMULATE_HOLD_MS).toISOString();
 
 	const { error: stateError } = await admin.from('hype_states').upsert(
 		{
 			session_id: sessionId,
 			state: input.state,
 			score,
-			updated_at: now
+			simulated_until: simulatedUntil,
+			updated_at: nowIso
 		},
 		{ onConflict: 'session_id' }
 	);
@@ -266,7 +278,7 @@ export async function simulateHypeForUser(
 		session_id: sessionId,
 		score,
 		state: input.state,
-		sampled_at: now
+		sampled_at: nowIso
 	});
 
 	return {

@@ -17,7 +17,8 @@ describe('overlay realtime', () => {
 		).toEqual({
 			state: 'hyped',
 			score: 42,
-			updatedAtMs: Date.parse('2026-01-01T00:00:00.000Z')
+			updatedAtMs: Date.parse('2026-01-01T00:00:00.000Z'),
+			simulatedUntil: null
 		});
 	});
 
@@ -25,7 +26,8 @@ describe('overlay realtime', () => {
 		expect(parseHypeStateChange({ state: 'active', score: '12.5' })).toEqual({
 			state: 'active',
 			score: 12.5,
-			updatedAtMs: null
+			updatedAtMs: null,
+			simulatedUntil: null
 		});
 	});
 

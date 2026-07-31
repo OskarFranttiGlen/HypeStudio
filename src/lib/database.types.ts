@@ -176,6 +176,7 @@ export interface Database {
 					state: HypeState;
 					score: number;
 					last_spike_at: string | null;
+					simulated_until: string | null;
 					updated_at: string;
 				};
 				Insert: {
@@ -183,6 +184,7 @@ export interface Database {
 					state: HypeState;
 					score?: number;
 					last_spike_at?: string | null;
+					simulated_until?: string | null;
 					updated_at?: string;
 				};
 				Update: {
@@ -190,6 +192,7 @@ export interface Database {
 					state?: HypeState;
 					score?: number;
 					last_spike_at?: string | null;
+					simulated_until?: string | null;
 					updated_at?: string;
 				};
 				Relationships: [];

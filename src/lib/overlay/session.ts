@@ -33,6 +33,8 @@ export interface OverlayStatePayload {
 	sessionId?: string | null;
 	/** ISO timestamp of last authoritative hype_states write; used for client soft-decay. */
 	updatedAt?: string | null;
+	/** ISO timestamp until admin simulate holds score/state on server + client. */
+	simulatedUntil?: string | null;
 	decay?: OverlayDecayConfig;
 	pets: Record<HypeState, PetSlot>;
 	placement: OverlayPlacement;

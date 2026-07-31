@@ -8,7 +8,8 @@ const { startSessionForChannel } = vi.hoisted(() => ({
 
 vi.mock('$lib/server/kick/provision', () => ({ startSessionForChannel }));
 
-import { scoreForHypeState, simulateHypeForUser } from './admin-simulate-hype';
+import { scoreForHypeState } from '$lib/hype-engine/score-for-state';
+import { simulateHypeForUser } from './admin-simulate-hype';
 
 const AUTH_USER_ID = '0f7861b0-0f83-4ff0-b4d7-39dcc6d755c9';
 const KICK_USER_ID = '424242';
@@ -79,6 +80,19 @@ function createAdmin(options: {
 			}
 			if (table === 'hype_states') {
 				return { upsert: () => Promise.resolve({ error: null }) };
+			}
+			if (table === 'hype_config') {
+				return {
+					select: () => ({
+						eq: () => ({
+							maybeSingle: () =>
+								Promise.resolve({
+									data: { t1: 15, t2: 60, t3: 180 },
+									error: null
+								})
+						})
+					})
+				};
 			}
 			if (table === 'hype_scores') {
 				return { insert: () => Promise.resolve({ error: null }) };

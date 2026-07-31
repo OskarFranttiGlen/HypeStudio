@@ -70,7 +70,7 @@ export async function resolveOverlayStateForUser(
 	const [{ data: hypeState }, decay] = await Promise.all([
 		supabase
 			.from('hype_states')
-			.select('state, score, updated_at')
+			.select('state, score, updated_at, simulated_until')
 			.eq('session_id', activeSession.id)
 			.maybeSingle(),
 		loadOverlayDecayConfig(supabase, activeSession.id)
@@ -82,6 +82,7 @@ export async function resolveOverlayStateForUser(
 		state: (hypeState?.state as HypeState | undefined) ?? 'idle',
 		score: Number(hypeState?.score ?? 0),
 		updatedAt: hypeState?.updated_at ?? null,
+		simulatedUntil: hypeState?.simulated_until ?? null,
 		decay,
 		live: true,
 		preview: false,

@@ -111,6 +111,26 @@ export async function recomputeSessionHype(
 	sessionId: string,
 	now: Date = new Date()
 ): Promise<RecomputeSessionHypeResult> {
+	const { data: pinnedRow } = await admin
+		.from('hype_states')
+		.select('state, score, simulated_until')
+		.eq('session_id', sessionId)
+		.maybeSingle();
+
+	if (pinnedRow?.simulated_until) {
+		const holdUntil = Date.parse(pinnedRow.simulated_until);
+		if (Number.isFinite(holdUntil) && holdUntil > now.getTime()) {
+			return {
+				sessionId,
+				score: Number(pinnedRow.score),
+				state: (pinnedRow.state as HypeStateName) ?? 'idle',
+				spike: false,
+				changed: false,
+				previousState: (pinnedRow.state as HypeStateName | undefined) ?? null
+			};
+		}
+	}
+
 	const { data: config } = await admin
 		.from('hype_config')
 		.select('window_seconds, t1, t2, t3')

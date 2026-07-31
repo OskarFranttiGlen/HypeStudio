@@ -37,20 +37,30 @@ export interface OverlaySyncHandle {
 	stop: () => void;
 }
 
+function parseSimulatedUntil(iso: string | null | undefined): number | null {
+	if (!iso) return null;
+	const ms = Date.parse(iso);
+	return Number.isFinite(ms) ? ms : null;
+}
+
 function decayConfigFromPayload(payload: OverlayStatePayload): OverlayDecayConfig {
 	return payload.decay ?? defaultOverlayDecayConfig();
 }
 
 function authorityFromSample(
 	score: number,
+	state: HypeState | undefined,
 	updatedAtMs: number,
-	decay: OverlayDecayConfig
+	decay: OverlayDecayConfig,
+	simulatedUntilMs?: number | null
 ): SoftDecayAuthority {
 	return {
 		score,
+		...(state ? { state } : {}),
 		updatedAtMs,
 		windowSeconds: decay.windowSeconds,
-		thresholds: decay.thresholds
+		thresholds: decay.thresholds,
+		...(simulatedUntilMs ? { heldUntilMs: simulatedUntilMs } : {})
 	};
 }
 
@@ -63,10 +73,13 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 	let decayTimer: ReturnType<typeof setInterval> | null = null;
 	let stopped = false;
 	let decay = decayConfigFromPayload(options.initial);
+	let heldUntilMs = parseSimulatedUntil(options.initial.simulatedUntil);
 	let authority = authorityFromSample(
 		options.initial.score,
+		options.initial.state,
 		options.initial.updatedAt ? Date.parse(options.initial.updatedAt) || now() : now(),
-		decay
+		decay,
+		heldUntilMs
 	);
 
 	const emitDisplay = (): void => {
@@ -76,11 +89,16 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 
 	const setAuthority = (
 		score: number,
+		state: HypeState | undefined,
 		updatedAtMs: number | null | undefined,
-		nextDecay?: OverlayDecayConfig
+		nextDecay?: OverlayDecayConfig,
+		simulatedUntil?: string | null
 	): void => {
 		if (nextDecay) decay = nextDecay;
-		authority = authorityFromSample(score, updatedAtMs ?? now(), decay);
+		if (simulatedUntil !== undefined) {
+			heldUntilMs = parseSimulatedUntil(simulatedUntil);
+		}
+		authority = authorityFromSample(score, state, updatedAtMs ?? now(), decay, heldUntilMs);
 		emitDisplay();
 	};
 
@@ -110,8 +128,8 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		sessionId = nextSessionId;
 		subscription = subscribeOverlayHypeStates(options.supabase, {
 			sessionId: nextSessionId,
-			onUpdate: (_state, score, updatedAtMs) => {
-				setAuthority(score, updatedAtMs);
+			onUpdate: (state, score, updatedAtMs, simulatedUntil) => {
+				setAuthority(score, state, updatedAtMs, undefined, simulatedUntil);
 			},
 			onConnectionChange: (connected) => {
 				realtimeConnected = connected;
@@ -125,8 +143,10 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		const updatedAtMs = payload.updatedAt ? Date.parse(payload.updatedAt) : NaN;
 		setAuthority(
 			payload.score,
+			payload.state,
 			Number.isFinite(updatedAtMs) ? updatedAtMs : now(),
-			decayConfigFromPayload(payload)
+			decayConfigFromPayload(payload),
+			payload.simulatedUntil
 		);
 
 		const nextSessionId = payload.sessionId ?? null;
@@ -170,7 +190,7 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 	channel.onmessage = (event: MessageEvent<OverlayBroadcastMessage>) => {
 		const msg = event.data;
 		if (!msg || msg.type !== 'hype' || msg.userId !== options.userId) return;
-		setAuthority(msg.score, now());
+		setAuthority(msg.score, msg.state, now());
 	};
 
 	emitDisplay();
