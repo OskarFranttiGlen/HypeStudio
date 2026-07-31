@@ -414,6 +414,36 @@ describe('overlay sync', () => {
 		handle.stop();
 	});
 
+	it('accepts the first poll even when DB updatedAt predates mount (no initial updatedAt)', async () => {
+		const basePayload = defaultOverlayPayload(TEST_USER_ID);
+		const onUpdate = vi.fn();
+		// DB state was written 10s before mount; initial has no updatedAt.
+		const fetchState = vi.fn().mockResolvedValue({
+			...basePayload,
+			preview: false,
+			live: true,
+			sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+			state: 'hyped' as const,
+			score: 90,
+			updatedAt: '2025-12-31T23:59:50.000Z'
+		});
+
+		const handle = startOverlaySync({
+			userId: TEST_USER_ID,
+			initial: { ...basePayload, preview: false, sessionId: null, updatedAt: null },
+			fetchState,
+			supabase: mockSupabaseSubscription().supabase,
+			callbacks: { onUpdate }
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		// First poll lands despite updatedAt being older than mount time —
+		// the state moves off idle, proving the sample wasn't rejected as stale.
+		expect(onUpdate).toHaveBeenLastCalledWith('hyped', expect.any(Number));
+		expect(onUpdate.mock.calls.at(-1)?.[1]).toBeGreaterThan(0);
+		handle.stop();
+	});
+
 	it('does not apply polls that resolve after stop', async () => {
 		const basePayload = defaultOverlayPayload(TEST_USER_ID);
 		const onUpdate = vi.fn();

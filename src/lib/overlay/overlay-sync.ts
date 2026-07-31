@@ -83,7 +83,7 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 	let heldUntilMs = parseSimulatedUntil(options.initial.simulatedUntil);
 	const initialUpdatedAt = options.initial.updatedAt
 		? Date.parse(options.initial.updatedAt) || now()
-		: now();
+		: 0;
 	let authority = authorityFromSample(
 		options.initial.score,
 		options.initial.state,
@@ -91,7 +91,7 @@ export function startOverlaySync(options: OverlaySyncOptions): OverlaySyncHandle
 		decay,
 		heldUntilMs
 	);
-	lastAuthorityMs = authority.updatedAtMs;
+	lastAuthorityMs = initialUpdatedAt;
 
 	const emitDisplay = (): void => {
 		const display = softDecayHype(authority, now());

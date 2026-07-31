@@ -22,6 +22,7 @@
 	import '$lib/components/dashboard/dashboard.css';
 	import { invalidate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
+	import { untrack } from 'svelte';
 
 	let { children, data }: { children: import('svelte').Snippet; data: LayoutData } = $props();
 
@@ -54,9 +55,13 @@
 
 	$effect(() => {
 		if (authBypass || !overlayUserId) return;
+		// Read activeSessionId untracked so session discovery (via the poll's
+		// onSessionChange → invalidate) doesn't tear down and recreate the sync.
+		// The sync engine handles session changes internally via startSubscription.
+		const seedSessionId = untrack(() => activeSessionId);
 		return wireDashboardLiveSync({
 			userId: overlayUserId,
-			activeSessionId,
+			activeSessionId: seedSessionId,
 			supabase: supabaseBrowser,
 			applyLive: applyLiveHypeFromPoll,
 			onDecayChange: (decay) => applyDecayThresholds(decay.thresholds),
