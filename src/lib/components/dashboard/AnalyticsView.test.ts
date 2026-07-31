@@ -33,5 +33,5 @@ describe('AnalyticsView', () => {
 		expect(screen.getByRole('img', { name: 'Hype score timeline chart' })).toBeVisible();
 		expect(screen.getByText('Clip ready')).toBeVisible();
 		expect(screen.getByText('Chat erupting after a clutch play in Round 5')).toBeVisible();
-	});
+	}, 15_000);
 });

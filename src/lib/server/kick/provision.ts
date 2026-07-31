@@ -10,7 +10,7 @@ import {
 import { getKickIdentity } from '$lib/server/kick/identity';
 import { resolveAndStoreSessionVodUrl } from '$lib/server/kick/session-vod';
 import type { KickChannel, KickUser } from '$lib/server/kick/types';
-import { ensureKickWebhookSubscription } from '$lib/server/kick/webhook-subscription';
+import { ensureChannelWebhooks } from '$lib/server/kick/ensure-channel-webhooks';
 import type { User } from '@supabase/supabase-js';
 
 export interface ProvisionResult {
@@ -64,18 +64,25 @@ export async function provisionStreamerFromAuth(
 		{ onConflict: 'kick_user_id' }
 	);
 
+	const channelUpsert: {
+		kick_channel_id: string;
+		owner_user_id: string;
+		username: string;
+		auth_user_id: string;
+		kick_access_token?: string;
+	} = {
+		kick_channel_id: channelId,
+		owner_user_id: kickUserId,
+		username: channelSlug,
+		auth_user_id: user.id
+	};
+	if (accessToken) {
+		channelUpsert.kick_access_token = encryptToken(accessToken);
+	}
+
 	const { data: channelRow, error: channelError } = await supabase
 		.from('channels')
-		.upsert(
-			{
-				kick_channel_id: channelId,
-				owner_user_id: kickUserId,
-				username: channelSlug,
-				auth_user_id: user.id,
-				kick_access_token: accessToken ? encryptToken(accessToken) : null
-			},
-			{ onConflict: 'kick_channel_id' }
-		)
+		.upsert(channelUpsert, { onConflict: 'kick_channel_id' })
 		.select('kick_channel_id, webhook_subscription_id, kick_access_token')
 		.single();
 
@@ -84,18 +91,9 @@ export async function provisionStreamerFromAuth(
 	const storedToken = getChannelAccessToken(channelRow);
 	const kickApiToken = accessToken ?? storedToken;
 
-	let webhookSubscriptionId = channelRow.webhook_subscription_id;
-	if (kickApiToken && !webhookSubscriptionId) {
-		try {
-			webhookSubscriptionId = await ensureKickWebhookSubscription(
-				supabase,
-				channelId,
-				kickApiToken
-			);
-		} catch {
-			// Webhook subscription requires public URL + events:subscribe scope.
-		}
-	}
+	const webhookSubscriptionId =
+		(await ensureChannelWebhooks(supabase, channelRow, accessToken)) ??
+		channelRow.webhook_subscription_id;
 
 	const activeSessionId = await ensureActiveSession(
 		supabase,

@@ -1,18 +1,23 @@
 <script lang="ts">
+	import { webhookBadgeTitle } from '$lib/kick/webhook-setup';
+
 	interface Props {
 		connected: boolean;
 	}
 
 	let { connected }: Props = $props();
+
+	const title = $derived(webhookBadgeTitle(connected));
 </script>
 
-<span
+<a
 	class="dash-webhook"
 	class:dash-webhook--ok={connected}
-	title={connected
-		? 'Kick chat webhooks subscribed'
-		: 'Kick webhooks missing — sign in again after setting portal URL'}
-	aria-label={connected ? 'Kick webhooks connected' : 'Kick webhooks not connected'}
+	href="/dashboard/profile#webhooks"
+	{title}
+	aria-label={connected
+		? 'Kick webhooks connected'
+		: 'Kick webhooks not connected — setup steps on Profile'}
 >
 	{connected ? 'Webhooks ✓' : 'Webhooks ✗'}
-</span>
+</a>

@@ -6,6 +6,9 @@ import { DEV_OVERLAY_USER_ID } from '$lib/overlay/session';
 import { needsEmailCollection } from '$lib/server/auth-email';
 import { createDevBypassUser, isAuthBypassEnabled } from '$lib/server/auth-bypass';
 import { getPublicAppUrl } from '$lib/server/env';
+import { ensureChannelWebhooks } from '$lib/server/kick/ensure-channel-webhooks';
+import { getProviderAccessToken } from '$lib/server/kick/identity';
+import { createSupabaseAdminClient } from '$lib/server/supabase-admin';
 
 /** Shell-only layout load — keep fast so tab switches stay snappy. */
 export const load: LayoutServerLoad = async ({ locals, url, depends, untrack }) => {
@@ -46,11 +49,24 @@ export const load: LayoutServerLoad = async ({ locals, url, depends, untrack }) 
 
 	const resolvedUser = user!;
 
-	const { data: channel } = await locals.supabase
+	const {
+		data: { session }
+	} = await locals.supabase.auth.getSession();
+	const providerAccessToken = getProviderAccessToken(session);
+
+	const admin = createSupabaseAdminClient();
+	let { data: channel } = await admin
 		.from('channels')
-		.select('kick_channel_id, username, webhook_subscription_id')
+		.select('kick_channel_id, username, webhook_subscription_id, kick_access_token')
 		.eq('auth_user_id', resolvedUser.id)
 		.maybeSingle();
+
+	if (channel && !channel.webhook_subscription_id) {
+		const webhookSubscriptionId = await ensureChannelWebhooks(admin, channel, providerAccessToken);
+		if (webhookSubscriptionId) {
+			channel = { ...channel, webhook_subscription_id: webhookSubscriptionId };
+		}
+	}
 
 	const { data: activeSession } = channel
 		? await locals.supabase
@@ -65,7 +81,13 @@ export const load: LayoutServerLoad = async ({ locals, url, depends, untrack }) 
 
 	return {
 		user: resolvedUser,
-		channel,
+		channel: channel
+			? {
+					kick_channel_id: channel.kick_channel_id,
+					username: channel.username,
+					webhook_subscription_id: channel.webhook_subscription_id
+				}
+			: null,
 		activeSession,
 		overlayUrl: buildOverlayUrl(base, resolvedUser.id, defaults),
 		overlayUserId: resolvedUser.id,

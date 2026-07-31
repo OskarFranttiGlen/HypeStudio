@@ -85,6 +85,7 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 
 	return {
 		profile,
-		useMockFallback: authBypass && !channel
+		useMockFallback: authBypass && !channel,
+		webhookConnected: Boolean(channel?.webhook_subscription_id)
 	};
 };

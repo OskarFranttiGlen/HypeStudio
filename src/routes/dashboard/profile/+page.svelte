@@ -46,6 +46,7 @@
 		<ProfileConnectionsCard
 			kickConnected={profile.kickConnected}
 			supabaseConnected={profile.supabaseConnected}
+			webhookConnected={data.webhookConnected}
 		/>
 	</div>
 </DashboardPageShell>
