@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import HypeStatusCard from '$lib/components/dashboard/HypeStatusCard.svelte';
 import { createDefaultConfig } from '$lib/components/dashboard/studio-config';
 import { applyLiveHypeFromPoll, studio } from '$lib/components/dashboard/studio-store.svelte';
-import DashboardSyncHarness from './test-harness/DashboardSyncHarness.svelte';
 import type { OverlayPollPayload } from './session-poll';
+import { wireDashboardLiveSync } from './wire-dashboard-live-sync';
 
 function resetStudio(): void {
 	studio.config = createDefaultConfig();
@@ -30,21 +30,19 @@ describe('dashboard poll → UI reactivity', () => {
 		});
 	});
 
-	it('poll callback through sync harness updates studio-backed UI', async () => {
+	it('live poll callback updates studio-backed UI', async () => {
 		const handlers: { onPayload?: (payload: OverlayPollPayload) => void } = {};
 		const poll = vi.fn((opts: { onPayload: (payload: OverlayPollPayload) => void }) => {
 			handlers.onPayload = opts.onPayload;
 			return { stop: vi.fn() };
 		});
 
-		render(DashboardSyncHarness, {
-			props: {
-				authBypass: false,
-				overlayUserId: 'user-1',
-				activeSessionId: 'session-1',
-				refreshSessions: vi.fn(),
-				poll
-			}
+		const stop = wireDashboardLiveSync({
+			userId: 'user-1',
+			activeSessionId: 'session-1',
+			applyLive: applyLiveHypeFromPoll,
+			invalidate: vi.fn(),
+			poll
 		});
 		render(HypeStatusCard);
 
@@ -57,5 +55,6 @@ describe('dashboard poll → UI reactivity', () => {
 			expect(studio.liveHypeState).toBe('active');
 			expect(screen.getByText('20')).toBeInTheDocument();
 		});
+		stop();
 	});
 });

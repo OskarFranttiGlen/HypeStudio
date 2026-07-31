@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ChartColumn, Clapperboard, LayoutDashboard, Settings, UserRound } from '@lucide/svelte';
+	import { resolve } from '$app/paths';
 	import { DASHBOARD_TAB_HREFS, type DashboardTabId } from './dashboard-nav';
 
 	interface Props {
@@ -40,11 +41,8 @@
 <nav class="dash-tabs" aria-label="Dashboard">
 	{#each tabs as tab (tab.id)}
 		<a
-			href={tab.href}
-			data-sveltekit-preload-data="hover"
-			data-sveltekit-preload-code="hover"
-			data-sveltekit-noscroll
-			data-sveltekit-keepfocus
+			href={resolve(tab.href)}
+			data-sveltekit-reload
 			aria-current={current === tab.id ? 'page' : undefined}
 		>
 			<tab.Icon size={14} strokeWidth={2.25} aria-hidden="true" />

@@ -5,7 +5,6 @@
 	import DashboardTabs from '$lib/components/dashboard/DashboardTabs.svelte';
 	import { createDefaultConfig } from '$lib/components/dashboard/studio-config';
 	import { tabIdFromPath } from '$lib/components/dashboard/dashboard-nav';
-	import { supabaseBrowser } from '$lib/supabase-browser';
 	import {
 		applyDecayThresholds,
 		applyLiveHypeFromPoll,
@@ -55,14 +54,11 @@
 
 	$effect(() => {
 		if (!overlayUserId) return;
-		// Read activeSessionId untracked so session discovery (via the poll's
-		// onSessionChange → invalidate) doesn't tear down and recreate the sync.
-		// The sync engine handles session changes internally via startSubscription.
+		// Session invalidation must not restart this independent live poll.
 		const seedSessionId = untrack(() => activeSessionId);
 		return wireDashboardLiveSync({
 			userId: overlayUserId,
 			activeSessionId: seedSessionId,
-			supabase: supabaseBrowser,
 			applyLive: applyLiveHypeFromPoll,
 			onDecayChange: (decay) => applyDecayThresholds(decay.thresholds),
 			invalidate: (key) => void invalidate(key)

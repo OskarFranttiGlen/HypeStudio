@@ -1,64 +1,71 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { HypeState } from '$lib/components/dashboard/studio-config';
+import type { DashboardSessionPollOptions } from './session-poll';
 
-interface OverlaySyncArgs {
-	userId: string;
-	activeSessionId: string | null;
-	applyLive: (state: HypeState, score: number) => void;
-	onDecayChange?: (decay: {
-		windowSeconds: number;
-		thresholds: { t1: number; t2: number; t3: number };
-	}) => void;
-	onSessionChange: () => void;
-}
-
-const { wireDashboardOverlaySync, wireSentimentMetricsRefresh } = vi.hoisted(() => ({
-	wireDashboardOverlaySync: vi.fn<(args: OverlaySyncArgs) => () => void>(() => () => {}),
+const { startDashboardSessionPoll, wireSentimentMetricsRefresh } = vi.hoisted(() => ({
+	startDashboardSessionPoll: vi.fn<(options: DashboardSessionPollOptions) => { stop: () => void }>(
+		() => ({ stop: vi.fn() })
+	),
 	wireSentimentMetricsRefresh: vi.fn(() => ({ applyLive: vi.fn(), stop: vi.fn() }))
 }));
 
-vi.mock('$lib/dashboard/dashboard-overlay-sync', () => ({ wireDashboardOverlaySync }));
+vi.mock('$lib/dashboard/session-poll', () => ({
+	startDashboardSessionPoll,
+	sessionMismatch: (current: string | null, discovered: string | null) => current !== discovered
+}));
 vi.mock('$lib/dashboard/wire-sentiment-metrics-refresh', () => ({ wireSentimentMetricsRefresh }));
 
 import { wireDashboardLiveSync } from './wire-dashboard-live-sync';
 
 describe('wireDashboardLiveSync', () => {
-	it('wires overlay sync with sentiment-refresh-wrapped applyLive', () => {
+	it('polls the overlay API and applies every payload directly', () => {
 		const applyLive = vi.fn();
 		const invalidate = vi.fn();
 		const sentimentApplyLive = vi.fn();
 		const sentimentStop = vi.fn();
-		const stopSync = vi.fn();
+		const stopPoll = vi.fn();
+		const onDecayChange = vi.fn();
 
 		wireSentimentMetricsRefresh.mockReturnValueOnce({
 			applyLive: sentimentApplyLive,
 			stop: sentimentStop
 		});
-		wireDashboardOverlaySync.mockReturnValueOnce(stopSync);
+		startDashboardSessionPoll.mockReturnValueOnce({ stop: stopPoll });
 
 		const stop = wireDashboardLiveSync({
 			userId: 'user-1',
 			activeSessionId: 'sess-1',
-			supabase: {} as never,
 			applyLive,
-			onDecayChange: () => {},
+			onDecayChange,
 			invalidate
 		});
 
-		// Overlay sync receives the sentiment-wrapped applyLive, not the raw one.
-		const overlayArg = wireDashboardOverlaySync.mock.calls[0]![0];
-		expect(overlayArg.userId).toBe('user-1');
-		expect(overlayArg.activeSessionId).toBe('sess-1');
-		expect(overlayArg.applyLive).toBe(sentimentApplyLive);
+		const pollOptions = startDashboardSessionPoll.mock.calls[0]![0];
+		expect(pollOptions.userId).toBe('user-1');
+		pollOptions.onPayload({
+			state: 'feral',
+			score: 200,
+			sessionId: 'sess-1',
+			decay: {
+				windowSeconds: 30,
+				thresholds: { t1: 10, t2: 50, t3: 100 }
+			}
+		});
+		expect(sentimentApplyLive).toHaveBeenCalledWith('feral', 200);
+		expect(onDecayChange).toHaveBeenCalledWith({
+			windowSeconds: 30,
+			thresholds: { t1: 10, t2: 50, t3: 100 }
+		});
 
-		// onSessionChange invalidates session + metrics.
-		overlayArg.onSessionChange();
+		pollOptions.onPayload({
+			state: 'idle',
+			score: 0,
+			sessionId: null
+		});
 		expect(invalidate).toHaveBeenCalledWith('dashboard:session');
 		expect(invalidate).toHaveBeenCalledWith('dashboard:metrics');
 
-		// stop tears down both overlay sync and sentiment refresh.
 		stop();
-		expect(stopSync).toHaveBeenCalledTimes(1);
+		expect(stopPoll).toHaveBeenCalledTimes(1);
 		expect(sentimentStop).toHaveBeenCalledTimes(1);
 	});
 });

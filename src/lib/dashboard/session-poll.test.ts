@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+	DASHBOARD_SESSION_POLL_MS,
 	parseOverlayPollPayload,
 	sessionMismatch,
 	startDashboardSessionPoll
@@ -28,6 +29,30 @@ describe('parseOverlayPollPayload', () => {
 		expect(parseOverlayPollPayload(null)).toBeNull();
 		expect(parseOverlayPollPayload({ state: 'nope', score: 1 })).toBeNull();
 		expect(parseOverlayPollPayload({ state: 'hyped', score: 'x' })).toBeNull();
+		expect(parseOverlayPollPayload({ state: 'idle', score: 0, preview: true })).toBeNull();
+	});
+
+	it('only includes valid decay configuration', () => {
+		expect(
+			parseOverlayPollPayload({
+				state: 'active',
+				score: 20,
+				decay: {
+					windowSeconds: 30,
+					thresholds: { t1: 10, t2: 50, t3: 100 }
+				}
+			})?.decay
+		).toEqual({
+			windowSeconds: 30,
+			thresholds: { t1: 10, t2: 50, t3: 100 }
+		});
+		expect(
+			parseOverlayPollPayload({
+				state: 'active',
+				score: 20,
+				decay: { windowSeconds: 'bad', thresholds: {} }
+			})
+		).toEqual({ state: 'active', score: 20, sessionId: null });
 	});
 });
 
@@ -57,12 +82,11 @@ describe('startDashboardSessionPoll', () => {
 		sessionId: 'session-9'
 	};
 
-	it('polls immediately and every 5s', async () => {
+	it('polls immediately and every second by default', async () => {
 		const fetchImpl = vi.fn(async () => new Response(JSON.stringify(okPayload), { status: 200 }));
 		const onPayload = vi.fn();
 		const poll = startDashboardSessionPoll({
 			userId: 'u1',
-			intervalMs: 5000,
 			fetchImpl,
 			onPayload
 		});
@@ -75,7 +99,8 @@ describe('startDashboardSessionPoll', () => {
 			sessionId: 'session-9'
 		});
 
-		await vi.advanceTimersByTimeAsync(5000);
+		expect(DASHBOARD_SESSION_POLL_MS).toBe(1_000);
+		await vi.advanceTimersByTimeAsync(DASHBOARD_SESSION_POLL_MS);
 		expect(onPayload).toHaveBeenCalledTimes(2);
 
 		poll.stop();
@@ -102,6 +127,36 @@ describe('startDashboardSessionPoll', () => {
 		expect(onPayload).not.toHaveBeenCalled();
 
 		await vi.advanceTimersByTimeAsync(5000);
+		expect(onPayload).toHaveBeenCalledTimes(1);
+		poll.stop();
+	});
+
+	it('aborts a hung request and keeps polling', async () => {
+		let calls = 0;
+		const fetchImpl = vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+			calls += 1;
+			if (calls > 1) {
+				return Promise.resolve(new Response(JSON.stringify(okPayload), { status: 200 }));
+			}
+			return new Promise<Response>((_resolve, reject) => {
+				init?.signal?.addEventListener('abort', () =>
+					reject(new DOMException('aborted', 'AbortError'))
+				);
+			});
+		});
+		const onPayload = vi.fn();
+		const poll = startDashboardSessionPoll({
+			userId: 'u1',
+			intervalMs: 100,
+			requestTimeoutMs: 50,
+			fetchImpl,
+			onPayload
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(fetchImpl).toHaveBeenCalledTimes(1);
+		await vi.advanceTimersByTimeAsync(150);
+		expect(fetchImpl).toHaveBeenCalledTimes(2);
 		expect(onPayload).toHaveBeenCalledTimes(1);
 		poll.stop();
 	});

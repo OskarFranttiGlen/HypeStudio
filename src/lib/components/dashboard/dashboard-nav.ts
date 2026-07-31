@@ -2,13 +2,13 @@
 
 export type DashboardTabId = 'overview' | 'studio' | 'analytics' | 'settings' | 'profile';
 
-export const DASHBOARD_TAB_HREFS: Record<DashboardTabId, string> = {
+export const DASHBOARD_TAB_HREFS = {
 	overview: '/dashboard',
 	studio: '/dashboard/studio',
 	analytics: '/dashboard/analytics',
 	settings: '/dashboard/settings',
 	profile: '/dashboard/profile'
-};
+} as const satisfies Record<DashboardTabId, string>;
 
 export function isDashboardPath(pathname: string): boolean {
 	return pathname === '/dashboard' || pathname.startsWith('/dashboard/');
