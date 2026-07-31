@@ -12,7 +12,6 @@
 	} from '$lib/components/dashboard/studio-store.svelte';
 	import { startDashboardLiveSync } from '$lib/dashboard/dashboard-sync.svelte';
 	import { fetchDashboardShell } from '$lib/dashboard/shell-cache';
-	import { supabaseBrowser } from '$lib/supabase-browser';
 	import '$lib/components/dashboard/dashboard.css';
 	import { invalidate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
@@ -24,8 +23,6 @@
 	const authBypass = $derived(data.authBypass);
 
 	let messageCount = $state<string | null>(null);
-	let shellReady = $state(false);
-	let initialHypeState = $state<{ state: string; score: number } | null>(null);
 
 	$effect(() => {
 		setOverlayOwnerId(overlayUserId);
@@ -33,22 +30,16 @@
 		if (authBypass) {
 			hydrateStudioConfig(createDefaultConfig());
 			messageCount = null;
-			shellReady = true;
-			initialHypeState = null;
 			return;
 		}
 
 		if (!overlayUserId) return;
 
 		let cancelled = false;
-		shellReady = false;
-
 		void fetchDashboardShell(overlayUserId, activeSessionId).then((shell) => {
 			if (cancelled) return;
 			hydrateStudioConfig(shell.studioConfig);
 			messageCount = shell.messageCount;
-			initialHypeState = shell.hypeState;
-			shellReady = true;
 		});
 
 		return () => {
@@ -56,14 +47,12 @@
 		};
 	});
 
+	// Demo: poll overlay state every 5s (same endpoint OBS uses).
 	startDashboardLiveSync({
-		supabase: supabaseBrowser,
 		store: studio,
 		authBypass: () => authBypass,
 		overlayUserId: () => overlayUserId,
 		activeSessionId: () => activeSessionId,
-		shellReady: () => shellReady,
-		initialHypeState: () => initialHypeState,
 		refreshSessions: () => {
 			void invalidate('dashboard:session');
 			void invalidate('dashboard:metrics');

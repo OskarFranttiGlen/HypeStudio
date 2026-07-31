@@ -47,22 +47,10 @@
 	});
 
 	onMount(() => {
-		const refreshMetrics = (): void => {
+		const poll = setInterval(() => {
 			void invalidate('dashboard:metrics');
-		};
-		const onVisible = (): void => {
-			if (document.visibilityState === 'visible') refreshMetrics();
-		};
-
-		refreshMetrics();
-		const poll = setInterval(refreshMetrics, METRICS_POLL_MS);
-		document.addEventListener('visibilitychange', onVisible);
-		window.addEventListener('focus', onVisible);
-		return () => {
-			clearInterval(poll);
-			document.removeEventListener('visibilitychange', onVisible);
-			window.removeEventListener('focus', onVisible);
-		};
+		}, METRICS_POLL_MS);
+		return () => clearInterval(poll);
 	});
 </script>
 
