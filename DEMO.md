@@ -35,8 +35,9 @@ If OAuth fails in the room, skip to step 4 and use `/admin` (deterministic fallb
 ### 3. Overlay setup (30s)
 
 1. **Dashboard → Settings → Overlay**
-2. Copy overlay URL (`/overlay/[your-auth-user-id]`)
-3. Open URL in a **second browser window** (OBS Browser Source preview)
+2. Follow the **OBS setup checklist** (URL copy, 800×800 Browser Source, cache refresh, transparency tips)
+3. Copy overlay URL (`/overlay/[your-auth-user-id]`)
+4. Open URL in a **second browser window** (OBS Browser Source preview)
 
 **Say:** “Stable per-streamer URL. Supabase Realtime pushes state in under 100ms; 5s poll backup if Realtime drops.”
 
