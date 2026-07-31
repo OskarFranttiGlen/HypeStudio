@@ -29,6 +29,9 @@ function createAdmin(hasChannel: boolean): SupabaseClient<Database> {
 					upsert: () => Promise.resolve({ error: null })
 				};
 			}
+			if (table === 'users') {
+				return { upsert: () => Promise.resolve({ error: null }) };
+			}
 			if (table === 'hype_states') {
 				return { upsert: () => Promise.resolve({ error: null }) };
 			}
@@ -36,6 +39,19 @@ function createAdmin(hasChannel: boolean): SupabaseClient<Database> {
 				return { insert: () => Promise.resolve({ error: null }) };
 			}
 			throw new Error(`unexpected table ${table}`);
+		},
+		auth: {
+			admin: {
+				getUserById: vi.fn(async () => ({
+					data: {
+						user: {
+							id: AUTH_USER_ID,
+							user_metadata: { user_id: 424242, username: 'nickkick', name: 'Nick' }
+						}
+					},
+					error: null
+				}))
+			}
 		}
 	} as unknown as SupabaseClient<Database>;
 }
@@ -48,14 +64,16 @@ describe('scoreForHypeState', () => {
 });
 
 describe('simulateHypeForUser', () => {
-	it('upserts hype state for hackathon streamer without channel', async () => {
-		const result = await simulateHypeForUser(createAdmin(false), {
+	it('bootstraps users and channel before setting hype state', async () => {
+		const admin = createAdmin(false);
+		const result = await simulateHypeForUser(admin, {
 			authUserId: AUTH_USER_ID,
 			username: 'Nick',
 			state: 'hyped'
 		});
 
 		expect(result).toMatchObject({ ok: true, state: 'hyped', channelBootstrapped: true });
-		expect(startSessionForChannel).toHaveBeenCalled();
+		expect(admin.auth.admin.getUserById).toHaveBeenCalledWith(AUTH_USER_ID);
+		expect(startSessionForChannel).toHaveBeenCalledWith(admin, '424242');
 	});
 });
