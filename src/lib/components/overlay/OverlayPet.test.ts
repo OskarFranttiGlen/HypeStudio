@@ -45,7 +45,6 @@ describe('OverlayPet', () => {
 			'50'
 		);
 		expect(screen.getByText('IDLE')).toBeVisible();
-		expect(screen.getByLabelText('Why this state: warming up')).toBeVisible();
 	});
 
 	it('shows a spike toast when hype tier increases', async () => {

@@ -6,7 +6,6 @@
 	import { createPetCrossfade } from '$lib/components/overlay/pet-crossfade.svelte';
 	import './overlay-pet.css';
 	import type { HypeThresholds } from '$lib/hype-engine/score';
-	import { hypeStateReason } from '$lib/overlay/hype-state-reason';
 	import { posToCornerStyle, posToPetTransform, type OverlayPos } from '$lib/overlay/params';
 
 	interface Props {
@@ -37,11 +36,6 @@
 	const petTransform = $derived(posToPetTransform(pos, showHypeBar));
 	const incomingPet = $derived(pets[pet.displayState]);
 	const outgoingPet = $derived(pet.outgoingState ? pets[pet.outgoingState] : null);
-	const stateReason = $derived(
-		showHypeBar && hypeThresholds
-			? hypeStateReason(pet.displayState, hypeScore, hypeThresholds)
-			: null
-	);
 </script>
 
 <div
@@ -77,12 +71,7 @@
 	{#if spikeToast.toastText}
 		<OverlayHypeToast text={spikeToast.toastText} />
 	{/if}
-	{#if showHypeBar && hypeThresholds && stateReason}
-		<OverlayHypeStack
-			state={pet.displayState}
-			score={hypeScore}
-			thresholds={hypeThresholds}
-			reason={stateReason}
-		/>
+	{#if showHypeBar && hypeThresholds}
+		<OverlayHypeStack state={pet.displayState} score={hypeScore} thresholds={hypeThresholds} />
 	{/if}
 </div>
