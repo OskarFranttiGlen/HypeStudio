@@ -17,9 +17,7 @@
 <main class="admin-page">
 	<header class="admin-header">
 		<h1>Admin</h1>
-		<p class="admin-lead">
-			Simulate chat for a streamer to drive live hype on overlay and dashboard.
-		</p>
+		<p class="admin-lead">Simulate chat hype — pet jumps on overlay and dashboard instantly.</p>
 	</header>
 	<AdminSimulatePanel targets={data.targets} />
 </main>

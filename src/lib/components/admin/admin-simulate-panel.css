@@ -10,7 +10,8 @@
 	font-weight: 600;
 }
 .admin-card input[type='search'],
-.admin-card input[type='text'] {
+.admin-card input[type='text'],
+.admin-card select {
 	width: 100%;
 	padding: 0.55rem 0.65rem;
 	border-radius: 0.5rem;
