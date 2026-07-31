@@ -10,7 +10,11 @@
 		setOverlayOwnerId,
 		studio
 	} from '$lib/components/dashboard/studio-store.svelte';
-	import { parseInitialHypeState, startDashboardHypeSync } from '$lib/dashboard/live-hype';
+	import {
+		clearLiveHypeSession,
+		parseInitialHypeState,
+		startDashboardHypeSync
+	} from '$lib/dashboard/live-hype';
 	import { fetchDashboardShell } from '$lib/dashboard/shell-cache';
 	import { supabaseBrowser } from '$lib/supabase-browser';
 	import '$lib/components/dashboard/dashboard.css';
@@ -56,7 +60,12 @@
 	});
 
 	$effect(() => {
-		if (authBypass || !shellReady || !activeSessionId) return;
+		if (authBypass || !shellReady) return;
+
+		if (!activeSessionId) {
+			clearLiveHypeSession(studio);
+			return;
+		}
 
 		const sync = startDashboardHypeSync({
 			supabase: supabaseBrowser,

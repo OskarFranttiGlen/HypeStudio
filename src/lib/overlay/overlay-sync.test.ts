@@ -2,10 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OVERLAY_FALLBACK_POLL_MS } from './realtime';
 import { startOverlaySync } from './overlay-sync';
 import { defaultOverlayPayload, DEV_OVERLAY_USER_ID } from './session';
+import { SOFT_DECAY_TICK_MS } from './soft-decay';
 
 describe('overlay sync', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
+		vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
 	});
 
 	afterEach(() => {
@@ -58,24 +60,20 @@ describe('overlay sync', () => {
 			removeChannel: vi.fn()
 		} as never;
 
-		const fetchState = vi
-			.fn()
-			.mockResolvedValueOnce({
-				...basePayload,
-				state: 'active',
-				score: 10,
-				live: true,
-				preview: false,
-				sessionId: sessionB
-			})
-			.mockResolvedValue({
-				...basePayload,
-				state: 'active',
-				score: 10,
-				live: true,
-				preview: false,
-				sessionId: sessionB
-			});
+		const livePayload = {
+			...basePayload,
+			state: 'active' as const,
+			score: 40,
+			live: true,
+			preview: false,
+			sessionId: sessionB,
+			updatedAt: '2026-01-01T00:00:10.000Z',
+			decay: {
+				windowSeconds: 60,
+				thresholds: { t1: 15, t2: 60, t3: 180 }
+			}
+		};
+		const fetchState = vi.fn().mockResolvedValue(livePayload);
 
 		const onUpdate = vi.fn();
 		const handle = startOverlaySync({
@@ -95,10 +93,55 @@ describe('overlay sync', () => {
 		expect(channel).toHaveBeenCalledWith(`hype:${sessionA}`);
 
 		await vi.advanceTimersByTimeAsync(OVERLAY_FALLBACK_POLL_MS);
-		expect(onUpdate).toHaveBeenCalledWith('active', 10);
+		expect(onUpdate).toHaveBeenCalledWith('active', 40);
 		expect(channel).toHaveBeenCalledWith(`hype:${sessionB}`);
 
 		handle.stop();
+	});
+
+	it('soft-decays display score between authoritative samples', async () => {
+		const userId = '8f429a1a-3e28-4fbb-9c12-a1b2c3d4e5f6';
+		const basePayload = defaultOverlayPayload(userId);
+		const onUpdate = vi.fn();
+		const supabase = { removeChannel: vi.fn() } as never;
+
+		const handle = startOverlaySync({
+			userId,
+			initial: {
+				...basePayload,
+				preview: false,
+				sessionId: null,
+				score: 100,
+				state: 'hyped',
+				updatedAt: '2026-01-01T00:00:00.000Z',
+				decay: {
+					windowSeconds: 30,
+					thresholds: { t1: 15, t2: 60, t3: 180 }
+				}
+			},
+			fetchState: vi.fn().mockResolvedValue({
+				...basePayload,
+				preview: false,
+				sessionId: null,
+				score: 100,
+				updatedAt: '2026-01-01T00:00:00.000Z'
+			}),
+			supabase,
+			callbacks: { onUpdate }
+		});
+
+		expect(onUpdate).toHaveBeenLastCalledWith('hyped', 100);
+
+		await vi.advanceTimersByTimeAsync(15_000);
+		const mid = onUpdate.mock.calls.at(-1);
+		expect(mid?.[0]).toBe('active');
+		expect(mid?.[1]).toBeCloseTo(50, 5);
+
+		await vi.advanceTimersByTimeAsync(15_000);
+		expect(onUpdate).toHaveBeenLastCalledWith('idle', 0);
+
+		handle.stop();
+		expect(SOFT_DECAY_TICK_MS).toBeGreaterThan(0);
 	});
 
 	it('skips supabase subscription for dev preview user', () => {

@@ -1,13 +1,38 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { HypeState } from '$lib/components/dashboard/studio-config';
+import { DEFAULT_THRESHOLDS } from '$lib/hype-engine/score';
 import { resolveOverlayPlacement, resolvePetSlots } from '$lib/overlay/resolve-settings';
 import {
+	defaultOverlayDecayConfig,
 	defaultOverlayPayload,
 	isDevOverlayUser,
 	isOverlayUserId,
+	type OverlayDecayConfig,
 	type OverlayStatePayload
 } from '$lib/overlay/session';
 import { loadStudioSettings } from '$lib/server/studio-settings';
+
+async function loadOverlayDecayConfig(
+	supabase: SupabaseClient,
+	sessionId: string
+): Promise<OverlayDecayConfig> {
+	const { data } = await supabase
+		.from('hype_config')
+		.select('window_seconds, t1, t2, t3')
+		.eq('session_id', sessionId)
+		.maybeSingle();
+
+	if (!data) return defaultOverlayDecayConfig();
+
+	return {
+		windowSeconds: data.window_seconds ?? defaultOverlayDecayConfig().windowSeconds,
+		thresholds: {
+			t1: Number(data.t1 ?? DEFAULT_THRESHOLDS.t1),
+			t2: Number(data.t2 ?? DEFAULT_THRESHOLDS.t2),
+			t3: Number(data.t3 ?? DEFAULT_THRESHOLDS.t3)
+		}
+	};
+}
 
 export async function resolveOverlayStateForUser(
 	supabase: SupabaseClient,
@@ -42,17 +67,22 @@ export async function resolveOverlayStateForUser(
 
 	if (!activeSession) return { ...defaultOverlayPayload(userId), pets, placement };
 
-	const { data: hypeState } = await supabase
-		.from('hype_states')
-		.select('state, score')
-		.eq('session_id', activeSession.id)
-		.maybeSingle();
+	const [{ data: hypeState }, decay] = await Promise.all([
+		supabase
+			.from('hype_states')
+			.select('state, score, updated_at')
+			.eq('session_id', activeSession.id)
+			.maybeSingle(),
+		loadOverlayDecayConfig(supabase, activeSession.id)
+	]);
 
 	return {
 		userId,
 		sessionId: activeSession.id,
 		state: (hypeState?.state as HypeState | undefined) ?? 'idle',
 		score: Number(hypeState?.score ?? 0),
+		updatedAt: hypeState?.updated_at ?? null,
+		decay,
 		live: true,
 		preview: false,
 		pets,

@@ -4,6 +4,7 @@ import type { ChatSentiment, HypeState } from '$lib/components/dashboard/studio-
 import {
 	applyHypePayload,
 	clearLiveHype,
+	clearLiveHypeSession,
 	parseInitialHypeState,
 	subscribeDashboardHypeStates,
 	type LiveHypeStore
@@ -71,6 +72,14 @@ describe('live hype helpers', () => {
 		});
 		expect(parseInitialHypeState(null)).toBeNull();
 		expect(parseInitialHypeState({ state: 'bogus', score: 1 })).toBeNull();
+	});
+
+	it('clearLiveHypeSession resets score and state', () => {
+		const store = createStore({ sessionScore: 88, liveHypeState: 'hyped', sessionVibe: 'hyped' });
+		clearLiveHypeSession(store);
+		expect(store.sessionScore).toBe(0);
+		expect(store.liveHypeState).toBeNull();
+		expect(store.sessionVibe).toBeNull();
 	});
 
 	it('subscribeDashboardHypeStates mirrors overlay postgres_changes filter', () => {

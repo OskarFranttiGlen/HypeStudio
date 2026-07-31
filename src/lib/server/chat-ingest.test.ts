@@ -133,6 +133,15 @@ function createMockAdmin(state: MockState): SupabaseClient<Database> {
 
 		if (table === 'hype_scores') {
 			return {
+				select: () => ({
+					eq: () => ({
+						order: () => ({
+							limit: () => ({
+								maybeSingle: () => Promise.resolve({ data: null, error: null })
+							})
+						})
+					})
+				}),
 				insert: () => Promise.resolve({ error: null })
 			};
 		}

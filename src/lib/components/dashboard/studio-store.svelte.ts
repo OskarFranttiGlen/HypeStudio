@@ -11,11 +11,11 @@ import {
 	validateLevelVibes
 } from './studio-config';
 
-/** Shared mock studio config — mutates drive the whole dashboard UI. */
+/** Shared studio config — mutates drive the whole dashboard UI. */
 export const studio = $state({
 	config: createDefaultConfig(),
-	sessionScore: 142,
-	sessionVibe: 'hyped' as ChatSentiment | null,
+	sessionScore: 0,
+	sessionVibe: null as ChatSentiment | null,
 	liveHypeState: null as HypeState | null,
 	saveMessage: '' as string,
 	levelErrors: [] as string[],
@@ -153,7 +153,9 @@ export function hydrateStudioConfig(config: StudioConfig): void {
 
 export function resetConfig(): void {
 	studio.config = createDefaultConfig();
-	studio.sessionVibe = 'hyped';
+	studio.sessionScore = 0;
+	studio.sessionVibe = null;
+	studio.liveHypeState = null;
 	studio.levelErrors = [];
 	studio.configEpoch += 1;
 	studio.saveMessage = 'Reset to defaults';

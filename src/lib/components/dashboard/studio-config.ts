@@ -83,7 +83,7 @@ export function createDefaultPet(state: HypeState): PetSlot {
 
 export function createDefaultConfig(): StudioConfig {
 	return {
-		petName: 'Hypebeast',
+		petName: 'Pip',
 		levels: {
 			idle: {
 				label: 'Idle',

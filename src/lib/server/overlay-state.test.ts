@@ -90,7 +90,26 @@ describe('resolveOverlayStateForUser', () => {
 					return {
 						select: () => ({
 							eq: () => ({
-								maybeSingle: () => Promise.resolve({ data: { state: 'hyped', score: 88 } })
+								maybeSingle: () =>
+									Promise.resolve({
+										data: {
+											state: 'hyped',
+											score: 88,
+											updated_at: '2026-01-01T00:00:00.000Z'
+										}
+									})
+							})
+						})
+					};
+				}
+				if (table === 'hype_config') {
+					return {
+						select: () => ({
+							eq: () => ({
+								maybeSingle: () =>
+									Promise.resolve({
+										data: { window_seconds: 45, t1: 10, t2: 40, t3: 90 }
+									})
 							})
 						})
 					};
@@ -105,6 +124,11 @@ describe('resolveOverlayStateForUser', () => {
 			sessionId,
 			state: 'hyped',
 			score: 88,
+			updatedAt: '2026-01-01T00:00:00.000Z',
+			decay: {
+				windowSeconds: 45,
+				thresholds: { t1: 10, t2: 40, t3: 90 }
+			},
 			live: true,
 			preview: false
 		});

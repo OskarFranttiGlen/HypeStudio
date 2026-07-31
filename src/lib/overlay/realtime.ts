@@ -18,13 +18,27 @@ function isHypeState(value: unknown): value is HypeState {
 	return typeof value === 'string' && (HYPE_STATES as readonly string[]).includes(value);
 }
 
-export function parseHypeStateChange(record: unknown): { state: HypeState; score: number } | null {
+export interface ParsedHypeStateChange {
+	state: HypeState;
+	score: number;
+	updatedAtMs: number | null;
+}
+
+export function parseHypeStateChange(record: unknown): ParsedHypeStateChange | null {
 	if (!record || typeof record !== 'object') return null;
 	const row = record as Record<string, unknown>;
 	if (!isHypeState(row.state)) return null;
 	const score = Number(row.score);
 	if (!Number.isFinite(score)) return null;
-	return { state: row.state, score };
+	const updatedAtMs =
+		typeof row.updated_at === 'string' && row.updated_at.length > 0
+			? Date.parse(row.updated_at)
+			: null;
+	return {
+		state: row.state,
+		score,
+		updatedAtMs: updatedAtMs !== null && Number.isFinite(updatedAtMs) ? updatedAtMs : null
+	};
 }
 
 export interface OverlayHypeSubscription {
@@ -33,7 +47,7 @@ export interface OverlayHypeSubscription {
 
 export interface OverlayHypeSubscriptionOptions {
 	sessionId: string;
-	onUpdate: (state: HypeState, score: number) => void;
+	onUpdate: (state: HypeState, score: number, updatedAtMs?: number | null) => void;
 	onConnectionChange: (connected: boolean) => void;
 }
 
@@ -87,7 +101,7 @@ export function subscribeOverlayHypeStates(
 				},
 				(payload) => {
 					const parsed = parseHypeStateChange(payload.new);
-					if (parsed) options.onUpdate(parsed.state, parsed.score);
+					if (parsed) options.onUpdate(parsed.state, parsed.score, parsed.updatedAtMs);
 				}
 			)
 			.subscribe((status) => {

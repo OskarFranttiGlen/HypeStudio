@@ -1,6 +1,9 @@
 import type { HypeState, PetSlot } from '$lib/components/dashboard/studio-config';
+import type { HypeThresholds } from '$lib/hype-engine/score';
+import { DEFAULT_THRESHOLDS } from '$lib/hype-engine/score';
 import type { OverlayPlacement } from '$lib/overlay/params';
 import { resolveOverlayPlacement, resolvePetSlots } from '$lib/overlay/resolve-settings';
+import { DEFAULT_SOFT_DECAY_WINDOW_SECONDS } from '$lib/overlay/soft-decay';
 
 /** Stable OBS key for auth-bypass / local preview — matches createDevBypassUser().id */
 export const DEV_OVERLAY_USER_ID = '00000000-0000-4000-8000-000000000001';
@@ -16,6 +19,11 @@ export function isOverlayUserId(userId: string): boolean {
 	return UUID_RE.test(userId);
 }
 
+export interface OverlayDecayConfig {
+	windowSeconds: number;
+	thresholds: HypeThresholds;
+}
+
 export interface OverlayStatePayload {
 	userId: string;
 	state: HypeState;
@@ -23,8 +31,18 @@ export interface OverlayStatePayload {
 	live: boolean;
 	preview: boolean;
 	sessionId?: string | null;
+	/** ISO timestamp of last authoritative hype_states write; used for client soft-decay. */
+	updatedAt?: string | null;
+	decay?: OverlayDecayConfig;
 	pets: Record<HypeState, PetSlot>;
 	placement: OverlayPlacement;
+}
+
+export function defaultOverlayDecayConfig(): OverlayDecayConfig {
+	return {
+		windowSeconds: DEFAULT_SOFT_DECAY_WINDOW_SECONDS,
+		thresholds: { ...DEFAULT_THRESHOLDS }
+	};
 }
 
 export function defaultOverlayPayload(userId: string): OverlayStatePayload {
@@ -34,6 +52,8 @@ export function defaultOverlayPayload(userId: string): OverlayStatePayload {
 		score: 0,
 		live: false,
 		preview: isDevOverlayUser(userId),
+		updatedAt: null,
+		decay: defaultOverlayDecayConfig(),
 		pets: resolvePetSlots(null),
 		placement: resolveOverlayPlacement(null)
 	};

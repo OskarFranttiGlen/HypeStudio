@@ -27,6 +27,12 @@ export function clearLiveHype(store: LiveHypeStore): void {
 	store.liveHypeState = null;
 }
 
+export function clearLiveHypeSession(store: LiveHypeStore): void {
+	store.sessionScore = 0;
+	store.liveHypeState = null;
+	store.sessionVibe = null;
+}
+
 export function parseInitialHypeState(
 	row: { state: string; score: number } | null | undefined
 ): HypePayload | null {

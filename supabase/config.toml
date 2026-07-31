@@ -57,6 +57,9 @@ enable_confirmations = false
 [analytics]
 enabled = false
 
+[functions.hype-tick]
+verify_jwt = false
+
 [experimental]
 [experimental.webhooks]
 enabled = false

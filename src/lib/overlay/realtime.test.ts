@@ -11,15 +11,21 @@ describe('overlay realtime', () => {
 		expect(
 			parseHypeStateChange({
 				state: 'hyped',
-				score: 42
+				score: 42,
+				updated_at: '2026-01-01T00:00:00.000Z'
 			})
-		).toEqual({ state: 'hyped', score: 42 });
+		).toEqual({
+			state: 'hyped',
+			score: 42,
+			updatedAtMs: Date.parse('2026-01-01T00:00:00.000Z')
+		});
 	});
 
 	it('coerces numeric score strings', () => {
 		expect(parseHypeStateChange({ state: 'active', score: '12.5' })).toEqual({
 			state: 'active',
-			score: 12.5
+			score: 12.5,
+			updatedAtMs: null
 		});
 	});
 

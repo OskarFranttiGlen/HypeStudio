@@ -36,6 +36,20 @@ For local dev, expose the app with Cloudflare Tunnel/ngrok and set the Kick deve
 
 ## Edge functions
 
-- `chat-ingest/` — forwards webhook payloads to the SvelteKit ingest route (uses service role env on Supabase).
+- `chat-ingest/` — forwards webhook payloads to the SvelteKit ingest route.
+- `hype-tick/` — scheduled POST to `APP_URL/api/cron/hype-tick` (recompute hype + optional Gemini on spikes).
 
-`sentiment-analyze/` — planned (Gemini on hype spikes).
+### Hype tick cadence
+
+Live pet state uses **`hype_states`** Realtime (overlay + dashboard already subscribe).
+
+1. Chat webhook inserts `messages` and recomputes hype immediately.
+2. **`/api/cron/hype-tick`** recomputes all active sessions on a schedule so scores **decay** when chat quiets down (rolling window + recency weights).
+3. Thresholds come from **`hype_config`** per session (synced when you save Settings → Levels / Engine).
+
+Schedule options:
+
+- **Vercel Cron** — `vercel.json` hits `/api/cron/hype-tick` every minute (`CRON_SECRET` required).
+- **Supabase** — deploy `hype-tick`, schedule in Dashboard (e.g. every 1 min), set secrets: `APP_URL`, `CRON_SECRET` (same value as Vercel).
+
+Sentiment (Gemini) still runs on hype **spikes** (`idle|active → hyped|feral`) via the existing SvelteKit pipeline triggered from the cron tick.

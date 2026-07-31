@@ -11,5 +11,11 @@
 {#await data.metrics}
 	<DashboardSkeleton variant="overview" />
 {:then metrics}
-	<OverviewMonitor timeline={metrics?.timeline ?? null} />
+	{#await data.sentiments then sentiments}
+		<OverviewMonitor
+			timeline={metrics?.timeline ?? null}
+			{sentiments}
+			sessionStartedAt={data.sessionStartedAt}
+		/>
+	{/await}
 {/await}
