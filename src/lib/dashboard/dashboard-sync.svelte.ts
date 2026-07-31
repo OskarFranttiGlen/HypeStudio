@@ -9,6 +9,7 @@ import {
 	type LiveHypeStore
 } from './live-hype';
 import {
+	readLastHype,
 	sessionMismatch,
 	startDashboardSessionPoll,
 	type DashboardSessionPollOptions
@@ -50,14 +51,34 @@ export function startDashboardLiveSync(deps: DashboardLiveSyncDeps): void {
 		// initialHypeState is untracked so a late shell hydrate cannot restart Realtime
 		// and re-seed a stale cached idle/0 over live poll data.
 		const initial = untrack(() => parseInitialHypeState(deps.initialHypeState()));
-		const sync = realtime({
+		let sync = realtime({
 			supabase: deps.supabase,
 			sessionId,
 			initial,
 			store: deps.store
 		});
 
-		return () => sync.stop();
+		// Background tabs drop Realtime; resubscribe when the user returns.
+		const onVisible = (): void => {
+			if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+			sync.stop();
+			sync = realtime({
+				supabase: deps.supabase,
+				sessionId,
+				initial: null,
+				store: deps.store
+			});
+		};
+		if (typeof document !== 'undefined') {
+			document.addEventListener('visibilitychange', onVisible);
+		}
+
+		return () => {
+			if (typeof document !== 'undefined') {
+				document.removeEventListener('visibilitychange', onVisible);
+			}
+			sync.stop();
+		};
 	});
 
 	// Poll does not wait on shellReady — flipping shellReady during layout
@@ -67,6 +88,10 @@ export function startDashboardLiveSync(deps: DashboardLiveSyncDeps): void {
 
 		const userId = deps.overlayUserId();
 		if (!userId) return;
+
+		// Instant paint after leaving /dashboard — sessionStorage last sample.
+		const cached = readLastHype(userId);
+		if (cached) applyHypePayload(deps.store, { state: cached.state, score: cached.score });
 
 		const sessionId = deps.activeSessionId();
 		const handle = poll({

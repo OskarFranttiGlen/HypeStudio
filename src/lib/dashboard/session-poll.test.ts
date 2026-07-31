@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	parseOverlayPollPayload,
+	persistLastHype,
+	readLastHype,
 	sessionMismatch,
 	startDashboardSessionPoll
 } from './session-poll';
@@ -28,6 +30,14 @@ describe('parseOverlayPollPayload', () => {
 		expect(parseOverlayPollPayload(null)).toBeNull();
 		expect(parseOverlayPollPayload({ state: 'nope', score: 1 })).toBeNull();
 		expect(parseOverlayPollPayload({ state: 'hyped', score: 'x' })).toBeNull();
+	});
+});
+
+describe('last hype persistence', () => {
+	it('round-trips the last polled sample through sessionStorage', () => {
+		persistLastHype('user-1', { state: 'hyped', score: 90, sessionId: 's1' });
+		expect(readLastHype('user-1')).toEqual({ state: 'hyped', score: 90, sessionId: 's1' });
+		expect(readLastHype('other')).toBeNull();
 	});
 });
 
@@ -103,6 +113,30 @@ describe('startDashboardSessionPoll', () => {
 
 		await vi.advanceTimersByTimeAsync(5000);
 		expect(onPayload).toHaveBeenCalledTimes(1);
+		poll.stop();
+	});
+
+	it('forces an immediate poll when the tab becomes visible again', async () => {
+		const fetchImpl = vi.fn(async () => new Response(JSON.stringify(okPayload), { status: 200 }));
+		const onPayload = vi.fn();
+		const poll = startDashboardSessionPoll({
+			userId: 'u1',
+			intervalMs: 5000,
+			fetchImpl,
+			onPayload
+		});
+
+		await vi.advanceTimersByTimeAsync(0);
+		expect(fetchImpl).toHaveBeenCalledTimes(1);
+
+		Object.defineProperty(document, 'visibilityState', {
+			configurable: true,
+			get: () => 'visible'
+		});
+		document.dispatchEvent(new Event('visibilitychange'));
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(fetchImpl).toHaveBeenCalledTimes(2);
 		poll.stop();
 	});
 });
