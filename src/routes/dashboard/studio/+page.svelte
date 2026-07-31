@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DashboardSkeleton from '$lib/components/dashboard/DashboardSkeleton.svelte';
 	import StudioOps from '$lib/components/dashboard/StudioOps.svelte';
 	import type { PageData } from './$types';
 
@@ -7,4 +8,8 @@
 
 <svelte:head><title>Studio · Hype Studio</title></svelte:head>
 
-<StudioOps clips={data.metrics?.clips ?? null} />
+{#await data.metrics}
+	<DashboardSkeleton variant="studio" />
+{:then metrics}
+	<StudioOps clips={metrics?.clips ?? null} />
+{/await}

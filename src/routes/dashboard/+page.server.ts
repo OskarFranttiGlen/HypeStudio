@@ -5,6 +5,6 @@ export const load: PageServerLoad = async ({ locals, parent, depends }) => {
 	depends('dashboard:metrics');
 	const { activeSession } = await parent();
 	return {
-		metrics: await loadActiveSessionMetrics(locals.supabase, activeSession ?? null)
+		metrics: loadActiveSessionMetrics(locals.supabase, activeSession ?? null)
 	};
 };

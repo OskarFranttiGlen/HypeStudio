@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DashboardSkeleton from '$lib/components/dashboard/DashboardSkeleton.svelte';
 	import OverviewMonitor from '$lib/components/dashboard/OverviewMonitor.svelte';
 	import type { PageData } from './$types';
 
@@ -7,4 +8,8 @@
 
 <svelte:head><title>Overview · Hype Studio</title></svelte:head>
 
-<OverviewMonitor timeline={data.metrics?.timeline ?? null} />
+{#await data.metrics}
+	<DashboardSkeleton variant="overview" />
+{:then metrics}
+	<OverviewMonitor timeline={metrics?.timeline ?? null} />
+{/await}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
+	import { resetDashboardShellCache } from '$lib/dashboard/shell-cache';
 	import { dashboardMock } from './mock-data';
 
 	interface Props {
@@ -33,6 +34,7 @@
 			message = `Session API failed (${response.status})`;
 			return;
 		}
+		resetDashboardShellCache();
 		await Promise.all([invalidate('dashboard:shell'), invalidate('dashboard:metrics')]);
 	}
 </script>

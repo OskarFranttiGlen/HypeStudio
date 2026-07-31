@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Clapperboard, Eye, Play, Square } from '@lucide/svelte';
 	import { invalidate } from '$app/navigation';
+	import { resetDashboardShellCache } from '$lib/dashboard/shell-cache';
 	import { page } from '$app/state';
 	import logo from '$lib/assets/logo.svg';
 
@@ -33,6 +34,7 @@
 		const response = await fetch(path, { method: 'POST' });
 		busy = false;
 		if (!response.ok) return;
+		resetDashboardShellCache();
 		await Promise.all([invalidate('dashboard:shell'), invalidate('dashboard:metrics')]);
 	}
 </script>
