@@ -4,6 +4,7 @@
 	import { resetDashboardShellCache } from '$lib/dashboard/shell-cache';
 	import { page } from '$app/state';
 	import logo from '$lib/assets/logo.svg';
+	import DashboardWebhookBadge from './DashboardWebhookBadge.svelte';
 
 	type SessionStatus = 'bypass' | 'live' | 'offline';
 
@@ -12,9 +13,16 @@
 		messages?: string | null;
 		sessionStatus?: SessionStatus;
 		clipsReady?: number | null;
+		webhookConnected?: boolean | null;
 	}
 
-	let { live, messages = null, sessionStatus = 'offline', clipsReady = null }: Props = $props();
+	let {
+		live,
+		messages = null,
+		sessionStatus = 'offline',
+		clipsReady = null,
+		webhookConnected = null
+	}: Props = $props();
 
 	const statusMeta = $derived(
 		sessionStatus === 'bypass'
@@ -60,6 +68,9 @@
 		{/if}
 		{#if live}
 			<span class="dash-badge"><span class="live-dot" aria-hidden="true"></span>Live</span>
+		{/if}
+		{#if webhookConnected !== null}
+			<DashboardWebhookBadge connected={webhookConnected} />
 		{/if}
 		<span
 			class="dash-status dash-status--{sessionStatus}"

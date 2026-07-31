@@ -7,7 +7,7 @@ describe('HypeScoreChartCard', () => {
 		render(HypeScoreChartCard, { props: { timeline: [] } });
 
 		expect(screen.getByText('No samples yet.')).toBeVisible();
-		expect(screen.queryByRole('group', { name: 'Hype score chart' })).toBeNull();
+		expect(screen.queryByRole('img', { name: 'Hype score chart' })).toBeNull();
 	});
 
 	it('renders line chart when timeline has samples', () => {
@@ -20,7 +20,7 @@ describe('HypeScoreChartCard', () => {
 			}
 		});
 
-		expect(screen.getByRole('group', { name: 'Hype score chart' })).toBeVisible();
+		expect(screen.getByRole('img', { name: 'Hype score chart' })).toBeVisible();
 		expect(screen.queryByText('No samples yet.')).toBeNull();
 	});
 });

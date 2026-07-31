@@ -21,16 +21,20 @@
 <section class="dash-card">
 	<h2>Peak moments</h2>
 	<p class="dash-muted">Top hype spikes this session.</p>
-	<ul class="peaks-list">
-		{#each peaks as peak (peak.minute)}
-			{@const meta = studio.config.levels[peak.state]}
-			<li class="peak-item">
-				<span class="peak-item-main">
-					<HypeStateIcon state={peak.state} size={18} />
-					<span>{meta.label} · {minuteLabel(peak.minute)}</span>
-				</span>
-				<strong>{peak.score}</strong>
-			</li>
-		{/each}
-	</ul>
+	{#if peaks.length === 0}
+		<p class="dash-muted">No hype peaks recorded yet.</p>
+	{:else}
+		<ul class="peaks-list">
+			{#each peaks as peak (peak.minute)}
+				{@const meta = studio.config.levels[peak.state]}
+				<li class="peak-item">
+					<span class="peak-item-main">
+						<HypeStateIcon state={peak.state} size={18} />
+						<span>{meta.label} · {minuteLabel(peak.minute)}</span>
+					</span>
+					<strong>{peak.score}</strong>
+				</li>
+			{/each}
+		</ul>
+	{/if}
 </section>

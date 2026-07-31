@@ -1,17 +1,12 @@
 <script lang="ts">
 	import DashboardPageShell from './DashboardPageShell.svelte';
-	import HypeScoreChartCard from './HypeScoreChartCard.svelte';
+	import HypeTimeline from './HypeTimeline.svelte';
 	import PeakMomentsCard from './PeakMomentsCard.svelte';
 	import ProfileSessionsCard from './ProfileSessionsCard.svelte';
 	import SentimentFeed from './SentimentFeed.svelte';
+	import SessionCharts from './SessionCharts.svelte';
 	import SessionStats from './SessionStats.svelte';
-	import {
-		dashboardMock,
-		type PastSession,
-		type SentimentItem,
-		type SessionStat,
-		type TimelinePoint
-	} from './mock-data';
+	import type { PastSession, SentimentItem, SessionStat, TimelinePoint } from './mock-data';
 
 	interface Props {
 		timeline?: TimelinePoint[] | null;
@@ -22,16 +17,12 @@
 
 	let { timeline = null, stats = null, pastSessions = [], sentiments = [] }: Props = $props();
 
-	const resolvedTimeline = $derived(
-		timeline && timeline.length > 0 ? timeline : dashboardMock.timeline
+	const resolvedTimeline = $derived(timeline ?? []);
+	const resolvedStats = $derived(stats ?? []);
+	const trendSeries = $derived(
+		resolvedStats.find((stat) => stat.id === 'messages' || stat.id === 'viewers')?.series ?? []
 	);
-	const resolvedStats = $derived(stats && stats.length > 0 ? stats : dashboardMock.stats);
-	const resolvedSessions = $derived(
-		pastSessions.length > 0 ? pastSessions : dashboardMock.pastSessions
-	);
-	const resolvedSentiments = $derived(
-		sentiments.length > 0 ? sentiments : dashboardMock.sentiments
-	);
+	const hasCharts = $derived(resolvedTimeline.length > 0 || trendSeries.length > 0);
 </script>
 
 <DashboardPageShell
@@ -40,10 +31,13 @@
 	lead="Performance trends across all sessions — peaks, scores, and clip history."
 >
 	<SessionStats stats={resolvedStats} />
+	{#if hasCharts}
+		<SessionCharts timeline={resolvedTimeline} {trendSeries} />
+	{/if}
 	<div class="dash-grid">
 		<PeakMomentsCard timeline={resolvedTimeline} />
-		<HypeScoreChartCard timeline={resolvedTimeline} />
+		<HypeTimeline timeline={resolvedTimeline} />
 	</div>
-	<SentimentFeed sentiments={resolvedSentiments} />
-	<ProfileSessionsCard sessions={resolvedSessions} />
+	<SentimentFeed {sentiments} />
+	<ProfileSessionsCard sessions={pastSessions} />
 </DashboardPageShell>

@@ -3,11 +3,11 @@
 ## Endpoint
 
 ```
-GET /overlay/[sessionId]
+GET /overlay/[userId]
 ```
 
-- `sessionId` is an unguessable UUIDv4 secret. Treat as a bearer token.
-- No auth wall — the secret IS the auth. Rotate from dashboard if leaked.
+- `userId` is the streamer's Supabase auth UUID (stable per account). Copy from **Dashboard → Settings → Overlay**.
+- No login wall — the URL is intended for OBS Browser Source only. Treat it like an unlisted link; rotate by using a new account only if compromised.
 - Returns a transparent HTML page sized for OBS Browser Source (recommended 800×600, transparent background).
 
 ## Realtime Subscription

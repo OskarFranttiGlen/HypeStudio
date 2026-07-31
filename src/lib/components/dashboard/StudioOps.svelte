@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ClipRow from './ClipRow.svelte';
 	import DashboardPageShell from './DashboardPageShell.svelte';
-	import { dashboardMock, type ClipSuggestion } from './mock-data';
+	import type { ClipSuggestion } from './mock-data';
 
 	interface Props {
 		clips?: ClipSuggestion[] | null;
@@ -9,7 +9,7 @@
 
 	let { clips = null }: Props = $props();
 
-	const resolvedClips = $derived(clips && clips.length > 0 ? clips : dashboardMock.clips);
+	const resolvedClips = $derived(clips ?? []);
 </script>
 
 <DashboardPageShell

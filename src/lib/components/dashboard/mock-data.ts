@@ -97,8 +97,8 @@ export const dashboardMock: DashboardMock = {
 	live: true,
 	stats: [
 		{
-			id: 'viewers',
-			label: 'Viewers',
+			id: 'messages',
+			label: 'Messages',
 			value: '48.2K',
 			hint: 'Live now',
 			chart: 'area',

@@ -5,13 +5,13 @@
 
 	interface Props {
 		timeline: TimelinePoint[];
-		viewerSeries: number[];
+		trendSeries?: number[];
 	}
 
-	let { timeline, viewerSeries }: Props = $props();
+	let { timeline, trendSeries = [] }: Props = $props();
 </script>
 
 <div class="charts-row">
-	<ViewersChartCard {viewerSeries} />
+	<ViewersChartCard series={trendSeries} />
 	<HypeScoreChartCard {timeline} />
 </div>

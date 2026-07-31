@@ -1,0 +1,102 @@
+# Hype Studio — Judge Demo Script
+
+Production app: **https://hypestudio.vercel.app**
+
+Use this 3-minute walkthrough when presenting or when judges explore the repo without you in the room.
+
+---
+
+## Before you start (once)
+
+- [ ] Production: `AUTH_BYPASS=false` on Vercel
+- [ ] Supabase migrations applied (`0009` table grants, `0010` simulate hold)
+- [ ] Your Supabase auth UUID is in `ADMIN_USER_IDS`
+- [ ] Kick Developer Portal webhook URL: `https://hypestudio.vercel.app/api/webhooks/kick`
+- [ ] Sign in with Kick once so `channels.webhook_subscription_id` is set (check dashboard header: **Webhooks ✓**)
+
+---
+
+## Demo flow (~3 min)
+
+### 1. Landing (30s)
+
+Open `/` — animated pet cycles **idle → active → hyped → feral**.
+
+**Say:** “Raw chat velocity is noisy. Hype Studio weights mods, subs, and loyal chatters, then drives a live OBS pet plus clip timestamps.”
+
+### 2. Sign in (30s)
+
+Click **Sign in with Kick** → dashboard.
+
+**Say:** “Custom Kick OAuth — Kick isn’t standard OIDC, so we host a UserInfo shim and subscribe to chat webhooks on first login.”
+
+If OAuth fails in the room, skip to step 4 and use `/admin` (deterministic fallback).
+
+### 3. Overlay setup (30s)
+
+1. **Dashboard → Settings → Overlay**
+2. Copy overlay URL (`/overlay/[your-auth-user-id]`)
+3. Open URL in a **second browser window** (OBS Browser Source preview)
+
+**Say:** “Stable per-streamer URL. Supabase Realtime pushes state in under 100ms; 5s poll backup if Realtime drops.”
+
+### 4. Drive the pet (60s) — `/admin`
+
+1. Go to **`/admin`**
+2. Select your streamer (username or auth UUID)
+3. Click **Simulate** for each state: **idle → active → hyped → feral**
+
+Watch the **second window overlay** and **Dashboard → Overview** update together.
+
+**Say:** “Admin simulate writes `hype_states` with a 120s hold pin so judges see transitions without live chat. Same path Realtime uses for production ingest.”
+
+### 5. Analytics & Studio (30s)
+
+After simulating (with an active session):
+
+- **Overview** — live score chart + sentiment feed
+- **Analytics** — peaks, stats, session history (real data only; empty until you have sessions)
+- **Studio** — clip suggestions from hype peaks (export timestamps for editors)
+
+**Say:** “Clip suggestions come from local hype maxima — no scrubbing VODs for spikes.”
+
+### 6. Optional — live chat
+
+If webhooks are connected and you’re live on Kick, chat on stream. Messages land in `messages`, recompute hype, overlay updates within ~1s.
+
+---
+
+## Architecture talking points
+
+| Topic                 | Where in code                                                    |
+| --------------------- | ---------------------------------------------------------------- |
+| Weighted hype engine  | `src/lib/hype-engine/score.ts`, `docs/HYPE_ENGINE.md`            |
+| Chat ingest           | `src/routes/api/webhooks/kick`, `src/lib/server/chat-ingest.ts`  |
+| Overlay Realtime      | `src/lib/overlay/overlay-sync.ts`, `src/lib/overlay/realtime.ts` |
+| Gemini on spikes only | `src/lib/server/sentiment/pipeline.ts`                           |
+| Pet crossfade         | `src/lib/components/overlay/OverlayPet.svelte`                   |
+| Tests + CI            | `npm run validate`, `.github/workflows/ci.yml`                   |
+
+---
+
+## Troubleshooting
+
+| Symptom                                       | Fix                                                                     |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| Admin simulate → `database_permission_denied` | Run migration `0009_table_grants.sql` on Supabase                       |
+| Overlay stuck on idle                         | Re-simulate from `/admin`; check second window URL matches your user id |
+| **Webhooks ✗** in header                      | Set Kick portal URL; re-sign-in with `events:subscribe` scope           |
+| Analytics empty                               | Expected with no session — run `/admin` simulate or start a session     |
+| Pet doesn’t decay between messages            | Deploy hype-tick cron: `./scripts/deploy-hype-tick-cron.sh`             |
+
+---
+
+## Local dev
+
+```bash
+npm install
+cp .env.example .env   # fill Supabase + Kick keys; keep AUTH_BYPASS=false for prod-like demo
+npm run dev -- --open
+```
+
+For UI-only local work (no OAuth): set `AUTH_BYPASS=true` in `.env` — **never on Vercel production**.

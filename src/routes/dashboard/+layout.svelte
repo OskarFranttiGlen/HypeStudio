@@ -89,6 +89,9 @@
 	);
 
 	const messagesStat = $derived(data.activeSession ? messageCount : null);
+	const webhookConnected = $derived(
+		data.authBypass || !data.channel ? null : Boolean(data.channel.webhook_subscription_id)
+	);
 </script>
 
 <main class="dash">
@@ -97,6 +100,7 @@
 		messages={messagesStat}
 		{sessionStatus}
 		{clipsReady}
+		{webhookConnected}
 	/>
 	<DashboardTabs current={currentTab} />
 	<DashboardOutlet>

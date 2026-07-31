@@ -45,10 +45,10 @@
 
 ### Streamer Setup
 
-The overlay is delivered via a dedicated, transparent web route (`/overlay/[sessionId]`) added directly as an **OBS Browser Source**:
+The overlay is delivered via a dedicated, transparent web route (`/overlay/[userId]`) added directly as an **OBS Browser Source**. The URL uses your stable Supabase auth user id (copy from **Dashboard → Settings → Overlay**):
 
 ```
-https://hypestudio.app/overlay/8f429a1a-3e28-4fbb
+https://hypestudio.vercel.app/overlay/YOUR-AUTH-USER-UUID?pos=br&scale=1&opacity=1
 ```
 
 ### Setup Steps:
@@ -70,7 +70,7 @@ HypeStudio/
 │   │   ├── stores/         # Svelte stores (hype state, session)
 │   │   └── utils/           # Pure helpers (hype scoring, weighting)
 │   ├── routes/
-│   │   ├── overlay/[sessionId]/  # Transparent OBS browser source
+│   │   ├── overlay/[userId]/     # Transparent OBS browser source
 │   │   ├── dashboard/      # Streamer analytics dashboard
 │   │   ├── auth/            # Kick OAuth 2.1 callback + handlers
 │   │   └── api/             # SvelteKit endpoints (webhooks, AI triggers)
@@ -81,13 +81,15 @@ HypeStudio/
 
 ## 🚀 Getting Started
 
-> **Note:** Foundations + TDD tooling ready. Next: Phase 1 auth/dashboard. See `docs/ROADMAP.md`.
-
 ```bash
 npm install
-cp .env.example .env   # fill PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_ANON_KEY
+cp .env.example .env   # fill PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_ANON_KEY + Kick OAuth
 npm run dev -- --open
 ```
+
+**Judge / demo walkthrough:** see **[DEMO.md](DEMO.md)** — overlay copy, `/admin` simulate, live chat checklist.
+
+Production: **https://hypestudio.vercel.app**
 
 TDD loop and quality gates:
 
@@ -98,6 +100,7 @@ npm run validate        # format, lint, types, coverage, build
 
 ## 📚 Documentation
 
+- **[Demo script (judges)](DEMO.md)**
 - [Architecture Overview](docs/ARCHITECTURE.md)
 - [Hype Metric Engine](docs/HYPE_ENGINE.md)
 - [Overlay Realtime Protocol](docs/OVERLAY_PROTOCOL.md)

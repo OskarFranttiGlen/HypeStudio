@@ -1,62 +1,37 @@
 <script lang="ts">
-	import { Clock3, Eye, Gauge } from '@lucide/svelte';
-	import ChartTip from './ChartTip.svelte';
-	import { sparkAreaPath, sparklineCoords, sparklinePoints } from './chart-paths';
+	import AnalyticsAreaCanvas from './AnalyticsAreaCanvas.svelte';
+	import { STAT_CHART_THEMES, toIndexSeries } from './analytics-charts';
 
 	interface Props {
-		viewerSeries: number[];
+		series: number[];
+		title?: string;
+		lead?: string;
 	}
 
-	let { viewerSeries }: Props = $props();
+	let {
+		series,
+		title = 'Chat activity',
+		lead = 'Message-weighted hype samples this session.'
+	}: Props = $props();
 
-	const w = 320;
-	const h = 110;
-	let hover = $state<number | null>(null);
-
-	const coords = $derived(sparklineCoords(viewerSeries, w, h, 6));
-	const points = $derived(sparklinePoints(viewerSeries, w, h, 6));
-	const area = $derived(sparkAreaPath(points, w, h));
-	const active = $derived(hover !== null ? coords[hover] : undefined);
+	const data = $derived(toIndexSeries(series));
+	const theme = STAT_CHART_THEMES.messages;
 </script>
 
-<section class="dash-card chart-panel chart-host">
-	<h2>Viewers</h2>
-	<p class="dash-muted">Audience curve this session.</p>
-	<svg class="panel-chart" viewBox="0 0 {w} {h}" role="group" aria-label="Viewers chart">
-		<path class="stat-area" d={area} />
-		<polyline class="stat-line" {points} fill="none" />
-		{#each coords as point (point.index)}
-			<circle
-				class="chart-hit"
-				cx={point.x}
-				cy={point.y}
-				r="9"
-				role="button"
-				tabindex="0"
-				aria-label="Viewers sample {point.index + 1}: {point.value}"
-				onmouseenter={() => (hover = point.index)}
-				onmouseleave={() => (hover = null)}
-				onfocus={() => (hover = point.index)}
-				onblur={() => (hover = null)}
-			/>
-		{/each}
-	</svg>
-	{#if active}
-		<ChartTip open={true} leftPct={(active.x / w) * 100}>
-			{#snippet rows()}
-				<span class="timeline-tip-row">
-					<Eye size={12} strokeWidth={2.25} aria-hidden="true" />
-					<strong>Viewers</strong>
-				</span>
-				<span class="timeline-tip-row">
-					<Gauge size={12} strokeWidth={2.25} aria-hidden="true" />
-					<span>{active.value}K trend</span>
-				</span>
-				<span class="timeline-tip-row">
-					<Clock3 size={12} strokeWidth={2.25} aria-hidden="true" />
-					<span>Sample {active.index + 1}/{viewerSeries.length}</span>
-				</span>
-			{/snippet}
-		</ChartTip>
+<section class="dash-card chart-panel analytics-chart">
+	<h2>{title}</h2>
+	<p class="dash-muted">{lead}</p>
+	{#if series.length === 0}
+		<p class="dash-muted chart-empty">No activity samples yet.</p>
+	{:else}
+		<AnalyticsAreaCanvas {data} {theme} ariaLabel="Chat activity chart" />
 	{/if}
 </section>
+
+<style>
+	.chart-empty {
+		min-height: 6rem;
+		display: grid;
+		place-items: center;
+	}
+</style>
