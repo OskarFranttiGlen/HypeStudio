@@ -26,7 +26,17 @@ export function findTargetByUsername(
 	targets: AdminSimulateTarget[],
 	username: string
 ): AdminSimulateTarget | undefined {
-	return targets.find((target) => target.username === username);
+	const q = username.trim().toLowerCase();
+	if (!q) return undefined;
+	return targets.find((target) => target.username.toLowerCase() === q);
+}
+
+export async function fetchAdminTargets(query = ''): Promise<AdminSimulateTarget[]> {
+	const params = query.trim() ? `?q=${encodeURIComponent(query.trim())}` : '';
+	const response = await fetch(`/api/admin/targets${params}`);
+	if (!response.ok) return [];
+	const payload = (await response.json()) as { targets?: AdminSimulateTarget[] };
+	return payload.targets ?? [];
 }
 
 export async function postSimulateHype(

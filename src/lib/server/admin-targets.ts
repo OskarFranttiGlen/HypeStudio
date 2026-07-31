@@ -21,11 +21,15 @@ function usernameForAuthUser(user: User): string {
 export async function listAdminSimulateTargets(
 	admin: SupabaseClient<Database>
 ): Promise<AdminSimulateTarget[]> {
-	const { data: channels } = await admin
+	const { data: channels, error: channelsError } = await admin
 		.from('channels')
 		.select('auth_user_id, username, kick_channel_id')
 		.not('auth_user_id', 'is', null)
 		.order('username');
+
+	if (channelsError) {
+		console.error('admin list channels failed', channelsError.message);
+	}
 
 	const channelIds = (channels ?? []).map((row) => row.kick_channel_id);
 	const { data: sessions } = channelIds.length

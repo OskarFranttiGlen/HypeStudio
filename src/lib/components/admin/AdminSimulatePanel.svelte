@@ -1,38 +1,50 @@
 <script lang="ts">
 	import './admin-simulate-panel.css';
+	import AdminStreamerSelect from './AdminStreamerSelect.svelte';
 	import { HYPE_STATES, type HypeState } from '$lib/components/dashboard/studio-config';
 	import type { AdminSimulateTarget } from '$lib/server/admin-targets';
 	import {
-		filterAdminTargets,
-		findTargetByUsername,
+		fetchAdminTargets,
 		postSimulateHype,
 		type SimulateHypeResult
 	} from './admin-simulate-panel';
+	import { onMount } from 'svelte';
 
 	interface Props {
 		targets: AdminSimulateTarget[];
 	}
 
-	let { targets }: Props = $props();
+	let { targets: initialTargets }: Props = $props();
 
+	let targets = $state<AdminSimulateTarget[]>([]);
 	let query = $state('');
 	let selectedId = $state('');
 	let hypeState = $state<HypeState>('hyped');
 	let busy = $state(false);
+	let loadingTargets = $state(true);
 	let result = $state<SimulateHypeResult | null>(null);
 
-	const selected = $derived(targets.find((target) => target.authUserId === selectedId) ?? null);
-	const filtered = $derived(filterAdminTargets(targets, query));
-
-	$effect(() => {
-		if (!selectedId && targets[0]) selectedId = targets[0].authUserId;
+	const filtered = $derived.by(() => {
+		const q = query.trim().toLowerCase();
+		if (!q) return targets;
+		return targets.filter(
+			(target) =>
+				target.username.toLowerCase().includes(q) || target.authUserId.toLowerCase().includes(q)
+		);
 	});
 
-	function pickTarget(target: AdminSimulateTarget): void {
-		selectedId = target.authUserId;
-		query = target.username;
-		result = null;
-	}
+	$effect(() => {
+		if (!selectedId && filtered[0]) selectedId = filtered[0].authUserId;
+	});
+
+	onMount(() => {
+		void (async () => {
+			const fresh = await fetchAdminTargets();
+			targets = fresh.length > 0 ? fresh : initialTargets;
+			if (!selectedId && targets[0]) selectedId = targets[0].authUserId;
+			loadingTargets = false;
+		})();
+	});
 
 	async function simulate(): Promise<void> {
 		if (!selectedId || busy) return;
@@ -51,39 +63,19 @@
 <section class="admin-card">
 	<h2>Simulate hype</h2>
 
-	<label class="admin-field" for="admin-user-search">Streamer</label>
-	<input
-		id="admin-user-search"
-		type="search"
-		placeholder="Search streamers…"
-		autocomplete="off"
-		bind:value={query}
-		oninput={() => {
-			const match = findTargetByUsername(targets, query);
-			if (match) selectedId = match.authUserId;
+	<AdminStreamerSelect
+		{targets}
+		{filtered}
+		{query}
+		{selectedId}
+		loading={loadingTargets}
+		onQueryChange={(value) => {
+			query = value;
 		}}
-		onfocus={() => {
-			if (selected && query === selected.username) query = '';
+		onSelect={(authUserId) => {
+			selectedId = authUserId;
 		}}
 	/>
-
-	<ul class="admin-target-list" role="listbox" aria-label="Streamers">
-		{#each filtered as target (target.authUserId)}
-			<li>
-				<button
-					type="button"
-					class="admin-target"
-					class:admin-target--selected={selectedId === target.authUserId}
-					role="option"
-					aria-selected={selectedId === target.authUserId}
-					onclick={() => pickTarget(target)}
-				>
-					<strong>{target.username}</strong>
-					<span>{target.activeSessionId ? 'Live session' : 'No active session'}</span>
-				</button>
-			</li>
-		{/each}
-	</ul>
 
 	<label class="admin-field" for="admin-hype-state">Chat vibe</label>
 	<select id="admin-hype-state" bind:value={hypeState}>
@@ -92,7 +84,12 @@
 		{/each}
 	</select>
 
-	<button type="button" class="admin-submit" disabled={!selectedId || busy} onclick={simulate}>
+	<button
+		type="button"
+		class="admin-submit"
+		disabled={!selectedId || busy || loadingTargets}
+		onclick={simulate}
+	>
 		{busy ? 'Simulating…' : 'Simulate'}
 	</button>
 
