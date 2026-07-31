@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './admin-simulate-panel.css';
 	import AdminStreamerSelect from './AdminStreamerSelect.svelte';
+	import AdminChatSimulator from './AdminChatSimulator.svelte';
 	import { HYPE_STATES, type HypeState } from '$lib/components/dashboard/studio-config';
 	import type { AdminSimulateTarget } from '$lib/server/admin-targets';
 	import {
@@ -105,3 +106,5 @@
 		</p>
 	{/if}
 </section>
+
+<AdminChatSimulator authUserId={effectiveSelectedId} disabled={loadingTargets} />

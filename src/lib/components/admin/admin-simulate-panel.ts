@@ -58,3 +58,29 @@ export async function postSimulateHype(
 	});
 	return (await response.json()) as SimulateHypeResult;
 }
+
+export interface SimulateChatResult {
+	ok: boolean;
+	error?: string;
+	step?: string;
+	detail?: string;
+	sessionId?: string;
+	score?: number;
+	state?: string;
+	spike?: boolean;
+	messagesSent?: number;
+	channelBootstrapped?: boolean;
+}
+
+export async function postSimulateChat(
+	authUserId: string,
+	scenario: string,
+	count?: number
+): Promise<SimulateChatResult> {
+	const response = await fetch('/api/admin/simulate-chat', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ authUserId, scenario, count })
+	});
+	return (await response.json()) as SimulateChatResult;
+}

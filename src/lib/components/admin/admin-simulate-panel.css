@@ -49,6 +49,19 @@
 	font-size: 0.8rem;
 	opacity: 0.75;
 }
+.admin-chat-actions {
+	display: flex;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+.admin-submit--ghost {
+	background: transparent;
+	color: inherit;
+	border: 1px solid var(--kick-green, #53fc18);
+}
+.admin-chat-sim input[type='range'] {
+	width: 100%;
+}
 .admin-submit {
 	justify-self: start;
 	padding: 0.55rem 1rem;

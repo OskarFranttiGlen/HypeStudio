@@ -227,16 +227,21 @@ async function ensureStreamerChannel(
 	return { ok: true, channelId: kickUserId, bootstrapped: true };
 }
 
-/** Set hype_states directly so overlay + dashboard pets jump to the chosen state. */
-export async function simulateHypeForUser(
+/** Bootstrap (or reuse) a streamer channel + active session + hype config for simulation. */
+export async function bootstrapSimSession(
 	admin: SupabaseClient<Database>,
-	input: SimulateHypeInput
-): Promise<SimulateHypeResult> {
-	if (!['idle', 'active', 'hyped', 'feral'].includes(input.state)) {
-		return { ok: false, error: 'invalid_state' };
-	}
-
-	const channel = await ensureStreamerChannel(admin, input.authUserId, input.username);
+	authUserId: string,
+	username: string
+): Promise<
+	| { ok: true; sessionId: string; channelId: string; bootstrapped: boolean }
+	| {
+			ok: false;
+			error: 'database_permission_denied' | 'bootstrap_failed';
+			step: SimulateHypeBootstrapStep;
+			detail?: string;
+	  }
+> {
+	const channel = await ensureStreamerChannel(admin, authUserId, username);
 	if (!channel.ok) {
 		return {
 			ok: false,
@@ -254,8 +259,37 @@ export async function simulateHypeForUser(
 		return { ok: false, error: 'bootstrap_failed', step: 'session' };
 	}
 
-	const studioConfig = await resolveStudioConfig(admin, input.authUserId);
+	const studioConfig = await resolveStudioConfig(admin, authUserId);
 	await upsertHypeConfigForSession(admin, sessionId, studioConfigToPayload(studioConfig));
+
+	return {
+		ok: true,
+		sessionId,
+		channelId: channel.channelId,
+		bootstrapped: channel.bootstrapped
+	};
+}
+
+/** Set hype_states directly so overlay + dashboard pets jump to the chosen state. */
+export async function simulateHypeForUser(
+	admin: SupabaseClient<Database>,
+	input: SimulateHypeInput
+): Promise<SimulateHypeResult> {
+	if (!['idle', 'active', 'hyped', 'feral'].includes(input.state)) {
+		return { ok: false, error: 'invalid_state' };
+	}
+
+	const boot = await bootstrapSimSession(admin, input.authUserId, input.username);
+	if (!boot.ok) {
+		return {
+			ok: false,
+			error: boot.error,
+			step: boot.step,
+			...(boot.detail ? { detail: boot.detail } : {})
+		};
+	}
+	const sessionId = boot.sessionId;
+
 	const thresholds = await loadSessionThresholds(admin, sessionId);
 	const score = scoreForHypeState(input.state, thresholds);
 	const now = new Date();
@@ -292,6 +326,6 @@ export async function simulateHypeForUser(
 		sessionId,
 		score,
 		state: input.state,
-		channelBootstrapped: channel.bootstrapped
+		channelBootstrapped: boot.bootstrapped
 	};
 }
