@@ -39,7 +39,15 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	const result = await simulateHypeForUser(admin, { authUserId, username, state });
 
 	if (!result.ok) {
-		return json({ ok: false, error: result.error }, { status: 422 });
+		return json(
+			{
+				ok: false,
+				error: result.error,
+				...(result.step ? { step: result.step } : {}),
+				...(result.detail ? { detail: result.detail } : {})
+			},
+			{ status: 422 }
+		);
 	}
 
 	return json(result);

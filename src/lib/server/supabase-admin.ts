@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '$lib/database.types';
 import { getSupabasePublicConfig, getSupabaseServiceRoleKey } from '$lib/server/env';
+import { assertServiceRoleKey } from '$lib/server/service-role-key';
 
 let adminClient: SupabaseClient<Database> | null = null;
 
@@ -8,7 +9,9 @@ let adminClient: SupabaseClient<Database> | null = null;
 export function createSupabaseAdminClient(): SupabaseClient<Database> {
 	if (adminClient) return adminClient;
 	const { url } = getSupabasePublicConfig();
-	adminClient = createClient<Database>(url, getSupabaseServiceRoleKey(), {
+	const serviceRoleKey = getSupabaseServiceRoleKey();
+	assertServiceRoleKey(serviceRoleKey);
+	adminClient = createClient<Database>(url, serviceRoleKey, {
 		auth: { persistSession: false, autoRefreshToken: false }
 	});
 	return adminClient;

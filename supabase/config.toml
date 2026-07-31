@@ -41,8 +41,6 @@ enabled = true
 site_url = "http://localhost:5173"
 additional_redirect_urls = ["http://localhost:5173/auth/callback", "http://localhost:5174/auth/callback", "http://localhost:5175/auth/callback"]
 jwt_expiry = 3600
-refresh_token_rotation_enabled = true
-refresh_token_reuse_interval = 10
 enable_signup = true
 enable_anonymous_sign_ins = false
 
@@ -59,7 +57,3 @@ enabled = false
 
 [functions.hype-tick]
 verify_jwt = false
-
-[experimental]
-[experimental.webhooks]
-enabled = false

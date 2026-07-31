@@ -11,7 +11,7 @@ describe('database permission helpers', () => {
 		).toBe(true);
 	});
 
-	it('provides a service role setup hint', () => {
-		expect(databasePermissionHint()).toMatch(/SUPABASE_SERVICE_ROLE_KEY/);
+	it('provides a grants setup hint', () => {
+		expect(databasePermissionHint()).toMatch(/0009_table_grants/);
 	});
 });

@@ -9,5 +9,5 @@ export function isDatabasePermissionError(error: DatabaseErrorLike | null | unde
 }
 
 export function databasePermissionHint(): string {
-	return 'Server database access misconfigured — set SUPABASE_SERVICE_ROLE_KEY on Vercel to the Supabase service_role secret (not the anon key).';
+	return 'Database role grants missing — run Supabase migration 0009_table_grants.sql (or supabase db push). Also verify SUPABASE_SERVICE_ROLE_KEY is the service_role secret.';
 }
