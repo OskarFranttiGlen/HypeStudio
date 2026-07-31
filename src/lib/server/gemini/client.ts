@@ -6,15 +6,21 @@ const DEFAULT_MODEL = 'gemini-2.5-flash-lite';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const SYSTEM_PROMPT = `You are a hype analyst for a live KICK stream. Given recent chat messages and
-current hype context, produce a concise summary of WHY the chat is reacting.
+current hype context, produce a concise summary of WHY the chat is reacting and one coaching action
+for the streamer.
 
 Output strictly as JSON:
 {
   "summary": "<= 240 chars, present tense, no quotes, e.g. 'Chat erupting after a 1v5 clutch in Round 5'",
+  "suggested_action": "<= 120 chars, imperative coaching for the streamer right now, e.g. 'Thank chat for the clutch play.'",
   "sentiment": "positive" | "negative" | "neutral" | "hyped" | "angry",
   "topics": ["<= 5 short tags"],
   "confidence": 0.0-1.0
 }
+
+Rules for suggested_action: actionable, streamer-facing, grounded in chat and hype level; no quotes.
+High hype examples: thank the community, call out the moment for a clip. Milder spikes: engage chat
+on what they are reacting to.
 
 Do not include any text outside the JSON object.`;
 

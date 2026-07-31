@@ -42,6 +42,7 @@ describe('analyzeSentiment', () => {
 				geminiResponse(
 					JSON.stringify({
 						summary: 'Chat erupting after clutch play',
+						suggested_action: 'Thank chat for the clutch play.',
 						sentiment: 'hyped',
 						topics: ['clutch', 'valorant'],
 						confidence: 0.91
@@ -60,6 +61,7 @@ describe('analyzeSentiment', () => {
 		expect(result.ok).toBe(true);
 		if (result.ok) {
 			expect(result.summary).toBe('Chat erupting after clutch play');
+			expect(result.suggested_action).toBe('Thank chat for the clutch play.');
 			expect(result.sentiment).toBe('hyped');
 			expect(result.topics).toEqual(['clutch', 'valorant']);
 			expect(result.confidence).toBe(0.91);

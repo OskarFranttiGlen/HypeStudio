@@ -10,6 +10,7 @@ function validAnalysis(): Extract<SentimentAnalysis, { ok: true }> {
 	return {
 		ok: true,
 		summary: 'Chat erupting after clutch',
+		suggested_action: 'Thank chat for the clutch moment.',
 		sentiment: 'hyped',
 		topics: ['clutch'],
 		confidence: 0.9,
@@ -244,6 +245,7 @@ describe('runSentimentPipeline', () => {
 		expect(state.insertedSummaries[0]).toMatchObject({
 			session_id: SESSION_ID,
 			summary: 'Chat erupting after clutch',
+			suggested_action: 'Thank chat for the clutch moment.',
 			sentiment: 'hyped',
 			hype_score: 150,
 			state: 'hyped'

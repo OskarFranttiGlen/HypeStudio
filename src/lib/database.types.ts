@@ -250,6 +250,7 @@ export interface Database {
 					id: string;
 					session_id: string;
 					summary: string;
+					suggested_action: string | null;
 					sentiment: string;
 					topics: string[];
 					confidence: number | null;
@@ -262,6 +263,7 @@ export interface Database {
 				Insert: {
 					session_id: string;
 					summary: string;
+					suggested_action?: string | null;
 					sentiment: string;
 					topics?: string[];
 					confidence?: number | null;
@@ -276,6 +278,7 @@ export interface Database {
 					id?: string;
 					session_id?: string;
 					summary?: string;
+					suggested_action?: string | null;
 					sentiment?: string;
 					topics?: string[];
 					confidence?: number | null;

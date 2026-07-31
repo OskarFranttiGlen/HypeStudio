@@ -177,6 +177,7 @@ export async function runSentimentPipeline(
 	await admin.from('sentiment_summaries').insert({
 		session_id: options.sessionId,
 		summary: analysis.summary,
+		suggested_action: analysis.suggested_action,
 		sentiment: analysis.sentiment,
 		topics: analysis.topics,
 		confidence: analysis.confidence,

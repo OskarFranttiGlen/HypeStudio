@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '$lib/database.types';
 import { bootstrapSimSession } from './admin-simulate-hype';
 import { recomputeSessionHype } from './hype-recompute';
+import { triggerSentimentOnSpike } from './sentiment/pipeline';
 import {
 	generateMockChatBatch,
 	scenarioDefaultCount,
@@ -135,6 +136,15 @@ export async function simulateChatForUser(
 	}
 
 	const hype = await recomputeSessionHype(admin, boot.sessionId, now);
+
+	void triggerSentimentOnSpike(admin, {
+		sessionId: hype.sessionId,
+		score: hype.score,
+		state: hype.state,
+		spike: hype.spike
+	}).catch((error: unknown) => {
+		console.error('sentiment pipeline failed after chat sim', error);
+	});
 
 	return {
 		ok: true,

@@ -15,7 +15,7 @@ describe('OverviewMonitor', () => {
 		expect(screen.getByRole('heading', { name: 'Hype status' })).toBeVisible();
 		expect(screen.getByRole('img', { name: /pet animation/i })).toBeVisible();
 		expect(screen.getByText('No samples yet.')).toBeVisible();
-		expect(screen.getByRole('heading', { name: 'Sentiment feed' })).toBeVisible();
+		expect(screen.getByRole('heading', { name: 'Chat insights' })).toBeVisible();
 		expect(screen.getByText('No chat insights yet this session.')).toBeVisible();
 		expect(screen.queryByText('Peak score')).toBeNull();
 		expect(screen.queryByText('Uptime')).toBeNull();

@@ -9,7 +9,8 @@ Use this 3-minute walkthrough when presenting or when judges explore the repo wi
 ## Before you start (once)
 
 - [ ] Production: `AUTH_BYPASS=false` on Vercel
-- [ ] Supabase migrations applied (`0009` table grants, `0010` simulate hold)
+- [ ] Supabase migrations applied (`0009` table grants, `0010` simulate hold, `0011` suggested actions)
+- [ ] `GEMINI_API_KEY` set on Vercel (Chat insights + suggested actions on hyped/feral spikes)
 - [ ] Your Supabase auth UUID is in `ADMIN_USER_IDS`
 - [ ] Kick Developer Portal webhook URL: `https://hypestudio.vercel.app/api/webhooks/kick`
 - [ ] Sign in with Kick once so `channels.webhook_subscription_id` is set (check dashboard header: **Webhooks ✓**)
@@ -63,7 +64,7 @@ The **8-bit hype bar** under the pet fills as score climbs toward feral. Toggle 
 
 After simulating (with an active session):
 
-- **Overview** — live score chart + sentiment feed
+- **Overview** — live score chart + **Chat insights** (Gemini summary + **Try:** suggested action on hyped/feral spikes)
 - **Analytics** — peaks, stats, session history (real data only; empty until you have sessions)
 - **Studio** — clip suggestions from hype peaks (export timestamps for editors)
 
@@ -77,15 +78,15 @@ If webhooks are connected and you’re live on Kick, chat on stream. Messages la
 
 ## Architecture talking points
 
-| Topic                 | Where in code                                                    |
-| --------------------- | ---------------------------------------------------------------- |
-| Weighted hype engine  | `src/lib/hype-engine/score.ts`, `docs/HYPE_ENGINE.md`            |
-| Chat ingest           | `src/routes/api/webhooks/kick`, `src/lib/server/chat-ingest.ts`  |
-| Admin chat simulator  | `src/lib/server/admin-mock-chat.ts`, `/api/admin/simulate-chat`  |
-| Overlay Realtime      | `src/lib/overlay/overlay-sync.ts`, `src/lib/overlay/realtime.ts` |
-| Gemini on spikes only | `src/lib/server/sentiment/pipeline.ts`                           |
-| Pet crossfade         | `src/lib/components/overlay/OverlayPet.svelte`                   |
-| Tests + CI            | `npm run validate`, `.github/workflows/ci.yml`                   |
+| Topic                 | Where in code                                                           |
+| --------------------- | ----------------------------------------------------------------------- |
+| Weighted hype engine  | `src/lib/hype-engine/score.ts`, `docs/HYPE_ENGINE.md`                   |
+| Chat ingest           | `src/routes/api/webhooks/kick`, `src/lib/server/chat-ingest.ts`         |
+| Admin chat simulator  | `src/lib/server/admin-mock-chat.ts`, `/api/admin/simulate-chat`         |
+| Overlay Realtime      | `src/lib/overlay/overlay-sync.ts`, `src/lib/overlay/realtime.ts`        |
+| Gemini on spikes only | `src/lib/server/sentiment/pipeline.ts` (also runs after admin chat sim) |
+| Pet crossfade         | `src/lib/components/overlay/OverlayPet.svelte`                          |
+| Tests + CI            | `npm run validate`, `.github/workflows/ci.yml`                          |
 
 ---
 
@@ -99,6 +100,7 @@ If webhooks are connected and you’re live on Kick, chat on stream. Messages la
 | Overlay stuck on idle                         | Re-simulate from `/admin`; check second window URL matches your user id                                                                                                                                                             |
 | **Webhooks ✗** in header                      | Set Kick portal URL; re-sign-in with `events:subscribe` scope                                                                                                                                                                       |
 | Analytics empty                               | Expected with no session — run `/admin` simulate or start a session                                                                                                                                                                 |
+| Chat insights empty after sim                 | Use `hyped` or `feral` scenario (spike trigger); ensure `GEMINI_API_KEY` is set; insights appear ~3s after pet hits spike tier                                                                                                      |
 | Pet doesn’t decay between messages            | Deploy hype-tick cron: `./scripts/deploy-hype-tick-cron.sh`                                                                                                                                                                         |
 
 ### OBS browser source checklist

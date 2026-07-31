@@ -13,7 +13,7 @@ function relativeTimeLabel(fromIso: string, now: Date): string {
 function toSentimentItem(
 	row: Pick<
 		Database['public']['Tables']['sentiment_summaries']['Row'],
-		'id' | 'summary' | 'sentiment' | 'topics' | 'created_at'
+		'id' | 'summary' | 'suggested_action' | 'sentiment' | 'topics' | 'created_at'
 	>,
 	now: Date
 ): SentimentItem {
@@ -29,6 +29,7 @@ function toSentimentItem(
 				? sentiment
 				: 'neutral',
 		summary: row.summary,
+		suggestedAction: row.suggested_action,
 		topics: row.topics
 	};
 }
@@ -40,7 +41,7 @@ export async function loadRecentSentiments(
 ): Promise<SentimentItem[]> {
 	const { data } = await supabase
 		.from('sentiment_summaries')
-		.select('id, summary, sentiment, topics, created_at')
+		.select('id, summary, suggested_action, sentiment, topics, created_at')
 		.eq('session_id', sessionId)
 		.order('created_at', { ascending: false })
 		.limit(limit);

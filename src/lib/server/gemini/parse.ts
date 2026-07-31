@@ -48,11 +48,12 @@ export function parseGeminiSentimentJson(rawResponse: string): SentimentResult |
 
 	const record = readRecord(parsed);
 	const summary = readString(record?.summary);
+	const suggestedAction = readString(record?.suggested_action);
 	const sentiment = readSentimentLabel(record?.sentiment);
 	const topics = readTopics(record?.topics);
 	const confidence = readNumber(record?.confidence);
 
-	if (!summary || !sentiment || !topics || confidence === null) {
+	if (!summary || !suggestedAction || !sentiment || !topics || confidence === null) {
 		return { ok: false, error: 'invalid_shape', raw_response: rawResponse };
 	}
 
@@ -63,6 +64,7 @@ export function parseGeminiSentimentJson(rawResponse: string): SentimentResult |
 	return {
 		ok: true,
 		summary: summary.slice(0, 240),
+		suggested_action: suggestedAction.slice(0, 120),
 		sentiment,
 		topics,
 		confidence,

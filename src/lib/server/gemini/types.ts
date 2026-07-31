@@ -20,6 +20,7 @@ export interface SentimentInput {
 export interface SentimentResult {
 	ok: true;
 	summary: string;
+	suggested_action: string;
 	sentiment: SentimentLabel;
 	topics: string[];
 	confidence: number;

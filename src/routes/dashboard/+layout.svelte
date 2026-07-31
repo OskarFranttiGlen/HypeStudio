@@ -18,6 +18,7 @@
 		wireDashboardShellLoad,
 		wireDashboardVisibilityRefresh
 	} from '$lib/dashboard/dashboard-shell-effects';
+	import { wireSentimentMetricsRefresh } from '$lib/dashboard/wire-sentiment-metrics-refresh';
 	import '$lib/components/dashboard/dashboard.css';
 	import { invalidate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
@@ -53,16 +54,27 @@
 
 	$effect(() => {
 		if (authBypass || !overlayUserId) return;
-		return wireDashboardOverlaySync({
+
+		const sentimentRefresh = wireSentimentMetricsRefresh({
+			applyLive: applyLiveHypeFromPoll,
+			invalidate: (key) => void invalidate(key)
+		});
+
+		const stopSync = wireDashboardOverlaySync({
 			userId: overlayUserId,
 			activeSessionId,
 			supabase: supabaseBrowser,
-			applyLive: applyLiveHypeFromPoll,
+			applyLive: sentimentRefresh.applyLive,
 			onSessionChange: () => {
 				void invalidate('dashboard:session');
 				void invalidate('dashboard:metrics');
 			}
 		});
+
+		return () => {
+			stopSync();
+			sentimentRefresh.stop();
+		};
 	});
 
 	$effect(() => {

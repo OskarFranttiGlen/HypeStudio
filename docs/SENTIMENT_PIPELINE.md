@@ -41,6 +41,7 @@ current hype context, produce a concise summary of WHY the chat is reacting.
 Output strictly as JSON:
 {
   "summary": "<= 240 chars, present tense, no quotes, e.g. 'Chat erupting after a 1v5 clutch in Round 5'",
+  "suggested_action": "<= 120 chars, imperative coaching for the streamer right now, e.g. 'Thank chat for the clutch play.'",
   "sentiment": "positive" | "negative" | "neutral" | "hyped" | "angry",
   "topics": ["<= 5 short tags"],
   "confidence": 0.0-1.0
@@ -55,9 +56,10 @@ Do not include any text outside the JSON object.
 - Write row to `sentiment_summaries`:
   ```sql
   INSERT INTO sentiment_summaries
-    (session_id, summary, sentiment, topics, confidence, created_at, hype_score, state)
+    (session_id, summary, suggested_action, sentiment, topics, confidence, created_at, hype_score, state)
   VALUES (...)
   ```
+- Dashboard **Chat insights** feed shows `summary` (why chat reacted) and `suggested_action` (coaching line for the streamer).
 - Broadcast to Realtime channel `sentiment:<sessionId>` for live dashboard caption (optional, off by default for overlay).
 
 ## Cost Controls

@@ -17,6 +17,7 @@ export interface SentimentItem {
 	time: string;
 	sentiment: 'hyped' | 'positive' | 'neutral' | 'angry';
 	summary: string;
+	suggestedAction: string | null;
 	topics: string[];
 }
 
@@ -169,6 +170,7 @@ export const dashboardMock: DashboardMock = {
 			time: '2m ago',
 			sentiment: 'hyped',
 			summary: 'Chat erupting after a clutch play in Round 5',
+			suggestedAction: 'Thank chat for the clutch play.',
 			topics: ['clutch', 'valorant', 'round5']
 		},
 		{
@@ -176,6 +178,7 @@ export const dashboardMock: DashboardMock = {
 			time: '18m ago',
 			sentiment: 'positive',
 			summary: 'Subs celebrating a new emote unlock',
+			suggestedAction: 'Shout out the new emote and ask chat to spam it.',
 			topics: ['subs', 'emotes']
 		},
 		{
@@ -183,6 +186,7 @@ export const dashboardMock: DashboardMock = {
 			time: '41m ago',
 			sentiment: 'angry',
 			summary: 'Ban wave debate after spam raid',
+			suggestedAction: 'Acknowledge the raid and reset chat rules calmly.',
 			topics: ['moderation', 'raid']
 		}
 	],

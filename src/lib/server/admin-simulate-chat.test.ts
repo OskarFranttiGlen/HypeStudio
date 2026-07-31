@@ -2,13 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '$lib/database.types';
 
-const { bootstrapSimSession, recomputeSessionHype } = vi.hoisted(() => ({
+const { bootstrapSimSession, recomputeSessionHype, triggerSentimentOnSpike } = vi.hoisted(() => ({
 	bootstrapSimSession: vi.fn(),
-	recomputeSessionHype: vi.fn()
+	recomputeSessionHype: vi.fn(),
+	triggerSentimentOnSpike: vi.fn(async () => undefined)
 }));
 
 vi.mock('$lib/server/admin-simulate-hype', () => ({ bootstrapSimSession }));
 vi.mock('$lib/server/hype-recompute', () => ({ recomputeSessionHype }));
+vi.mock('$lib/server/sentiment/pipeline', () => ({ triggerSentimentOnSpike }));
 
 import { simulateChatForUser } from './admin-simulate-chat';
 
@@ -115,6 +117,12 @@ describe('simulateChatForUser', () => {
 		expect(calls.messageInserts).toHaveLength(1);
 		expect(calls.messageInserts[0]).toHaveLength(10);
 		expect(recomputeSessionHype).toHaveBeenCalledWith(admin, SESSION_ID, expect.any(Date));
+		expect(triggerSentimentOnSpike).toHaveBeenCalledWith(admin, {
+			sessionId: SESSION_ID,
+			score: 210,
+			state: 'feral',
+			spike: true
+		});
 	});
 
 	it('propagates bootstrap failures', async () => {
@@ -134,6 +142,7 @@ describe('simulateChatForUser', () => {
 		expect(result).toMatchObject({ ok: false, error: 'bootstrap_failed', step: 'channel' });
 		expect(calls.holdUpdate).toBe(0);
 		expect(calls.messageInserts).toHaveLength(0);
+		expect(triggerSentimentOnSpike).not.toHaveBeenCalled();
 	});
 
 	it('stamps messages with staggered timestamps inside the window', async () => {
