@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { LayoutDashboard, Play, Settings, UserRound } from '@lucide/svelte';
+	import { LayoutDashboard, Lightbulb, Play, Settings, Spade, UserRound } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { DASHBOARD_TAB_HREFS, type DashboardTabId } from './dashboard-nav';
 
@@ -21,6 +21,18 @@
 			href: DASHBOARD_TAB_HREFS.demo,
 			label: 'Demo',
 			Icon: Play
+		},
+		{
+			id: 'future' as const,
+			href: DASHBOARD_TAB_HREFS.future,
+			label: 'Future enhancements',
+			Icon: Lightbulb
+		},
+		{
+			id: 'bridge' as const,
+			href: DASHBOARD_TAB_HREFS.bridge,
+			label: 'Wildcard',
+			Icon: Spade
 		},
 		{
 			id: 'settings' as const,

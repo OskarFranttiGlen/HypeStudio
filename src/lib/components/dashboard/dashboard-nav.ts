@@ -1,10 +1,12 @@
 /** Dashboard tab paths — optimistic nav + preload helpers. */
 
-export type DashboardTabId = 'overview' | 'demo' | 'settings' | 'profile';
+export type DashboardTabId = 'overview' | 'demo' | 'bridge' | 'future' | 'settings' | 'profile';
 
 export const DASHBOARD_TAB_HREFS = {
 	overview: '/dashboard',
 	demo: '/dashboard/demo',
+	bridge: '/dashboard/bridge',
+	future: '/dashboard/future',
 	settings: '/dashboard/settings',
 	profile: '/dashboard/profile'
 } as const satisfies Record<DashboardTabId, string>;
@@ -15,6 +17,8 @@ export function isDashboardPath(pathname: string): boolean {
 
 export function tabIdFromPath(pathname: string): DashboardTabId {
 	if (pathname === '/dashboard/demo') return 'demo';
+	if (pathname === '/dashboard/bridge') return 'bridge';
+	if (pathname === '/dashboard/future') return 'future';
 	if (pathname === '/dashboard/settings') return 'settings';
 	if (pathname === '/dashboard/profile') return 'profile';
 	return 'overview';

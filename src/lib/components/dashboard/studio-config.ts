@@ -112,7 +112,7 @@ export function createDefaultConfig(): StudioConfig {
 				pet: createDefaultPet('hyped')
 			},
 			feral: {
-				label: 'Feral',
+				label: 'Wildcard',
 				hint: 'Peak hype energy',
 				minScore: 180,
 				vibes: ['angry', 'negative'],
@@ -162,7 +162,7 @@ export function validateLevelThresholds(
 	if (idle !== 0) errors.push('Idle minimum must be 0');
 	if (active <= 0) errors.push('Active minimum must be greater than 0');
 	if (!(active < hyped)) errors.push('Active minimum must be below Hyped');
-	if (!(hyped < feral)) errors.push('Hyped minimum must be below Feral');
+	if (!(hyped < feral)) errors.push('Hyped minimum must be below Wildcard');
 	for (const state of HYPE_STATES) {
 		if (!Number.isFinite(levels[state].minScore) || levels[state].minScore < 0) {
 			errors.push(`${state} minimum must be a non-negative number`);

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Flame, Hand, Moon, Sparkles } from '@lucide/svelte';
+	import { Hand, Moon, Spade, Sparkles } from '@lucide/svelte';
 	import type { HypeState } from './studio-config';
 
 	interface Props {
@@ -14,7 +14,7 @@
 		idle: Moon,
 		active: Hand,
 		hyped: Sparkles,
-		feral: Flame
+		feral: Spade
 	} as const;
 
 	const Icon = $derived(icons[state]);

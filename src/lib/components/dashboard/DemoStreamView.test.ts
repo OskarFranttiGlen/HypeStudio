@@ -33,7 +33,7 @@ describe('DemoStreamView', () => {
 		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 		render(DemoStreamView);
 
-		await user.click(screen.getByRole('button', { name: /^Feral$/i }));
+		await user.click(screen.getByRole('button', { name: /^Wildcard$/i }));
 		expect(screen.getByLabelText(/Hype pet feral/i)).toBeInTheDocument();
 		expect(screen.getByText(/AAAAAAAAAAAA/i)).toBeInTheDocument();
 		expect(screen.queryByText(/FERAL MODE/i)).not.toBeInTheDocument();
@@ -42,7 +42,7 @@ describe('DemoStreamView', () => {
 		await waitFor(() => {
 			expect(screen.getByText(/FERAL MODE/i)).toBeInTheDocument();
 		});
-		expect(screen.getByRole('button', { name: /^Feral$/i })).toHaveAttribute(
+		expect(screen.getByRole('button', { name: /^Wildcard$/i })).toHaveAttribute(
 			'aria-pressed',
 			'true'
 		);

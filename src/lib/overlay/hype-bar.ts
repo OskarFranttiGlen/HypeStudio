@@ -36,5 +36,6 @@ export function hypeBarColor(state: HypeState): string {
 }
 
 export function hypeBarStatusText(state: HypeState): string {
+	if (state === 'feral') return 'WILDCARD';
 	return state.toUpperCase();
 }

@@ -55,6 +55,13 @@ export function demoScoreForState(
 	return previewScoreForState(state, levels);
 }
 
+const DEMO_STATE_LABELS: Record<HypeState, string> = {
+	idle: 'Idle',
+	active: 'Active',
+	hyped: 'Hyped',
+	feral: 'Wildcard'
+};
+
 export function demoStateLabel(state: HypeState): string {
-	return state.charAt(0).toUpperCase() + state.slice(1);
+	return DEMO_STATE_LABELS[state];
 }

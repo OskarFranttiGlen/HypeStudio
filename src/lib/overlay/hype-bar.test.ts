@@ -46,7 +46,7 @@ describe('hype bar', () => {
 		expect(hypeBarColor('active')).toBe('#38bdf8');
 		expect(hypeBarColor('hyped')).toBe('#53fc18');
 		expect(hypeBarColor('feral')).toBe('#fbbf24');
-		expect(hypeBarStatusText('feral')).toBe('FERAL');
+		expect(hypeBarStatusText('feral')).toBe('WILDCARD');
 		expect(hypeBarStatusText('idle')).toBe('IDLE');
 	});
 });

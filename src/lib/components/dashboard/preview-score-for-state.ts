@@ -71,8 +71,8 @@ export function startScoreWobble(
 		now?: () => number;
 	}
 ): ScoreWobbleHandle {
-	const periodMs = options?.periodMs ?? 4200;
-	const tickMs = options?.tickMs ?? 120;
+	const periodMs = options?.periodMs ?? 5200;
+	const tickMs = options?.tickMs ?? 180;
 	const now = options?.now ?? Date.now;
 	const startedAt = now();
 

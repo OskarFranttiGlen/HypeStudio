@@ -20,6 +20,6 @@ describe('demo-stream-mock', () => {
 	});
 
 	it('labels states for UI', () => {
-		expect(demoStateLabel('feral')).toBe('Feral');
+		expect(demoStateLabel('feral')).toBe('Wildcard');
 	});
 });

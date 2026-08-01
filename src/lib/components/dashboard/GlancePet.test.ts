@@ -39,8 +39,8 @@ describe('GlancePet', () => {
 		setSessionScore(studio.config.levels.feral.minScore);
 
 		return waitFor(() => {
-			expect(screen.getByLabelText(/Overlay pet Feral/i)).toBeInTheDocument();
-			expect(screen.getByAltText(/Feral pet animation/i)).toHaveAttribute(
+			expect(screen.getByLabelText(/Overlay pet Wildcard/i)).toBeInTheDocument();
+			expect(screen.getByAltText(/Wildcard pet animation/i)).toHaveAttribute(
 				'src',
 				'/pets/feral.webp'
 			);

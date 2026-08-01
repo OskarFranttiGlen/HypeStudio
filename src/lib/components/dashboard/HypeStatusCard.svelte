@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ActivitySparkline from './ActivitySparkline.svelte';
 	import HypeStateIcon from './HypeStateIcon.svelte';
 	import { resolvePetState } from './studio-config';
 	import { studio } from './studio-store.svelte';
@@ -13,7 +14,7 @@
 	const fillPct = $derived(Math.min(100, (studio.sessionScore / maxScore) * 100));
 </script>
 
-<section class="dash-card">
+<section class="dash-card hype-status-card">
 	<h2>Hype status</h2>
 	<div class="hype-row">
 		<div class="hype-state">
@@ -28,6 +29,7 @@
 			<span class="dash-muted">score</span>
 		</div>
 	</div>
+	<ActivitySparkline score={studio.sessionScore} levels={studio.config.levels} />
 	<div
 		class="hype-meter"
 		role="meter"

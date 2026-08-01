@@ -5,6 +5,7 @@
 		wobbleBandForState,
 		type ScoreWobbleHandle
 	} from './preview-score-for-state';
+	import HypeStateIcon from './HypeStateIcon.svelte';
 	import { HYPE_STATES, resolvePetState, type HypeState } from './studio-config';
 	import {
 		beginPreviewScrub,
@@ -55,6 +56,7 @@
 				aria-pressed={selected === item}
 				onclick={() => selectState(item)}
 			>
+				<HypeStateIcon state={item} size={14} />
 				{studio.config.levels[item].label}
 			</button>
 		{/each}

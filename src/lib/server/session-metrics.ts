@@ -113,7 +113,7 @@ function toClips(
 				),
 				timestamp,
 				clipScore: Math.round(point.score),
-				summary: `${point.state === 'feral' ? 'Feral' : 'Hyped'} spike — score ${Math.round(point.score)}`,
+				summary: `${point.state === 'feral' ? 'Wildcard' : 'Hyped'} spike — score ${Math.round(point.score)}`,
 				vodUrl: buildVodUrl(vodUrl, parseClipTimestampSeconds(timestamp))
 			};
 		});

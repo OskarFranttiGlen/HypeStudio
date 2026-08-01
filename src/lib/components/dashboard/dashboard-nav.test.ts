@@ -16,6 +16,8 @@ describe('dashboard-nav', () => {
 	it('maps pathnames to tab ids', () => {
 		expect(tabIdFromPath('/dashboard')).toBe('overview');
 		expect(tabIdFromPath('/dashboard/demo')).toBe('demo');
+		expect(tabIdFromPath('/dashboard/bridge')).toBe('bridge');
+		expect(tabIdFromPath('/dashboard/future')).toBe('future');
 		expect(tabIdFromPath('/dashboard/studio')).toBe('overview');
 		expect(tabIdFromPath('/dashboard/analytics')).toBe('overview');
 		expect(tabIdFromPath('/dashboard/profile')).toBe('profile');
@@ -24,6 +26,8 @@ describe('dashboard-nav', () => {
 	it('picks skeleton variant from target path', () => {
 		expect(skeletonVariantForPath('/dashboard/settings')).toBe('settings');
 		expect(skeletonVariantForPath('/dashboard/demo')).toBe('demo');
+		expect(skeletonVariantForPath('/dashboard/bridge')).toBe('bridge');
+		expect(skeletonVariantForPath('/dashboard/future')).toBe('future');
 	});
 
 	it('only hijacks plain primary clicks', () => {

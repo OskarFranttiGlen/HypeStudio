@@ -18,14 +18,17 @@ describe('SettingsPetsCard', () => {
 		expect(screen.getByLabelText('Idle plays from score')).toHaveAttribute('aria-valuenow', '0');
 		expect(screen.getByLabelText('Active plays from score')).toHaveAttribute('aria-valuenow', '15');
 		expect(screen.getByLabelText('Hyped plays from score')).toHaveAttribute('aria-valuenow', '60');
-		expect(screen.getByLabelText('Feral plays from score')).toHaveAttribute('aria-valuenow', '180');
+		expect(screen.getByLabelText('Wildcard plays from score')).toHaveAttribute(
+			'aria-valuenow',
+			'180'
+		);
 	});
 
 	it('shows chat vibe toggles for each pet state', () => {
 		render(SettingsPetsCard);
 
 		const hypedGroup = screen.getByRole('group', { name: 'Hyped chat vibe tags' });
-		const feralGroup = screen.getByRole('group', { name: 'Feral chat vibe tags' });
+		const feralGroup = screen.getByRole('group', { name: 'Wildcard chat vibe tags' });
 		expect(hypedGroup).toBeVisible();
 		expect(hypedGroup.querySelector('button[aria-pressed="true"]')?.textContent?.trim()).toBe(
 			'hyped'
@@ -77,7 +80,7 @@ describe('SettingsPetsCard', () => {
 	it('rejects out-of-order thresholds and keeps the previous value', async () => {
 		render(SettingsPetsCard);
 
-		await fireEvent.input(screen.getByLabelText('Feral plays from score'), {
+		await fireEvent.input(screen.getByLabelText('Wildcard plays from score'), {
 			target: { value: '10' }
 		});
 
