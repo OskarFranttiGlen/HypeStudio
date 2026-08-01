@@ -10,6 +10,13 @@ import {
 	validateLevelThresholds,
 	validateLevelVibes
 } from './studio-config';
+import {
+	createPetReaction,
+	nextReactionId,
+	reactionLabelIsUnique,
+	type PetReaction,
+	type PetReactionDraft
+} from './pet-reactions';
 
 /** Shared studio config — mutates drive the whole dashboard UI. */
 export const studio = $state({
@@ -182,6 +189,45 @@ export async function clearPetUpload(state: HypeState): Promise<void> {
 		next.levels[state].pet = resetPetToDefault(next.levels[state].pet);
 		studio.config = next;
 	}
+}
+
+export function addPetReaction(draft: PetReactionDraft): string | null {
+	const id = nextReactionId(studio.config.reactions);
+	if (!reactionLabelIsUnique(studio.config.reactions, draft.label)) {
+		studio.levelErrors = [`A reaction named "${draft.label.trim()}" already exists`];
+		return null;
+	}
+	const next = cloneConfig(studio.config);
+	next.reactions = [...next.reactions, createPetReaction(draft, id)];
+	studio.config = next;
+	studio.levelErrors = [];
+	return id;
+}
+
+export function removePetReaction(id: string): void {
+	const next = cloneConfig(studio.config);
+	next.reactions = next.reactions.filter((reaction) => reaction.id !== id);
+	studio.config = next;
+}
+
+export function updatePetReaction(
+	id: string,
+	patch: Partial<Pick<PetReaction, 'label' | 'trigger'>>
+): void {
+	const next = cloneConfig(studio.config);
+	const reaction = next.reactions.find((item) => item.id === id);
+	if (!reaction) return;
+	if (patch.label !== undefined) {
+		const trimmed = patch.label.trim();
+		if (!reactionLabelIsUnique(next.reactions, trimmed, id)) {
+			studio.levelErrors = [`A reaction named "${trimmed}" already exists`];
+			return;
+		}
+		reaction.label = trimmed || reaction.label;
+	}
+	if (patch.trigger !== undefined) reaction.trigger = patch.trigger;
+	studio.config = next;
+	studio.levelErrors = [];
 }
 
 export function hydrateStudioConfig(config: StudioConfig): void {

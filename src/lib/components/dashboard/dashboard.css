@@ -813,6 +813,49 @@
 	grid-template-columns: 1fr 1fr;
 	gap: 0.85rem;
 }
+.pet-reactions {
+	margin-top: 1rem;
+}
+.pet-reaction-slot {
+	min-height: auto;
+}
+.pet-reaction-preview {
+	border-style: dashed;
+	border-color: var(--border);
+}
+.pet-reaction-remove {
+	font-size: 0.7rem;
+	padding: 0.3rem 0.55rem;
+	margin-left: auto;
+}
+.pet-reaction-field {
+	margin-top: 0.5rem;
+}
+.pet-reaction-hint {
+	margin-top: 0.5rem;
+	font-size: 0.72rem;
+}
+.pet-reaction-add {
+	margin-top: 0.85rem;
+}
+.pet-reaction-add-btn {
+	width: 100%;
+	padding: 0.75rem;
+	font-size: 0.85rem;
+}
+.pet-reaction-form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+}
+.pet-reaction-form .dash-actions {
+	margin-top: 0.25rem;
+}
+@media (max-width: 640px) {
+	.pet-upload-grid {
+		grid-template-columns: 1fr;
+	}
+}
 .pet-slot {
 	border: 1px solid var(--border);
 	border-radius: 0.65rem;

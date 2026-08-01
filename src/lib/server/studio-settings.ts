@@ -186,6 +186,7 @@ export function parseStudioConfig(body: unknown): ParseStudioConfigResult {
 		value: {
 			petName,
 			levels,
+			reactions: [],
 			windowSeconds,
 			roleWeights: roleWeights as StudioConfig['roleWeights'],
 			eventWeights: eventWeights as StudioConfig['eventWeights'],

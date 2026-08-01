@@ -1,4 +1,6 @@
 <script lang="ts">
+	import PetReactionAdd from './PetReactionAdd.svelte';
+	import PetReactionSlot from './PetReactionSlot.svelte';
 	import PetStateSlot from './PetStateSlot.svelte';
 	import { HYPE_STATES } from './studio-config';
 	import { studio } from './studio-store.svelte';
@@ -30,4 +32,20 @@
 			{/each}
 		</ul>
 	{/if}
+</section>
+
+<section class="dash-card pet-reactions" aria-labelledby="pet-reactions-title">
+	<h2 id="pet-reactions-title">Pet reactions</h2>
+	<p class="dash-muted">
+		Extra emotes for events like gift subs, donations, and raids. Preview only — overlay playback is
+		not wired yet.
+	</p>
+	{#if studio.config.reactions.length}
+		<div class="pet-upload-grid">
+			{#each studio.config.reactions as reaction (reaction.id)}
+				<PetReactionSlot {reaction} />
+			{/each}
+		</div>
+	{/if}
+	<PetReactionAdd />
 </section>

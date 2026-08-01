@@ -1,3 +1,5 @@
+import type { PetReaction } from './pet-reactions';
+
 export type HypeState = 'idle' | 'active' | 'hyped' | 'feral';
 
 export type ChatSentiment = 'hyped' | 'positive' | 'neutral' | 'angry' | 'negative';
@@ -39,6 +41,7 @@ export interface LevelConfig {
 export interface StudioConfig {
 	petName: string;
 	levels: Record<HypeState, LevelConfig>;
+	reactions: PetReaction[];
 	windowSeconds: number;
 	roleWeights: {
 		broadcaster: number;
@@ -142,7 +145,8 @@ export function createDefaultConfig(): StudioConfig {
 			geminiSummaries: true,
 			showFeralFlash: true,
 			adaptiveThresholds: false
-		}
+		},
+		reactions: []
 	};
 }
 
