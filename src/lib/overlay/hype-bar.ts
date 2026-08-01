@@ -20,6 +20,17 @@ export function hypeBarFilledSegments(percent: number, segments = HYPE_BAR_SEGME
 	return Math.min(segments, Math.max(0, Math.round((percent / 100) * segments)));
 }
 
+/** Per-segment fill 0–1 so small score drifts move the bar smoothly (like the overview meter). */
+export function hypeBarSegmentFills(percent: number, segments = HYPE_BAR_SEGMENTS): number[] {
+	const exact = Math.min(segments, Math.max(0, (percent / 100) * segments));
+	return Array.from({ length: segments }, (_, index) => {
+		const remaining = exact - index;
+		if (remaining <= 0) return 0;
+		if (remaining >= 1) return 1;
+		return remaining;
+	});
+}
+
 export function hypeBarColor(state: HypeState): string {
 	return HYPE_BAR_COLORS[state];
 }

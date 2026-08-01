@@ -3,11 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DemoStreamView from './DemoStreamView.svelte';
 import { createDefaultConfig } from './studio-config';
-import { studio } from './studio-store.svelte';
+import { resetConfig, studio } from './studio-store.svelte';
 
 describe('DemoStreamView', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
+		resetConfig();
+		vi.advanceTimersByTime(2500);
 		studio.config = createDefaultConfig();
 	});
 
@@ -44,5 +46,20 @@ describe('DemoStreamView', () => {
 			'aria-pressed',
 			'true'
 		);
+	});
+
+	it('drives the shared preview score so the hype bar moves like Overview', async () => {
+		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+		render(DemoStreamView);
+
+		await user.click(screen.getByRole('button', { name: /^Active$/i }));
+		const first = studio.sessionScore;
+		expect(studio.previewScrub).toBe(true);
+		expect(screen.getByRole('meter', { name: /Hype level/i })).toBeInTheDocument();
+
+		await vi.advanceTimersByTimeAsync(700);
+		await waitFor(() => {
+			expect(studio.sessionScore).not.toBe(first);
+		});
 	});
 });

@@ -4,6 +4,7 @@ import {
 	hypeBarColor,
 	hypeBarFilledSegments,
 	hypeBarPercent,
+	hypeBarSegmentFills,
 	hypeBarStatusText
 } from './hype-bar';
 
@@ -29,6 +30,15 @@ describe('hype bar', () => {
 		expect(hypeBarFilledSegments(100)).toBe(10);
 		expect(hypeBarFilledSegments(4)).toBe(0);
 		expect(hypeBarFilledSegments(95)).toBe(10);
+	});
+
+	it('exposes fractional segment fills for smooth bar motion', () => {
+		expect(hypeBarSegmentFills(0)).toEqual(Array(10).fill(0));
+		expect(hypeBarSegmentFills(50)).toEqual([1, 1, 1, 1, 1, 0, 0, 0, 0, 0]);
+		const partial = hypeBarSegmentFills(11);
+		expect(partial[0]).toBe(1);
+		expect(partial[1]).toBeCloseTo(0.1, 5);
+		expect(partial.slice(2).every((fill) => fill === 0)).toBe(true);
 	});
 
 	it('maps state to segment color and status text', () => {

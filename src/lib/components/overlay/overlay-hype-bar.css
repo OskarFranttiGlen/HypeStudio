@@ -19,12 +19,26 @@
 }
 .hype-bar__seg {
 	display: block;
+	position: relative;
+	overflow: hidden;
 	height: calc(16px * var(--overlay-scale, 1));
 	background: #161b22;
 }
-.hype-bar__seg[data-filled='true'] {
+.hype-bar__seg-fill {
+	display: block;
+	height: 100%;
+	width: calc(var(--seg-fill, 0) * 100%);
 	background: var(--bar-color, #53fc18);
 	box-shadow: inset 0 calc(-2px * var(--overlay-scale, 1)) 0 rgba(0, 0, 0, 0.28);
+	transition: width 120ms linear;
+}
+.hype-bar__seg[data-filled='true'] .hype-bar__seg-fill {
+	width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+	.hype-bar__seg-fill {
+		transition: none;
+	}
 }
 .hype-bar__status {
 	font-family: 'Press Start 2P', monospace;

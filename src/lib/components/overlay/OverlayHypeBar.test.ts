@@ -37,4 +37,18 @@ describe('OverlayHypeBar', () => {
 		expect(screen.getByRole('meter', { name: 'Hype level' })).toHaveAttribute('aria-valuenow', '0');
 		expect(container.querySelectorAll('[data-filled="true"]')).toHaveLength(0);
 	});
+
+	it('updates fractional segment fill when score drifts inside a state', () => {
+		const { container, rerender } = render(OverlayHypeBar, {
+			props: { state: 'active', score: 18, thresholds: THRESHOLDS }
+		});
+		const firstSeg = container.querySelector('.hype-bar__seg') as HTMLElement;
+		expect(firstSeg.style.getPropertyValue('--seg-fill')).toBe('1');
+
+		rerender({ state: 'active', score: 22, thresholds: THRESHOLDS });
+		const meter = screen.getByRole('meter', { name: 'Hype level' });
+		expect(Number(meter.getAttribute('aria-valuenow'))).toBe(12);
+		const secondSeg = container.querySelectorAll('.hype-bar__seg')[1] as HTMLElement;
+		expect(Number(secondSeg.style.getPropertyValue('--seg-fill'))).toBeGreaterThan(0);
+	});
 });

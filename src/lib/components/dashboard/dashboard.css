@@ -312,6 +312,12 @@
 	display: block;
 	height: 100%;
 	background: linear-gradient(90deg, #2f8f18, var(--kick-green));
+	transition: width 120ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+	.hype-meter > span {
+		transition: none;
+	}
 }
 .overlay-row {
 	display: flex;
@@ -1016,15 +1022,9 @@
 	border-bottom: none;
 	padding-bottom: 0;
 }
-.score-scrub {
-	display: flex;
-	flex-direction: column;
-	gap: 0.45rem;
-}
-.score-scrub input[type='range'],
 .range-control input[type='range'] {
 	width: 100%;
-	accent-color: var(--kick-green);
+	accent-color: var(--range-accent, var(--kick-green));
 }
 .range-control {
 	display: flex;
@@ -1037,12 +1037,21 @@
 	justify-content: space-between;
 	gap: 0.75rem;
 }
-.range-control-head label {
+.range-control-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
 	font-size: 0.85rem;
 	color: var(--kick-text-gray);
 }
+.range-control-icon {
+	display: inline-grid;
+	place-items: center;
+	color: var(--range-accent, var(--kick-green));
+	flex-shrink: 0;
+}
 .range-control-head strong {
-	color: var(--kick-green);
+	color: var(--range-accent, var(--kick-green));
 	font-size: 0.95rem;
 }
 .range-hint {
@@ -1108,9 +1117,6 @@
 	margin: 0.25rem 0 0;
 	font-size: 0.85rem;
 	color: var(--kick-text-gray);
-}
-.score-vibe-field {
-	margin-top: 0.75rem;
 }
 .error-list {
 	margin: 0.5rem 0 0;
@@ -1307,7 +1313,6 @@
 	color: var(--kick-green);
 	text-align: right;
 }
-.score-preview,
 .level-preview {
 	display: flex;
 	align-items: center;

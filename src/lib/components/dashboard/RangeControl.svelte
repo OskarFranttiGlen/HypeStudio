@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { Component } from 'svelte';
+
 	interface Props {
 		id: string;
 		label: string;
@@ -8,6 +10,9 @@
 		step?: number;
 		disabled?: boolean;
 		hint?: string;
+		/** CSS color for the slider thumb / value (e.g. Kick role accent). */
+		accent?: string;
+		Icon?: Component<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean | 'true' }>;
 		format?: (value: number) => string;
 		onchange?: (value: number) => void;
 	}
@@ -21,6 +26,8 @@
 		step = 1,
 		disabled = false,
 		hint,
+		accent,
+		Icon,
 		format = (next: number) => String(next),
 		onchange
 	}: Props = $props();
@@ -30,9 +37,16 @@
 	}
 </script>
 
-<div class="range-control">
+<div class="range-control" style:--range-accent={accent ?? 'var(--kick-green)'}>
 	<div class="range-control-head">
-		<label for={id}>{label}</label>
+		<label for={id} class="range-control-label">
+			{#if Icon}
+				<span class="range-control-icon" aria-hidden="true">
+					<Icon size={14} strokeWidth={2.25} />
+				</span>
+			{/if}
+			{label}
+		</label>
 		<strong aria-live="polite">{format(value)}</strong>
 	</div>
 	{#if hint}

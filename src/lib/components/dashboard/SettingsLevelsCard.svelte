@@ -1,7 +1,6 @@
 <script lang="ts">
 	import HypeStateIcon from './HypeStateIcon.svelte';
 	import RangeControl from './RangeControl.svelte';
-	import ScoreSimulatorCard from './ScoreSimulatorCard.svelte';
 	import {
 		applyHypePreset,
 		HYPE_PRESET_OPTIONS,
@@ -77,5 +76,3 @@
 		</ul>
 	{/if}
 </section>
-
-<ScoreSimulatorCard />

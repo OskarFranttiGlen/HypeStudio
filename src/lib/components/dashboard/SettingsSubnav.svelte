@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Gauge, Layers, PawPrint, SlidersHorizontal, ToggleLeft } from '@lucide/svelte';
+	import { Gauge, PawPrint, SlidersHorizontal, ToggleLeft } from '@lucide/svelte';
 
-	export type SettingsSection = 'pets' | 'levels' | 'engine' | 'overlay' | 'features';
+	export type SettingsSection = 'pets' | 'engine' | 'overlay' | 'features';
 
 	interface Props {
 		section: SettingsSection;
@@ -10,9 +10,8 @@
 	let { section = $bindable() }: Props = $props();
 
 	const sections = [
-		{ id: 'pets' as const, label: 'Pets', Icon: PawPrint },
-		{ id: 'levels' as const, label: 'Levels', Icon: Layers },
 		{ id: 'engine' as const, label: 'Engine', Icon: Gauge },
+		{ id: 'pets' as const, label: 'Pet', Icon: PawPrint },
 		{ id: 'overlay' as const, label: 'Overlay', Icon: SlidersHorizontal },
 		{ id: 'features' as const, label: 'Features', Icon: ToggleLeft }
 	];

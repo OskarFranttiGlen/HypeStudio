@@ -1,6 +1,5 @@
 <script lang="ts">
 	import SettingsEngineCard from './SettingsEngineCard.svelte';
-	import SettingsLevelsCard from './SettingsLevelsCard.svelte';
 	import SettingsOverlayCard from './SettingsOverlayCard.svelte';
 	import SettingsPetsCard from './SettingsPetsCard.svelte';
 	import SettingsSubnav, { type SettingsSection } from './SettingsSubnav.svelte';
@@ -13,7 +12,7 @@
 
 	let { overlayUserId = null }: Props = $props();
 
-	let section = $state<SettingsSection>('pets');
+	let section = $state<SettingsSection>('engine');
 </script>
 
 <div class="settings-toolbar">
@@ -29,10 +28,6 @@
 
 {#if section === 'pets'}
 	<SettingsPetsCard />
-{:else if section === 'levels'}
-	{#key studio.configEpoch}
-		<SettingsLevelsCard />
-	{/key}
 {:else if section === 'engine'}
 	<SettingsEngineCard />
 {:else if section === 'overlay'}

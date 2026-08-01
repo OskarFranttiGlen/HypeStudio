@@ -2,10 +2,9 @@
 	import type { HypeState } from '$lib/components/dashboard/studio-config';
 	import type { HypeThresholds } from '$lib/hype-engine/score';
 	import {
-		HYPE_BAR_SEGMENTS,
 		hypeBarColor,
-		hypeBarFilledSegments,
 		hypeBarPercent,
+		hypeBarSegmentFills,
 		hypeBarStatusText
 	} from '$lib/overlay/hype-bar';
 	import './overlay-hype-bar.css';
@@ -19,10 +18,9 @@
 	let { state, score, thresholds }: Props = $props();
 
 	const percent = $derived(hypeBarPercent(score, thresholds));
-	const filled = $derived(hypeBarFilledSegments(percent));
+	const fills = $derived(hypeBarSegmentFills(percent));
 	const color = $derived(hypeBarColor(state));
 	const status = $derived(hypeBarStatusText(state));
-	const segments = $derived(Array.from({ length: HYPE_BAR_SEGMENTS }, (_, i) => i < filled));
 </script>
 
 <div
@@ -35,8 +33,10 @@
 	data-state={state}
 >
 	<div class="hype-bar__track" style:--bar-color={color}>
-		{#each segments as isFilled, i (i)}
-			<span class="hype-bar__seg" data-filled={isFilled}></span>
+		{#each fills as fill, i (i)}
+			<span class="hype-bar__seg" data-filled={fill >= 1} style="--seg-fill: {fill}">
+				<span class="hype-bar__seg-fill"></span>
+			</span>
 		{/each}
 	</div>
 	<span class="hype-bar__status" style:color>{status}</span>

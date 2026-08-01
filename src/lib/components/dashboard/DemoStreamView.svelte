@@ -11,14 +11,14 @@
 		type ScoreWobbleHandle
 	} from './preview-score-for-state';
 	import type { HypeState } from './studio-config';
-	import { studio } from './studio-store.svelte';
+	import { beginPreviewScrub, setSessionScore, studio } from './studio-store.svelte';
 
 	let selected = $state<HypeState>('idle');
-	let score = $state(0);
 	let visibleCount = $state(1);
 	let chatTimer: ReturnType<typeof setInterval> | null = null;
 	let wobble: ScoreWobbleHandle | null = null;
 
+	const score = $derived(studio.sessionScore);
 	const source = $derived(demoChatForState(selected));
 	const messages = $derived(flowedChatLines(source, visibleCount));
 
@@ -38,10 +38,11 @@
 		clearChatTimer();
 		stopWobble();
 		selected = state;
+		beginPreviewScrub();
 		const lines = demoChatForState(state);
 		visibleCount = Math.min(1, lines.length);
 		wobble = startScoreWobble(wobbleBandForState(state, studio.config.levels), (next) => {
-			score = next;
+			setSessionScore(next);
 		});
 		if (lines.length <= 1) return;
 		const intervalMs = demoChatFlowIntervalMs(lines.length);
