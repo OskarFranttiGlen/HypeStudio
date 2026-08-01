@@ -17,9 +17,9 @@
 	width: min(100%, 28rem);
 	margin: 0;
 	flex: 0 0 auto;
-	/* Slight translucency so stream shows through the card shell in OBS. */
-	background: color-mix(in srgb, var(--card, #191b1f) 92%, transparent);
-	box-shadow: 0 8px 28px color-mix(in srgb, #000 45%, transparent);
+	/* Solid shell — only the page chrome stays transparent for OBS. */
+	background: var(--card, #191b1f);
+	box-shadow: 0 8px 28px rgb(0 0 0 / 55%);
 }
 
 .overlay-panel-root .hype-status-card {

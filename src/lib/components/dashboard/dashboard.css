@@ -2430,13 +2430,13 @@
 	padding: 0.35rem 0.45rem;
 	border-radius: 0.5rem;
 	border: 1px solid transparent;
-	background: color-mix(in srgb, #161b22 88%, transparent);
+	background: #161b22;
 	opacity: 0.55;
 }
 .suggested-action-item.is-primary {
 	opacity: 1;
-	border-color: color-mix(in srgb, var(--kick-green) 35%, transparent);
-	background: color-mix(in srgb, var(--kick-green) 8%, #12151a);
+	border-color: color-mix(in srgb, var(--kick-green) 35%, #161b22);
+	background: color-mix(in srgb, var(--kick-green) 10%, #12151a);
 }
 .suggested-action-item:nth-child(3) {
 	opacity: 0.38;
