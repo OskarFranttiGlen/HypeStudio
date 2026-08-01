@@ -34,8 +34,12 @@ describe('FutureEnhancementsView', () => {
 		expect(screen.getByText(/viewership is the target audience/i)).toBeVisible();
 		expect(screen.getByRole('heading', { name: /Interactive pets/i })).toBeVisible();
 		expect(screen.getByRole('heading', { name: /Streamer battles/i })).toBeVisible();
+		expect(screen.getByRole('heading', { name: /Character customization/i })).toBeVisible();
 		expect(
 			screen.getByRole('img', { name: /Kick browse with hype-colored outlines/i })
+		).toBeVisible();
+		expect(
+			screen.getByRole('img', { name: /pixel character customization/i })
 		).toBeVisible();
 		expect(
 			screen.getByRole('img', { name: /Interactive pets via kicks.*concept mock/i })

@@ -1,7 +1,7 @@
 /** Planned product ideas shown on the Future enhancements dashboard tab. */
 
 import type { Component } from 'svelte';
-import { Gauge, Gift, ScanSearch, Swords } from '@lucide/svelte';
+import { Gauge, Gift, ScanSearch, Shirt, Swords } from '@lucide/svelte';
 
 type EnhancementIcon = Component<{
 	size?: number;
@@ -66,5 +66,14 @@ export const FUTURE_ENHANCEMENTS: readonly FutureEnhancement[] = [
 		Icon: Swords,
 		videoSrc: '/dashboard/future-streamer-battles-chara.mp4',
 		videoLabel: 'Streamer pets battling — concept video'
+	},
+	{
+		id: 'character-customization',
+		title: 'Character customization',
+		summary:
+			'Let streamers dress their pet — hats, accessories, outfits, colors, and shaders — so every overlay companion matches the brand, not a one-size-fits-all blob.',
+		Icon: Shirt,
+		imageSrc: '/dashboard/future-character-customization.png',
+		imageAlt: 'Pixel character customization UI with hats, outfits, and color swatches'
 	}
 ];

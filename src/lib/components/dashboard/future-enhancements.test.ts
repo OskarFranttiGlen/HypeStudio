@@ -13,7 +13,8 @@ describe('future-enhancements', () => {
 			'interactive-engagement',
 			'pets-vs-meters',
 			'browse-hype-outlines',
-			'streamer-battles'
+			'streamer-battles',
+			'character-customization'
 		]);
 		expect(FUTURE_ENHANCEMENTS.every((item) => item.title && item.summary && item.Icon)).toBe(true);
 	});
@@ -24,12 +25,19 @@ describe('future-enhancements', () => {
 		expect(browse?.summary).toMatch(/discoverability|hyped/i);
 	});
 
+	it('includes a character customization concept mock', () => {
+		const custom = FUTURE_ENHANCEMENTS.find((item) => item.id === 'character-customization');
+		expect(custom?.imageSrc).toBe('/dashboard/future-character-customization.png');
+		expect(custom?.title).toMatch(/character custom/i);
+		expect(custom?.summary).toMatch(/hat|outfit|color|custom/i);
+	});
+
 	it('attaches compact concept mocks where a screenshot is not used', () => {
 		const withMock = FUTURE_ENHANCEMENTS.filter((item) => item.mock);
 		const withImage = FUTURE_ENHANCEMENTS.filter((item) => item.imageSrc);
 		const withVideo = FUTURE_ENHANCEMENTS.filter((item) => item.videoSrc);
 		expect(withMock.length).toBeGreaterThanOrEqual(2);
-		expect(withImage).toHaveLength(1);
+		expect(withImage).toHaveLength(2);
 		expect(withVideo).toHaveLength(1);
 		expect(FUTURE_ENHANCEMENTS.every((item) => item.mock || item.imageSrc || item.videoSrc)).toBe(
 			true
