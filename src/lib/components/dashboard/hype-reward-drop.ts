@@ -75,7 +75,8 @@ export function petStateForExclusiveDrop(state: HypeState): HypeState {
 
 /** Stable fake winners for simulation / Overview — same drop ⇒ same list. */
 export function simulateExclusiveRecipients(drop: ExclusiveRewardDrop): string[] {
-	const start = [...drop.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % RECIPIENT_POOL.length;
+	const start =
+		[...drop.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % RECIPIENT_POOL.length;
 	const picks: string[] = [];
 	for (let i = 0; i < drop.slots; i += 1) {
 		const name = RECIPIENT_POOL[(start + i * 3) % RECIPIENT_POOL.length];

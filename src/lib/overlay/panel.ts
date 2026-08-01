@@ -28,14 +28,14 @@ export const OVERLAY_PANELS: readonly OverlayPanelMeta[] = [
 	{
 		id: 'action',
 		label: 'Suggested action',
-		detail: 'Streamer coaching tip for the current beat.',
-		size: { width: 420, height: 180 }
+		detail: 'AI insight plus coaching actions for the current beat.',
+		size: { width: 420, height: 280 }
 	},
 	{
 		id: 'drop',
 		label: 'Exclusive drop',
 		detail: 'Hyped/Feral exclusive drop status and winners.',
-		size: { width: 420, height: 260 }
+		size: { width: 420, height: 280 }
 	}
 ] as const;
 
@@ -50,7 +50,11 @@ export function overlayPanelMeta(id: OverlayPanelId): OverlayPanelMeta {
 }
 
 /** Stable OBS URL for one Overview card panel. */
-export function buildOverlayPanelUrl(baseUrl: string, userId: string, panel: OverlayPanelId): string {
+export function buildOverlayPanelUrl(
+	baseUrl: string,
+	userId: string,
+	panel: OverlayPanelId
+): string {
 	const origin = baseUrl.replace(/\/$/, '');
 	return `${origin}/overlay/${userId}/panel/${panel}`;
 }

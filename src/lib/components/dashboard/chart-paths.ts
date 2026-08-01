@@ -63,11 +63,7 @@ export function sparkCurvePath(coords: readonly SparkPoint[]): string {
 }
 
 /** Closed area under a smooth spark curve. */
-export function sparkSmoothAreaPath(
-	coords: readonly SparkPoint[],
-	_width = 120,
-	height = 36
-): string {
+export function sparkSmoothAreaPath(coords: readonly SparkPoint[], height = 36): string {
 	const curve = sparkCurvePath(coords);
 	if (!curve) return '';
 	const first = coords[0];

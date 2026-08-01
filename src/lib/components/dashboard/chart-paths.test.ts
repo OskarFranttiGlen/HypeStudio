@@ -55,7 +55,7 @@ describe('sparkCurvePath', () => {
 describe('sparkSmoothAreaPath', () => {
 	it('closes a curved stroke to the baseline', () => {
 		const coords = sparklineCoords([10, 40, 20], 100, 40, 0);
-		const path = sparkSmoothAreaPath(coords, 100, 40);
+		const path = sparkSmoothAreaPath(coords, 40);
 		expect(path).toContain(' C ');
 		expect(path.endsWith(' Z')).toBe(true);
 	});

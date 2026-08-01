@@ -43,9 +43,7 @@
 				<li class="obs-panel-row">
 					<div class="obs-panel-meta">
 						<strong>{panel.label}</strong>
-						<span class="dash-muted"
-							>{panel.detail} · {panel.size.width}×{panel.size.height}</span
-						>
+						<span class="dash-muted">{panel.detail} · {panel.size.width}×{panel.size.height}</span>
 					</div>
 					{#if url}
 						<div class="overlay-row">

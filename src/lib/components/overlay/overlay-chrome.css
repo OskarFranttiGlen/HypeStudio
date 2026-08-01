@@ -1,0 +1,13 @@
+/* Shared OBS browser-source chrome for pet + panel routes. */
+html,
+body {
+	margin: 0;
+	background: transparent !important;
+	overflow: hidden;
+}
+
+.app-shell,
+.app-main {
+	min-height: 0 !important;
+	background: transparent !important;
+}

@@ -59,4 +59,4 @@ body {
 	font-family: var(--font-sans);
 }
 
-/* Overlay route opts out of body background — handled in /overlay/[sessionId]/+layout.svelte */
+/* Overlay routes opt out of body background via overlay-chrome.css in /overlay/[userId]/+layout.svelte */

@@ -41,7 +41,9 @@ describe('DemoStreamView', () => {
 		await user.click(screen.getByRole('button', { name: /^Feral$/i }));
 		expect(screen.getByLabelText(/Hype pet feral/i)).toBeInTheDocument();
 		expect(screen.getByText(/EXCLUSIVE DROP FERAL-X9/i)).toBeInTheDocument();
-		expect(screen.queryByRole('heading', { name: /Feral exclusive badge drop/i })).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('heading', { name: /Feral exclusive badge drop/i })
+		).not.toBeInTheDocument();
 		expect(screen.queryByText(/FERAL MODE/i)).not.toBeInTheDocument();
 
 		await vi.advanceTimersByTimeAsync(2000);

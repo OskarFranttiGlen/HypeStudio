@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	OVERLAY_PANELS,
-	buildOverlayPanelUrl,
-	isOverlayPanelId,
-	overlayPanelMeta
-} from './panel';
+import { OVERLAY_PANELS, buildOverlayPanelUrl, isOverlayPanelId, overlayPanelMeta } from './panel';
 
 describe('overlay panel', () => {
 	it('accepts known panel ids only', () => {
@@ -16,7 +11,7 @@ describe('overlay panel', () => {
 		expect(isOverlayPanelId('')).toBe(false);
 	});
 
-	it('lists four embeddable Overview panels', () => {
+	it('lists four embeddable Overview panels with OBS sizes', () => {
 		expect(OVERLAY_PANELS.map((panel) => panel.id)).toEqual([
 			'hype',
 			'sentiment',
@@ -24,6 +19,13 @@ describe('overlay panel', () => {
 			'drop'
 		]);
 		expect(overlayPanelMeta('hype').label).toMatch(/Hype status/i);
+		for (const panel of OVERLAY_PANELS) {
+			expect(panel.size.width).toBeGreaterThanOrEqual(360);
+			expect(panel.size.height).toBeGreaterThanOrEqual(180);
+		}
+		// Action card is insight + three rows — needs room for root padding.
+		expect(overlayPanelMeta('action').size.height).toBeGreaterThanOrEqual(260);
+		expect(overlayPanelMeta('drop').size.height).toBeGreaterThanOrEqual(260);
 	});
 
 	it('builds a stable panel OBS URL', () => {

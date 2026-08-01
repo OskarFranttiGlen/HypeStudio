@@ -43,7 +43,7 @@
 	const scores = $derived(smoothActivityScores(activityScores(samples)));
 	const coords = $derived(sparklineCoords(scores, WIDTH, HEIGHT, 2));
 	const line = $derived(sparkCurvePath(coords));
-	const area = $derived(sparkSmoothAreaPath(coords, WIDTH, HEIGHT));
+	const area = $derived(sparkSmoothAreaPath(coords, HEIGHT));
 	const gradientStops = $derived(activityGradientStops(samples, levels));
 	const axisLabels = $derived(activityAxisLabels(samples, axisNowMs));
 	const gradId = $props.id();

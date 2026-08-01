@@ -141,9 +141,7 @@ export function nextActivitySeries(
 		if (prevState !== nextState) {
 			return appendActivityStateTransition(samples, value, nowMs, {
 				maxPoints,
-				...(options?.transitionSteps !== undefined
-					? { steps: options.transitionSteps }
-					: {})
+				...(options?.transitionSteps !== undefined ? { steps: options.transitionSteps } : {})
 			});
 		}
 	}

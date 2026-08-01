@@ -40,9 +40,7 @@ describe('FutureEnhancementsView', () => {
 		expect(
 			screen.getByRole('img', { name: /Interactive pets via kicks.*concept mock/i })
 		).toBeVisible();
-		expect(
-			screen.getByLabelText(/Streamer pets battling — concept video/i)
-		).toBeVisible();
+		expect(screen.getByLabelText(/Streamer pets battling — concept video/i)).toBeVisible();
 		expect(
 			screen.getByRole('img', { name: /Avatars \(pets\) vs meters concept mock/i })
 		).toBeVisible();

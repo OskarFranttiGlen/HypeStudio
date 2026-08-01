@@ -27,7 +27,9 @@ describe('HypeRewardDropCard', () => {
 	it('shows the Feral drop at peak', () => {
 		render(HypeRewardDropCard, { props: { hypeState: 'feral' } });
 
-		expect(screen.getByRole('heading', { name: /Feral exclusive badge drop/i })).toBeInTheDocument();
+		expect(
+			screen.getByRole('heading', { name: /Feral exclusive badge drop/i })
+		).toBeInTheDocument();
 		expect(screen.getByText(DEFAULT_REWARD_DROPS.feral.code)).toBeInTheDocument();
 	});
 });

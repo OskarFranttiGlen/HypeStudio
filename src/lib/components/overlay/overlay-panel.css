@@ -1,5 +1,6 @@
 .overlay-panel-root {
 	margin: 0;
+	width: 100%;
 	min-height: 100vh;
 	min-height: 100dvh;
 	box-sizing: border-box;
@@ -9,13 +10,32 @@
 	justify-content: flex-start;
 	background: transparent;
 	font-family: var(--font-sans, system-ui, sans-serif);
+	color: var(--foreground, #f4f4f5);
 }
 
 .overlay-panel-root .dash-card {
 	width: min(100%, 28rem);
 	margin: 0;
+	flex: 0 0 auto;
+	/* Slight translucency so stream shows through the card shell in OBS. */
+	background: color-mix(in srgb, var(--card, #191b1f) 92%, transparent);
+	box-shadow: 0 8px 28px color-mix(in srgb, #000 45%, transparent);
 }
 
 .overlay-panel-root .hype-status-card {
 	width: min(100%, 30rem);
+	min-height: 0;
+	height: auto;
+}
+
+.overlay-panel-root .audience-sentiment {
+	min-height: 0;
+}
+
+.overlay-panel-root .suggested-action {
+	padding: 0.75rem 0.9rem;
+}
+
+.overlay-panel-root .hype-reward-drop {
+	min-height: 0;
 }

@@ -31,9 +31,9 @@ describe('future-enhancements', () => {
 		expect(withMock.length).toBeGreaterThanOrEqual(2);
 		expect(withImage).toHaveLength(1);
 		expect(withVideo).toHaveLength(1);
-		expect(
-			FUTURE_ENHANCEMENTS.every((item) => item.mock || item.imageSrc || item.videoSrc)
-		).toBe(true);
+		expect(FUTURE_ENHANCEMENTS.every((item) => item.mock || item.imageSrc || item.videoSrc)).toBe(
+			true
+		);
 	});
 
 	it('embeds the streamer battles concept video', () => {
