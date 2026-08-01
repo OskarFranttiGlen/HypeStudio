@@ -21,7 +21,9 @@ describe('HypeRewardDropCard', () => {
 
 		expect(screen.getByRole('heading', { name: /Exclusive emote pack drop/i })).toBeInTheDocument();
 		expect(screen.getByLabelText(/Drop code/i)).toHaveTextContent(DEFAULT_REWARD_DROPS.hyped.code);
+		expect(screen.getByText(DEFAULT_REWARD_DROPS.hyped.code)).toBeVisible();
 		expect(screen.getByLabelText(/Drop winners/i)).toBeInTheDocument();
+		expect(screen.getByText(/Winners/i)).toBeVisible();
 		expect(screen.queryByText(/Waiting for Hyped/i)).not.toBeInTheDocument();
 	});
 
