@@ -5,6 +5,7 @@
 	import DemoStreamStage from './DemoStreamStage.svelte';
 	import { demoChatFlowIntervalMs, loopingChatWindow } from './demo-chat-flow';
 	import { demoChatForState } from './demo-stream-mock';
+	import { mergeChatWithRewardDrops } from './hype-reward-drop';
 	import {
 		startScoreWobble,
 		wobbleBandForState,
@@ -19,7 +20,7 @@
 	let wobble: ScoreWobbleHandle | null = null;
 
 	const score = $derived(studio.sessionScore);
-	const source = $derived(demoChatForState(selected));
+	const source = $derived(mergeChatWithRewardDrops(selected, demoChatForState(selected)));
 	const messages = $derived(loopingChatWindow(source, chatTick));
 
 	function clearChatTimer(): void {

@@ -2,6 +2,7 @@
 	import DemoStreamChat from './DemoStreamChat.svelte';
 	import { demoChatFlowIntervalMs, loopingChatWindow } from './demo-chat-flow';
 	import { demoChatForState } from './demo-stream-mock';
+	import { mergeChatWithRewardDrops } from './hype-reward-drop';
 	import type { HypeState } from './studio-config';
 
 	interface Props {
@@ -11,15 +12,20 @@
 	let { hypeState }: Props = $props();
 
 	const MINI_WINDOW = 6;
-	let chatTick = $state(1);
+	/** Start full so the chat card does not grow as lines drip in. */
+	let chatTick = $state(MINI_WINDOW);
 
 	const messages = $derived(
-		loopingChatWindow(demoChatForState(hypeState), chatTick, MINI_WINDOW)
+		loopingChatWindow(
+			mergeChatWithRewardDrops(hypeState, demoChatForState(hypeState)),
+			chatTick,
+			MINI_WINDOW
+		)
 	);
 
 	$effect(() => {
 		const state = hypeState;
-		chatTick = 1;
+		chatTick = MINI_WINDOW;
 		const timer = setInterval(() => {
 			chatTick += 1;
 		}, demoChatFlowIntervalMs(state));

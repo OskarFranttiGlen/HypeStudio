@@ -12,17 +12,29 @@
 <div class={`fe-mock fe-mock--${kind}`} role="img" aria-label="{label} concept mock">
 	{#if kind === 'interactive'}
 		<div class="fe-mock-chips" aria-hidden="true">
-			<span>Kick</span><span>Sub</span><span>Gift</span><span>Raid</span>
+			<span>Kick</span><span>Sub</span><span>Gift</span><span>Raid</span><span>Drop</span>
 		</div>
 	{:else if kind === 'avatars-meters'}
-		<div class="fe-mock-split" aria-hidden="true">
-			<div class="fe-mock-panel">
-				<img class="fe-mock-pip" src="/pets/idle.webp" alt="" />
-				<span>Pip</span>
+		<div class="fe-mock-split fe-mock-split--duel" aria-hidden="true">
+			<div class="fe-mock-panel fe-mock-panel--avatar">
+				<span class="fe-mock-badge">Avatar</span>
+				<div class="fe-mock-pip-ring">
+					<img class="fe-mock-pip fe-mock-pip--live" src="/pets/hyped.webp" alt="" />
+				</div>
+				<strong>Pip</strong>
+				<span class="fe-mock-chip-tone" data-tone="hyped">Hyped</span>
 			</div>
-			<div class="fe-mock-panel">
-				<div class="fe-mock-meter"><i></i></div>
-				<span>Meter</span>
+			<span class="fe-mock-vs">VS</span>
+			<div class="fe-mock-panel fe-mock-panel--meter">
+				<span class="fe-mock-badge">Meter</span>
+				<div class="fe-mock-meter-stack">
+					<span class="fe-mock-meter-score">128</span>
+					<div class="fe-mock-meter fe-mock-meter--segments">
+						<em></em><em></em><em></em><em></em><em></em><em></em><em></em><em></em>
+					</div>
+					<div class="fe-mock-meter fe-mock-meter--pulse"><i></i></div>
+				</div>
+				<span class="fe-mock-chip-tone" data-tone="active">Live bar</span>
 			</div>
 		</div>
 	{:else if kind === 'battles'}
@@ -36,12 +48,6 @@
 				<div class="fe-mock-pet fe-mock-pet--sm fe-mock-pet--alt"></div>
 				<div class="fe-mock-meter"><i style="width:48%"></i></div>
 			</div>
-		</div>
-	{:else if kind === 'custom'}
-		<div class="fe-mock-sliders" aria-hidden="true">
-			<div><span>Threshold</span><b></b></div>
-			<div><span>Look</span><b style="width:62%"></b></div>
-			<div><span>Triggers</span><b style="width:80%"></b></div>
 		</div>
 	{/if}
 </div>

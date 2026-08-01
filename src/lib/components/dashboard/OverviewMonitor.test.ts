@@ -11,8 +11,10 @@ describe('OverviewMonitor', () => {
 		expect(screen.getByLabelText(/Who’s that pet/i)).toBeVisible();
 		expect(screen.getByRole('button', { name: /Reveal pet/i })).toBeVisible();
 		expect(screen.getByRole('heading', { name: /Audience sentiment/i })).toBeVisible();
-		expect(screen.getByRole('heading', { name: /Drop a chat prompt/i })).toBeVisible();
+		expect(screen.getByRole('heading', { name: /first-time chatter/i })).toBeVisible();
 		expect(screen.getByText(/Suggested action/i)).toBeVisible();
+		expect(screen.getByRole('heading', { name: /Unlocks at Hyped/i })).toBeVisible();
+		expect(screen.getByText(/Exclusive drop/i)).toBeVisible();
 		expect(screen.getByRole('heading', { name: /Simulated chat/i })).toBeVisible();
 		expect(screen.queryByRole('region', { name: /Hype pulse metrics/i })).toBeNull();
 		expect(screen.getByRole('group', { name: /Preview hype state/i })).toBeVisible();

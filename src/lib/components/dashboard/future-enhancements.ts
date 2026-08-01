@@ -1,7 +1,7 @@
 /** Planned product ideas shown on the Future enhancements dashboard tab. */
 
 import type { Component } from 'svelte';
-import { Gauge, Gift, ScanSearch, SlidersHorizontal, Swords } from '@lucide/svelte';
+import { Gauge, Gift, ScanSearch, Swords } from '@lucide/svelte';
 
 type EnhancementIcon = Component<{
 	size?: number;
@@ -10,7 +10,7 @@ type EnhancementIcon = Component<{
 	'aria-hidden'?: boolean | 'true';
 }>;
 
-export type FutureEnhancementMockId = 'interactive' | 'avatars-meters' | 'battles' | 'custom';
+export type FutureEnhancementMockId = 'interactive' | 'avatars-meters' | 'battles';
 
 export interface FutureEnhancement {
 	id: string;
@@ -22,6 +22,9 @@ export interface FutureEnhancement {
 	/** Optional concept art / mock shown under the summary. */
 	imageSrc?: string;
 	imageAlt?: string;
+	/** Optional looping concept video under the summary. */
+	videoSrc?: string;
+	videoLabel?: string;
 }
 
 /** Pitch framing for the Future enhancements page. */
@@ -61,14 +64,7 @@ export const FUTURE_ENHANCEMENTS: readonly FutureEnhancement[] = [
 		summary:
 			'Streamer pets fight each other while both chats pile on. Hype builds in parallel — the stream that hits the higher peak wins the battle round.',
 		Icon: Swords,
-		mock: 'battles'
-	},
-	{
-		id: 'super-customisable',
-		title: 'Super customisable for every creator',
-		summary:
-			'Thresholds, looks, triggers, and presentation stay in the streamer’s hands so Hype Studio bends to their vibe instead of forcing one default pet experience.',
-		Icon: SlidersHorizontal,
-		mock: 'custom'
+		videoSrc: '/dashboard/future-streamer-battles-chara.mp4',
+		videoLabel: 'Streamer pets battling — concept video'
 	}
 ];

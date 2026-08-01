@@ -6,7 +6,8 @@ import {
 	appendActivitySample,
 	formatActivityAgeLabel,
 	nextActivitySeries,
-	seedActivitySeries
+	seedActivitySeries,
+	smoothActivityScores
 } from './activity-spark';
 import { createDefaultConfig } from './studio-config';
 
@@ -121,5 +122,20 @@ describe('activityGradientStops', () => {
 		expect(stops.length).toBeGreaterThanOrEqual(2);
 		expect(stops[0]?.color).toBe('#8b949e');
 		expect(stops.at(-1)?.color).toBe('#53fc18');
+	});
+});
+
+describe('smoothActivityScores', () => {
+	it('damps sharp spikes so the sparkline reads less peaky', () => {
+		const jagged = [0, 100, 0, 100, 0];
+		const smooth = smoothActivityScores(jagged, 0.16);
+		expect(smooth).toHaveLength(jagged.length);
+		expect(smooth[0]).toBe(0);
+		expect(Math.max(...smooth)).toBeLessThan(100);
+		expect(smooth[2]).toBeGreaterThan(0);
+	});
+
+	it('keeps flat series flat', () => {
+		expect(smoothActivityScores([12, 12, 12])).toEqual([12, 12, 12]);
 	});
 });

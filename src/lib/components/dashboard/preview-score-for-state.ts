@@ -29,8 +29,9 @@ export function scoreBandForState(state: HypeState, levels: LevelMins): ScoreBan
 export function wobbleBandForState(state: HypeState, levels: LevelMins): ScoreBand {
 	const full = scoreBandForState(state, levels);
 	const span = full.max - full.min;
-	if (span <= 4) return full;
-	const width = Math.min(14, Math.max(4, Math.round(span * 0.18)));
+	if (span <= 2) return full;
+	/** Tiny drift — wide bands made the Overview sparkline look like a sine wave. */
+	const width = Math.min(4, Math.max(2, Math.round(span * 0.05)));
 	return { min: full.min, max: full.min + width };
 }
 
@@ -71,8 +72,8 @@ export function startScoreWobble(
 		now?: () => number;
 	}
 ): ScoreWobbleHandle {
-	const periodMs = options?.periodMs ?? 5200;
-	const tickMs = options?.tickMs ?? 180;
+	const periodMs = options?.periodMs ?? 14_000;
+	const tickMs = options?.tickMs ?? 450;
 	const now = options?.now ?? Date.now;
 	const startedAt = now();
 

@@ -13,8 +13,7 @@ describe('future-enhancements', () => {
 			'interactive-engagement',
 			'pets-vs-meters',
 			'browse-hype-outlines',
-			'streamer-battles',
-			'super-customisable'
+			'streamer-battles'
 		]);
 		expect(FUTURE_ENHANCEMENTS.every((item) => item.title && item.summary && item.Icon)).toBe(true);
 	});
@@ -28,8 +27,18 @@ describe('future-enhancements', () => {
 	it('attaches compact concept mocks where a screenshot is not used', () => {
 		const withMock = FUTURE_ENHANCEMENTS.filter((item) => item.mock);
 		const withImage = FUTURE_ENHANCEMENTS.filter((item) => item.imageSrc);
-		expect(withMock.length).toBeGreaterThanOrEqual(3);
+		const withVideo = FUTURE_ENHANCEMENTS.filter((item) => item.videoSrc);
+		expect(withMock.length).toBeGreaterThanOrEqual(2);
 		expect(withImage).toHaveLength(1);
-		expect(FUTURE_ENHANCEMENTS.every((item) => item.mock || item.imageSrc)).toBe(true);
+		expect(withVideo).toHaveLength(1);
+		expect(
+			FUTURE_ENHANCEMENTS.every((item) => item.mock || item.imageSrc || item.videoSrc)
+		).toBe(true);
+	});
+
+	it('embeds the streamer battles concept video', () => {
+		const battles = FUTURE_ENHANCEMENTS.find((item) => item.id === 'streamer-battles');
+		expect(battles?.videoSrc).toBe('/dashboard/future-streamer-battles-chara.mp4');
+		expect(battles?.mock).toBeUndefined();
 	});
 });

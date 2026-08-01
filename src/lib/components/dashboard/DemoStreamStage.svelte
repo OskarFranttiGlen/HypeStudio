@@ -1,5 +1,6 @@
 <script lang="ts">
 	import OverlayPet from '$lib/components/overlay/OverlayPet.svelte';
+	import { isExclusiveDropLive, petStateForExclusiveDrop } from './hype-reward-drop';
 	import type { HypeState } from './studio-config';
 	import { studio } from './studio-store.svelte';
 
@@ -21,7 +22,9 @@
 		t2: studio.config.levels.hyped.minScore,
 		t3: studio.config.levels.feral.minScore
 	});
-	const level = $derived(studio.config.levels[state]);
+	const dropLive = $derived(isExclusiveDropLive(state));
+	const petState = $derived(petStateForExclusiveDrop(state));
+	const level = $derived(studio.config.levels[petState]);
 </script>
 
 <section class="demo-stage" aria-label="Mock stream stage">
@@ -31,17 +34,19 @@
 			<span class="demo-stage-title">{studio.config.petName} · {level.label}</span>
 			<span class="demo-stage-viewers">Scripted chat · not Kick</span>
 		</div>
-		<div class="demo-stage-pet">
-			<OverlayPet
-				{state}
-				{pets}
-				pos="br"
-				scale={0.72}
-				opacity={1}
-				showHypeBar={studio.config.overlay.hypeBar}
-				hypeScore={score}
-				hypeThresholds={thresholds}
-			/>
+		<div class={`demo-stage-pet${dropLive ? ' demo-stage-pet--drop-live' : ''}`}>
+			{#key petState}
+				<OverlayPet
+					state={petState}
+					{pets}
+					pos="br"
+					scale={0.72}
+					opacity={1}
+					showHypeBar={studio.config.overlay.hypeBar}
+					hypeScore={score}
+					hypeThresholds={thresholds}
+				/>
+			{/key}
 		</div>
 	</div>
 </section>

@@ -5,9 +5,10 @@
 		activityGradientStops,
 		activityScores,
 		nextActivitySeries,
+		smoothActivityScores,
 		type ActivitySample
 	} from './activity-spark';
-	import { sparkAreaPath, sparklinePoints } from './chart-paths';
+	import { sparkCurvePath, sparklineCoords, sparkSmoothAreaPath } from './chart-paths';
 	import type { HypeState, LevelConfig } from './studio-config';
 
 	interface Props {
@@ -24,7 +25,8 @@
 	let axisNowMs = $state(Date.now());
 
 	$effect(() => {
-		const nextScore = score;
+		// Quantize tiny preview wobble so the sparkline does not draw a sine wave.
+		const nextScore = Math.round(score / 4) * 4;
 		const nextLevels = levels;
 		const nowMs = Date.now();
 		samples = nextActivitySeries(
@@ -38,9 +40,10 @@
 		axisNowMs = nowMs;
 	});
 
-	const scores = $derived(activityScores(samples));
-	const points = $derived(sparklinePoints(scores, WIDTH, HEIGHT, 2));
-	const area = $derived(sparkAreaPath(points, WIDTH, HEIGHT));
+	const scores = $derived(smoothActivityScores(activityScores(samples)));
+	const coords = $derived(sparklineCoords(scores, WIDTH, HEIGHT, 2));
+	const line = $derived(sparkCurvePath(coords));
+	const area = $derived(sparkSmoothAreaPath(coords, WIDTH, HEIGHT));
 	const gradientStops = $derived(activityGradientStops(samples, levels));
 	const axisLabels = $derived(activityAxisLabels(samples, axisNowMs));
 	const gradId = $props.id();
@@ -63,8 +66,15 @@
 		{#if area}
 			<path class="activity-spark__area" d={area} fill="url(#{gradId}-fill)" />
 		{/if}
-		{#if points}
-			<polyline class="activity-spark__line" {points} fill="none" stroke="url(#{gradId}-stroke)" />
+		{#if line}
+			<path
+				class="activity-spark__line"
+				d={line}
+				fill="none"
+				stroke="url(#{gradId}-stroke)"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
 		{/if}
 	</svg>
 	<div class="activity-spark__axis" aria-hidden="true">
