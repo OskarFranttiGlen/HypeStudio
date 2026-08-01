@@ -23,7 +23,7 @@ export const OVERLAY_PANELS: readonly OverlayPanelMeta[] = [
 		id: 'action',
 		label: 'Suggested action',
 		detail: 'AI insight plus coaching actions for the current beat.',
-		size: { width: 420, height: 280 }
+		size: { width: 420, height: 360 }
 	},
 	{
 		id: 'drop',

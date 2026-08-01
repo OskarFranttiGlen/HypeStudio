@@ -29,6 +29,8 @@
 }
 
 .overlay-panel-root .suggested-action {
+	height: auto;
+	overflow: visible;
 	padding: 0.75rem 0.9rem;
 }
 

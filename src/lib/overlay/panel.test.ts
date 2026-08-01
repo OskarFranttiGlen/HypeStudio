@@ -18,7 +18,7 @@ describe('overlay panel', () => {
 			expect(panel.size.width).toBeGreaterThanOrEqual(360);
 			expect(panel.size.height).toBeGreaterThanOrEqual(180);
 		}
-		expect(overlayPanelMeta('action').size.height).toBeGreaterThanOrEqual(260);
+		expect(overlayPanelMeta('action').size.height).toBeGreaterThanOrEqual(340);
 		expect(overlayPanelMeta('drop').size.height).toBeGreaterThanOrEqual(300);
 	});
 
