@@ -18,7 +18,8 @@ describe('loadRecentSentiments', () => {
 											suggested_action: 'Thank chat for the raid.',
 											sentiment: 'hyped',
 											topics: ['raid'],
-											created_at: '2026-07-31T11:58:00.000Z'
+											created_at: '2026-07-31T11:58:00.000Z',
+											confidence: 0.84
 										}
 									]
 								})
@@ -34,5 +35,6 @@ describe('loadRecentSentiments', () => {
 
 		expect(items).toHaveLength(1);
 		expect(items[0]?.suggestedAction).toBe('Thank chat for the raid.');
+		expect(items[0]?.confidence).toBe(0.84);
 	});
 });

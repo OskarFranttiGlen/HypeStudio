@@ -11,9 +11,9 @@
 	let { selected, onSelect }: Props = $props();
 </script>
 
-<div class="demo-controls" aria-label="Demo stream controls">
-	<span class="demo-controls-label">State</span>
-	<div class="demo-controls-toggles" role="group" aria-label="Demo hype state">
+<div class="demo-controls-dock" aria-label="Demo stream controls">
+	<div class="demo-controls" role="group" aria-label="Demo hype state">
+		<span class="demo-controls-label">State</span>
 		{#each HYPE_STATES as item (item)}
 			<button
 				type="button"

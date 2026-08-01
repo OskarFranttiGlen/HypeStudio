@@ -4,43 +4,63 @@
 	import DemoStreamControls from './DemoStreamControls.svelte';
 	import DemoStreamStage from './DemoStreamStage.svelte';
 	import { demoChatFlowIntervalMs, flowedChatLines } from './demo-chat-flow';
-	import { demoChatForState, demoScoreForState } from './demo-stream-mock';
+	import { demoChatForState } from './demo-stream-mock';
+	import {
+		startScoreWobble,
+		wobbleBandForState,
+		type ScoreWobbleHandle
+	} from './preview-score-for-state';
 	import type { HypeState } from './studio-config';
 	import { studio } from './studio-store.svelte';
 
 	let selected = $state<HypeState>('idle');
+	let score = $state(0);
 	let visibleCount = $state(1);
-	let timer: ReturnType<typeof setInterval> | null = null;
+	let chatTimer: ReturnType<typeof setInterval> | null = null;
+	let wobble: ScoreWobbleHandle | null = null;
 
-	const score = $derived(demoScoreForState(selected, studio.config.levels));
 	const source = $derived(demoChatForState(selected));
 	const messages = $derived(flowedChatLines(source, visibleCount));
 
-	function clearTimer(): void {
-		if (timer) {
-			clearInterval(timer);
-			timer = null;
+	function clearChatTimer(): void {
+		if (chatTimer) {
+			clearInterval(chatTimer);
+			chatTimer = null;
 		}
 	}
 
+	function stopWobble(): void {
+		wobble?.stop();
+		wobble = null;
+	}
+
 	function startFlow(state: HypeState): void {
-		clearTimer();
+		clearChatTimer();
+		stopWobble();
 		selected = state;
 		const lines = demoChatForState(state);
 		visibleCount = Math.min(1, lines.length);
+		wobble = startScoreWobble(wobbleBandForState(state, studio.config.levels), (next) => {
+			score = next;
+		});
 		if (lines.length <= 1) return;
 		const intervalMs = demoChatFlowIntervalMs(lines.length);
-		timer = setInterval(() => {
+		chatTimer = setInterval(() => {
 			visibleCount += 1;
-			if (visibleCount >= lines.length) clearTimer();
+			if (visibleCount >= lines.length) clearChatTimer();
 		}, intervalMs);
+	}
+
+	function teardown(): void {
+		clearChatTimer();
+		stopWobble();
 	}
 
 	onMount(() => {
 		startFlow('idle');
-		return clearTimer;
+		return teardown;
 	});
-	onDestroy(clearTimer);
+	onDestroy(teardown);
 </script>
 
 <div class="demo-stream-layout">

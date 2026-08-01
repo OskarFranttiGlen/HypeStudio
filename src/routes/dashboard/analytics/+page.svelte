@@ -6,21 +6,21 @@
 	let { data }: { data: PageData } = $props();
 
 	const bundle = $derived(
-		Promise.all([data.metrics, data.pastSessions, data.sentiments]).then(
-			([metrics, pastSessions, sentiments]) => ({ metrics, pastSessions, sentiments })
-		)
+		Promise.all([data.metrics, data.pastSessions]).then(([metrics, pastSessions]) => ({
+			metrics,
+			pastSessions
+		}))
 	);
 </script>
 
 <svelte:head><title>Analytics · Hype Studio</title></svelte:head>
 
 {#await bundle}
-	<DashboardSkeleton variant="analytics" />
+	<DashboardSkeleton variant="overview" />
 {:then loaded}
 	<AnalyticsView
 		timeline={loaded.metrics?.timeline ?? null}
 		stats={loaded.metrics?.stats ?? null}
 		pastSessions={loaded.pastSessions}
-		sentiments={loaded.sentiments ?? []}
 	/>
 {/await}

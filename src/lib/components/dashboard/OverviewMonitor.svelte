@@ -1,50 +1,22 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
-	import { onMount, untrack } from 'svelte';
+	import { onMount } from 'svelte';
+	import AudienceSentimentCard from './AudienceSentimentCard.svelte';
 	import DashboardPageShell from './DashboardPageShell.svelte';
 	import GlancePet from './GlancePet.svelte';
-	import HypeScoreChartCard from './HypeScoreChartCard.svelte';
+	import HypePulseMetricsStrip from './HypePulseMetricsStrip.svelte';
+	import HypeStateScrubber from './HypeStateScrubber.svelte';
 	import HypeStatusCard from './HypeStatusCard.svelte';
-	import SentimentFeed from './SentimentFeed.svelte';
-	import { currentHypeState, studio } from './studio-store.svelte';
-	import type { SentimentItem, TimelinePoint } from './mock-data';
-	import { appendLiveTimelinePoint } from '$lib/dashboard/hype-timeline';
+	import { resolvePetState } from './studio-config';
+	import { studio } from './studio-store.svelte';
 
 	const METRICS_POLL_MS = 60_000;
 
-	interface Props {
-		timeline?: TimelinePoint[] | null;
-		sentiments?: SentimentItem[];
-		sessionStartedAt?: string | null;
-	}
-
-	let { timeline = null, sentiments = [], sessionStartedAt = null }: Props = $props();
-
-	let liveTimeline = $state<TimelinePoint[]>([]);
-	let lastAppendedAtMs = $state<number | null>(null);
-
-	$effect(() => {
-		liveTimeline = timeline ?? [];
-		lastAppendedAtMs = null;
-	});
-
-	$effect(() => {
-		if (!sessionStartedAt) return;
-		const score = studio.sessionScore;
-		const state = currentHypeState();
-		const currentPoints = untrack(() => liveTimeline);
-		const currentLast = untrack(() => lastAppendedAtMs);
-		const next = appendLiveTimelinePoint(
-			{ points: currentPoints, lastAppendedAtMs: currentLast },
-			{ score, state },
-			sessionStartedAt,
-			new Date()
-		);
-		if (next.points !== currentPoints || next.lastAppendedAtMs !== currentLast) {
-			liveTimeline = next.points;
-			lastAppendedAtMs = next.lastAppendedAtMs;
-		}
-	});
+	const hypeState = $derived(
+		studio.liveHypeState && !studio.previewScrub
+			? studio.liveHypeState
+			: resolvePetState(studio.sessionScore, studio.sessionVibe, studio.config.levels)
+	);
 
 	onMount(() => {
 		const poll = setInterval(() => {
@@ -60,7 +32,8 @@
 			<HypeStatusCard />
 			<GlancePet />
 		</div>
-		<HypeScoreChartCard timeline={liveTimeline} />
-		<SentimentFeed {sentiments} />
+		<AudienceSentimentCard {hypeState} />
+		<HypePulseMetricsStrip {hypeState} />
 	</div>
+	<HypeStateScrubber />
 </DashboardPageShell>

@@ -22,6 +22,8 @@ describe('DemoStreamView', () => {
 		expect(screen.getByLabelText(/Hype pet/i)).toBeInTheDocument();
 		expect(screen.getByRole('group', { name: /Demo hype state/i })).toBeInTheDocument();
 		expect(screen.getByRole('heading', { name: /Demo chat/i })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: /Audience sentiment/i })).not.toBeInTheDocument();
+		expect(screen.queryByRole('region', { name: /Hype pulse metrics/i })).not.toBeInTheDocument();
 		expect(screen.getByText(/just hopped in/i)).toBeInTheDocument();
 	});
 

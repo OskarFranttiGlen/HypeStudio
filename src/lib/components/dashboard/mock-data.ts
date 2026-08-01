@@ -19,6 +19,8 @@ export interface SentimentItem {
 	summary: string;
 	suggestedAction: string | null;
 	topics: string[];
+	/** Gemini confidence 0–1 when available. */
+	confidence?: number | null;
 }
 
 export interface TimelinePoint {
@@ -171,7 +173,8 @@ export const dashboardMock: DashboardMock = {
 			sentiment: 'hyped',
 			summary: 'Chat erupting after a clutch play in Round 5',
 			suggestedAction: 'Thank chat for the clutch play.',
-			topics: ['clutch', 'valorant', 'round5']
+			topics: ['clutch', 'valorant', 'round5'],
+			confidence: 0.88
 		},
 		{
 			id: 's2',
@@ -179,7 +182,8 @@ export const dashboardMock: DashboardMock = {
 			sentiment: 'positive',
 			summary: 'Subs celebrating a new emote unlock',
 			suggestedAction: 'Shout out the new emote and ask chat to spam it.',
-			topics: ['subs', 'emotes']
+			topics: ['subs', 'emotes'],
+			confidence: 0.76
 		},
 		{
 			id: 's3',
@@ -187,7 +191,8 @@ export const dashboardMock: DashboardMock = {
 			sentiment: 'angry',
 			summary: 'Ban wave debate after spam raid',
 			suggestedAction: 'Acknowledge the raid and reset chat rules calmly.',
-			topics: ['moderation', 'raid']
+			topics: ['moderation', 'raid'],
+			confidence: 0.71
 		}
 	],
 	timeline: [

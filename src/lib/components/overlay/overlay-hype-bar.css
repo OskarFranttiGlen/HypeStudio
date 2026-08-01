@@ -10,21 +10,21 @@
 .hype-bar__track {
 	display: grid;
 	grid-template-columns: repeat(10, 1fr);
-	gap: calc(3px * var(--overlay-scale, 1));
+	gap: calc(2px * var(--overlay-scale, 1));
 	width: 100%;
-	padding: calc(3px * var(--overlay-scale, 1));
+	padding: calc(2px * var(--overlay-scale, 1));
 	background: #0d1117;
 	border: calc(2px * var(--overlay-scale, 1)) solid #30363d;
 	box-shadow: 0 calc(3px * var(--overlay-scale, 1)) 0 #010409;
 }
 .hype-bar__seg {
 	display: block;
-	height: calc(12px * var(--overlay-scale, 1));
+	height: calc(16px * var(--overlay-scale, 1));
 	background: #161b22;
 }
 .hype-bar__seg[data-filled='true'] {
 	background: var(--bar-color, #53fc18);
-	box-shadow: inset 0 calc(-4px * var(--overlay-scale, 1)) 0 rgba(0, 0, 0, 0.35);
+	box-shadow: inset 0 calc(-2px * var(--overlay-scale, 1)) 0 rgba(0, 0, 0, 0.28);
 }
 .hype-bar__status {
 	font-family: 'Press Start 2P', monospace;

@@ -12,7 +12,7 @@ describe('AnalyticsView', () => {
 		expect(screen.getByText('No hype peaks recorded yet.')).toBeVisible();
 		expect(screen.getByText('No timeline samples yet.')).toBeVisible();
 		expect(screen.queryByRole('img', { name: 'Hype score chart' })).toBeNull();
-		expect(screen.getByText('No chat insights yet this session.')).toBeVisible();
+		expect(screen.queryByRole('heading', { name: /AI companion/i })).toBeNull();
 		expect(screen.getByText('Past sessions will show here after you end a stream.')).toBeVisible();
 		expect(screen.queryByText('xQc')).toBeNull();
 		expect(screen.queryByText('Clip ready')).toBeNull();
@@ -23,8 +23,7 @@ describe('AnalyticsView', () => {
 			props: {
 				timeline: dashboardMock.timeline,
 				stats: dashboardMock.stats,
-				pastSessions: dashboardMock.pastSessions,
-				sentiments: dashboardMock.sentiments
+				pastSessions: dashboardMock.pastSessions
 			}
 		});
 
@@ -32,6 +31,6 @@ describe('AnalyticsView', () => {
 		expect(screen.getByRole('img', { name: 'Chat activity chart' })).toBeVisible();
 		expect(screen.getByRole('img', { name: 'Hype score timeline chart' })).toBeVisible();
 		expect(screen.getByText('Clip ready')).toBeVisible();
-		expect(screen.getByText('Chat erupting after a clutch play in Round 5')).toBeVisible();
+		expect(screen.queryByRole('heading', { name: /AI companion/i })).toBeNull();
 	}, 15_000);
 });

@@ -25,13 +25,18 @@
 				</div>
 				<div class="dash-card dash-skel-pet"></div>
 			</div>
-			<div class="dash-card dash-skel-chart">
+			<div class="dash-card dash-skel-block">
 				<span class="dash-skel-line dash-skel-line--sm"></span>
-				<div class="dash-skel-bars" aria-hidden="true">
-					{#each [...Array(12).keys()] as i (i)}
-						<span class="dash-skel-col" style="--h: {35 + ((i * 17) % 55)}%"></span>
-					{/each}
-				</div>
+				<span class="dash-skel-line dash-skel-line--lg"></span>
+				<span class="dash-skel-bar"></span>
+			</div>
+			<div class="dash-card dash-skel-block">
+				<span class="dash-skel-line dash-skel-line--md"></span>
+				<span class="dash-skel-bar"></span>
+			</div>
+			<div class="dash-card dash-skel-block">
+				<span class="dash-skel-line dash-skel-line--sm"></span>
+				<span class="dash-skel-line dash-skel-line--lg"></span>
 			</div>
 		</div>
 	{:else}

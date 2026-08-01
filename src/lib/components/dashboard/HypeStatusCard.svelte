@@ -1,6 +1,5 @@
 <script lang="ts">
 	import HypeStateIcon from './HypeStateIcon.svelte';
-	import HypeStateScrubber from './HypeStateScrubber.svelte';
 	import { resolvePetState } from './studio-config';
 	import { studio } from './studio-store.svelte';
 
@@ -38,5 +37,4 @@
 	>
 		<span style="width: {fillPct}%"></span>
 	</div>
-	<HypeStateScrubber />
 </section>

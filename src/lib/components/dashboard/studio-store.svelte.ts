@@ -54,6 +54,7 @@ export function setHasLiveSession(live: boolean): void {
 export function beginPreviewScrub(): void {
 	studio.previewScrub = true;
 	studio.liveHypeState = null;
+	studio.sessionVibe = null;
 }
 
 /** Resume following polled live hype on the dashboard. */

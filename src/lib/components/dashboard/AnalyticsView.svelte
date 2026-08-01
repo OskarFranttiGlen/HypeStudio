@@ -3,19 +3,17 @@
 	import HypeTimeline from './HypeTimeline.svelte';
 	import PeakMomentsCard from './PeakMomentsCard.svelte';
 	import ProfileSessionsCard from './ProfileSessionsCard.svelte';
-	import SentimentFeed from './SentimentFeed.svelte';
 	import SessionCharts from './SessionCharts.svelte';
 	import SessionStats from './SessionStats.svelte';
-	import type { PastSession, SentimentItem, SessionStat, TimelinePoint } from './mock-data';
+	import type { PastSession, SessionStat, TimelinePoint } from './mock-data';
 
 	interface Props {
 		timeline?: TimelinePoint[] | null;
 		stats?: SessionStat[] | null;
 		pastSessions?: PastSession[];
-		sentiments?: SentimentItem[];
 	}
 
-	let { timeline = null, stats = null, pastSessions = [], sentiments = [] }: Props = $props();
+	let { timeline = null, stats = null, pastSessions = [] }: Props = $props();
 
 	const resolvedTimeline = $derived(timeline ?? []);
 	const resolvedStats = $derived(stats ?? []);
@@ -38,6 +36,5 @@
 		<PeakMomentsCard timeline={resolvedTimeline} />
 		<HypeTimeline timeline={resolvedTimeline} />
 	</div>
-	<SentimentFeed {sentiments} />
 	<ProfileSessionsCard sessions={pastSessions} />
 </DashboardPageShell>

@@ -9,7 +9,7 @@
 <svelte:head><title>Studio · Hype Studio</title></svelte:head>
 
 {#await data.metrics}
-	<DashboardSkeleton variant="studio" />
+	<DashboardSkeleton variant="settings" />
 {:then metrics}
 	<StudioOps clips={metrics?.clips ?? null} />
 {/await}
