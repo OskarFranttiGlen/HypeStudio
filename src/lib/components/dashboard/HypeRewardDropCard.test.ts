@@ -4,12 +4,13 @@ import HypeRewardDropCard from './HypeRewardDropCard.svelte';
 import { DEFAULT_REWARD_DROPS } from './hype-reward-drop';
 
 describe('HypeRewardDropCard', () => {
-	it('shows locked copy before Hyped without growing layout slots', () => {
+	it('shows locked copy before Hyped without a code placeholder box', () => {
 		render(HypeRewardDropCard, { props: { hypeState: 'idle' } });
 
 		expect(screen.getByText(/Exclusive drop/i)).toBeInTheDocument();
 		expect(screen.getByRole('heading', { name: /Unlocks at Hyped/i })).toBeInTheDocument();
-		expect(screen.getByLabelText(/Drop locked/i)).toBeInTheDocument();
+		expect(screen.queryByLabelText(/Drop locked/i)).not.toBeInTheDocument();
+		expect(screen.queryByText('••••••••')).not.toBeInTheDocument();
 		expect(screen.getByLabelText(/Drop winners/i)).toBeInTheDocument();
 		expect(screen.getByText(/Waiting for Hyped/i)).toBeInTheDocument();
 		expect(screen.queryByText(DEFAULT_REWARD_DROPS.hyped.code)).not.toBeInTheDocument();

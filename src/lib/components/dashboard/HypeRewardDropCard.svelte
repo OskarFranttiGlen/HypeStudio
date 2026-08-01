@@ -11,6 +11,7 @@
 
 	const data = $derived(view ?? rewardDropViewForState(hypeState));
 	const isLive = $derived(data.phase === 'live' && Boolean(data.code));
+	const codeLabel = $derived(data.code ? `Drop code ${data.code}` : 'Drop code');
 </script>
 
 <section
@@ -22,11 +23,7 @@
 	<p class="dash-muted hype-reward-drop-detail">{data.detail}</p>
 	<div class="hype-reward-drop-slot">
 		{#if isLive && data.code}
-			<p class="hype-reward-drop-code" aria-label="Drop code">{data.code}</p>
-		{:else}
-			<p class="hype-reward-drop-code hype-reward-drop-code--locked" aria-label="Drop locked">
-				••••••••
-			</p>
+			<p class="hype-reward-drop-code" aria-label={codeLabel}>{data.code}</p>
 		{/if}
 		<ul class="hype-reward-drop-winners" aria-label="Drop winners">
 			<li class="hype-reward-drop-winners-label">Winners</li>

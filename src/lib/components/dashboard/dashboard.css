@@ -2513,12 +2513,6 @@
 	letter-spacing: 0.06em;
 	line-height: 1.2;
 }
-.hype-reward-drop-code--locked {
-	color: color-mix(in srgb, var(--kick-text-gray) 80%, transparent);
-	border-style: dashed;
-	background: color-mix(in srgb, #0a0d10 92%, var(--kick-green));
-	letter-spacing: 0.18em;
-}
 .hype-reward-drop-winners {
 	margin: 0;
 	padding: 0 0 0.1rem;
