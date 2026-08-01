@@ -59,7 +59,7 @@ const DEMO_STATE_LABELS: Record<HypeState, string> = {
 	idle: 'Idle',
 	active: 'Active',
 	hyped: 'Hyped',
-	feral: 'Wildcard'
+	feral: 'Feral'
 };
 
 export function demoStateLabel(state: HypeState): string {

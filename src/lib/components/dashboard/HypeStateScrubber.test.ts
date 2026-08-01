@@ -49,7 +49,7 @@ describe('HypeStateScrubber', () => {
 		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 		render(HypeStateScrubber);
 
-		await user.click(screen.getByRole('button', { name: /^Wildcard$/i }));
+		await user.click(screen.getByRole('button', { name: /^Feral$/i }));
 		const scrubbed = studio.sessionScore;
 		applyLiveHypeFromPoll('idle', 0);
 		expect(studio.sessionScore).toBe(scrubbed);

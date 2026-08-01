@@ -29,7 +29,7 @@ describe('hype-bridge-mock', () => {
 		const state = createHypeBridgeMock();
 		const next = simulateBridgeSignal(state, 'feral');
 		expect(next.bridgeOnline).toBe(true);
-		expect(next.lastSignal).toMatch(/Wildcard flash/i);
+		expect(next.lastSignal).toMatch(/Feral flash/i);
 	});
 
 	it('toggles triggers and audience opt-in links', () => {

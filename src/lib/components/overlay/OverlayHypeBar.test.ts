@@ -26,7 +26,7 @@ describe('OverlayHypeBar', () => {
 			'100'
 		);
 		expect(container.querySelectorAll('[data-filled="true"]')).toHaveLength(10);
-		expect(screen.getByText('WILDCARD')).toBeVisible();
+		expect(screen.getByText('FERAL')).toBeVisible();
 	});
 
 	it('shows an empty bar at idle', () => {

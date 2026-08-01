@@ -21,8 +21,8 @@ describe('hype spike', () => {
 	it('returns toast copy for upward jumps', () => {
 		expect(hypeSpikeToastText('idle', 'active')).toBe('HYPE SPIKE');
 		expect(hypeSpikeToastText('active', 'hyped')).toBe('HYPED');
-		expect(hypeSpikeToastText('hyped', 'feral')).toBe('WILDCARD');
-		expect(hypeSpikeToastText('idle', 'feral')).toBe('WILDCARD');
+		expect(hypeSpikeToastText('hyped', 'feral')).toBe('FERAL');
+		expect(hypeSpikeToastText('idle', 'feral')).toBe('FERAL');
 	});
 
 	it('returns empty text when state does not increase', () => {

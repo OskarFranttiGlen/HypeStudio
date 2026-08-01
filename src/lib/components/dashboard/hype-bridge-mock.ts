@@ -86,7 +86,7 @@ export function createHypeBridgeMock(): HypeBridgeMockState {
 			{
 				id: 'feral-flash',
 				tier: 'feral',
-				label: 'Wildcard flash',
+				label: 'Feral flash',
 				action: 'Hard red/purple flash at 100% hype',
 				color: '#ff3b5c',
 				enabled: true
@@ -98,14 +98,14 @@ export function createHypeBridgeMock(): HypeBridgeMockState {
 				provider: 'google_home',
 				label: 'Google Home',
 				enabled: false,
-				description: 'Let opted-in viewers mirror Wildcard flashes on their lights.'
+				description: 'Let opted-in viewers mirror feral flashes on their lights.'
 			},
 			{
 				id: 'alexa',
 				provider: 'alexa',
 				label: 'Alexa',
 				enabled: false,
-				description: 'Optional Alexa routines when the pet hits Wildcard.'
+				description: 'Optional Alexa routines when the pet hits feral.'
 			}
 		]
 	};

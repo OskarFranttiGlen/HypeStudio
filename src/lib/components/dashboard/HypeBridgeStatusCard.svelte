@@ -45,7 +45,7 @@
 	</ol>
 	<div class="dash-actions">
 		<button type="button" class="ghost-btn primary" onclick={onSimulateFeral}>
-			Simulate wildcard flash
+			Simulate feral flash
 		</button>
 		<button type="button" class="ghost-btn" onclick={onSimulateHyped}>Simulate hyped pulse</button>
 	</div>

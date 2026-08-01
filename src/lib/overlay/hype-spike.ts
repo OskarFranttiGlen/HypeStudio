@@ -20,6 +20,5 @@ export function isHypeStateIncrease(prev: HypeState, next: HypeState): boolean {
 export function hypeSpikeToastText(prev: HypeState, next: HypeState): string {
 	if (!isHypeStateIncrease(prev, next)) return '';
 	if (next === 'active') return 'HYPE SPIKE';
-	if (next === 'feral') return 'WILDCARD';
 	return next.toUpperCase();
 }

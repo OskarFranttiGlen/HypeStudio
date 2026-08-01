@@ -15,15 +15,15 @@ describe('HypeBridgeView', () => {
 		expect(screen.getByRole('heading', { name: /Hype triggers/i })).toBeInTheDocument();
 		expect(screen.getByRole('heading', { name: /Viewer opt-in preview/i })).toBeInTheDocument();
 		expect(screen.getByText(/Viewer-controlled opt-in is always required/i)).toBeInTheDocument();
-		expect(screen.getByRole('button', { name: /Simulate wildcard flash/i })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /Simulate feral flash/i })).toBeInTheDocument();
 	});
 
 	it('shows a mock signal after simulating feral flash', async () => {
 		const user = userEvent.setup();
 		render(HypeBridgeView);
 
-		await user.click(screen.getByRole('button', { name: /Simulate wildcard flash/i }));
-		expect(screen.getByRole('status')).toHaveTextContent(/Demo sent: Wildcard flash/i);
+		await user.click(screen.getByRole('button', { name: /Simulate feral flash/i }));
+		expect(screen.getByRole('status')).toHaveTextContent(/Demo sent: Feral flash/i);
 		expect(screen.getByText('Demo signal sent')).toBeInTheDocument();
 	});
 
@@ -82,13 +82,13 @@ describe('HypeBridgeView', () => {
 		const user = userEvent.setup();
 		render(HypeBridgeView);
 
-		const trigger = screen.getByRole('switch', { name: 'Wildcard flash trigger' });
+		const trigger = screen.getByRole('switch', { name: 'Feral flash trigger' });
 		expect(trigger).toBeChecked();
 		expect(screen.getAllByText('Enabled')).toHaveLength(2);
 
 		await user.click(trigger);
 		expect(trigger).not.toBeChecked();
-		expect(screen.getByRole('status')).toHaveTextContent(/Paused Wildcard flash trigger/i);
+		expect(screen.getByRole('status')).toHaveTextContent(/Paused Feral flash trigger/i);
 		expect(screen.getByText('Paused')).toBeInTheDocument();
 	});
 

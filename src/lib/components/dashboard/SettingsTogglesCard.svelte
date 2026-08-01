@@ -7,7 +7,7 @@
 		{ key: 'soundAlerts', label: 'Sound alerts' },
 		{ key: 'clipAutoSuggest', label: 'Clip auto-suggest' },
 		{ key: 'geminiSummaries', label: 'Gemini summaries' },
-		{ key: 'showFeralFlash', label: 'Show wildcard flash' },
+		{ key: 'showFeralFlash', label: 'Show feral flash' },
 		{ key: 'adaptiveThresholds', label: 'Adaptive thresholds' }
 	];
 
