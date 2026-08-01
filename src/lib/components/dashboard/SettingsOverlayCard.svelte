@@ -5,6 +5,7 @@
 	import { DEV_OVERLAY_USER_ID } from '$lib/overlay/session';
 	import { studio } from './studio-store.svelte';
 	import SettingsObsChecklistCard from './SettingsObsChecklistCard.svelte';
+	import SettingsObsPanelsCard from './SettingsObsPanelsCard.svelte';
 	import SettingsPlacementCard from './SettingsPlacementCard.svelte';
 
 	interface Props {
@@ -52,4 +53,5 @@
 </section>
 
 <SettingsObsChecklistCard urlCopied={copied} hasOverlayUrl={Boolean(overlayUrl)} />
+<SettingsObsPanelsCard {overlayUserId} />
 <SettingsPlacementCard />

@@ -13,13 +13,13 @@
 	let dropPulse = $state(0);
 	let prevState = $state<HypeState | null>(null);
 
-	const state = $derived(
+	const liveState = $derived(
 		studio.liveHypeState && !studio.previewScrub
 			? studio.liveHypeState
 			: resolvePetState(studio.sessionScore, studio.sessionVibe, studio.config.levels)
 	);
-	const displayState = $derived(petStateForExclusiveDrop(state));
-	const dropLive = $derived(isExclusiveDropLive(state));
+	const displayState = $derived(petStateForExclusiveDrop(liveState));
+	const dropLive = $derived(isExclusiveDropLive(liveState));
 	const level = $derived(studio.config.levels[displayState]);
 	const petSrc = $derived(petSrcFor(level.pet));
 	const showHypeBar = $derived(studio.config.overlay.hypeBar);
@@ -30,7 +30,7 @@
 	});
 
 	$effect(() => {
-		const next = state;
+		const next = liveState;
 		const previous = prevState;
 		if (previous !== null && detectRewardUnlock(previous, next)) {
 			dropPulse += 1;
