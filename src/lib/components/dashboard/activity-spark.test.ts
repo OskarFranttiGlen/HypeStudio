@@ -49,16 +49,43 @@ describe('appendActivitySample', () => {
 
 describe('nextActivitySeries', () => {
 	it('seeds when empty then appends on later scores', () => {
-		const seeded = nextActivitySeries([], 0, NOW, { maxPoints: 4, minIntervalMs: 100 });
+		const levels = createDefaultConfig().levels;
+		const seeded = nextActivitySeries([], 0, NOW, {
+			maxPoints: 4,
+			minIntervalMs: 100,
+			levels
+		});
 		expect(seeded).toHaveLength(4);
 		expect(seeded.every((v) => v.score === 0)).toBe(true);
 
-		const next = nextActivitySeries(seeded, 20, NOW + 100, {
+		const next = nextActivitySeries(seeded, 5, NOW + 100, {
 			maxPoints: 4,
-			minIntervalMs: 100
+			minIntervalMs: 100,
+			levels
 		});
-		expect(next.map((s) => s.score)).toEqual([0, 0, 0, 20]);
+		expect(next.map((s) => s.score)).toEqual([0, 0, 0, 5]);
 		expect(ACTIVITY_SPARK_POINTS).toBeGreaterThan(2);
+	});
+
+	it('paints a visible score trail when hype state jumps (idle → feral)', () => {
+		const levels = createDefaultConfig().levels;
+		const seeded = seedActivitySeries(0, NOW, 8, 100);
+		const next = nextActivitySeries(seeded, levels.feral.minScore, NOW + 50, {
+			maxPoints: 24,
+			minIntervalMs: 320,
+			levels
+		});
+
+		expect(next.at(-1)?.score).toBe(levels.feral.minScore);
+		expect(next.length).toBeGreaterThan(seeded.length);
+		const scores = next.map((s) => s.score);
+		expect(scores.some((score) => score > 0 && score < levels.feral.minScore)).toBe(true);
+
+		const stops = activityGradientStops(next, levels);
+		const colors = new Set(stops.map((stop) => stop.color));
+		expect(colors.size).toBeGreaterThanOrEqual(2);
+		expect(colors.has('#8b949e')).toBe(true);
+		expect(colors.has('#fbbf24')).toBe(true);
 	});
 });
 

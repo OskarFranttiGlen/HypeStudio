@@ -11,7 +11,6 @@
 
 <div class={`fe-mock fe-mock--${kind}`} role="img" aria-label="{label} concept mock">
 	{#if kind === 'interactive'}
-		<div class="fe-mock-pet" aria-hidden="true"></div>
 		<div class="fe-mock-chips" aria-hidden="true">
 			<span>Kick</span><span>Sub</span><span>Gift</span><span>Raid</span>
 		</div>

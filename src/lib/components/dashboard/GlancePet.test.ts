@@ -13,6 +13,17 @@ describe('GlancePet', () => {
 		studio.sessionVibe = null;
 	});
 
+	it('shows the pet name tag above the sprite', () => {
+		studio.config.petName = 'Pip';
+		studio.config.overlay.hypeBar = true;
+		render(GlancePet);
+
+		expect(screen.getByText('Pip')).toBeVisible();
+		expect(screen.getByLabelText(/Overlay pet/i)).toBeInTheDocument();
+		expect(screen.getByRole('meter', { name: 'Hype level' })).toBeInTheDocument();
+		expect(screen.getByText('HYPED')).toBeVisible();
+	});
+
 	it('renders the 8-bit hype bar under the pet when enabled', () => {
 		studio.config.overlay.hypeBar = true;
 		render(GlancePet);

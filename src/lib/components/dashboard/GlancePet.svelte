@@ -23,6 +23,7 @@
 	data-state={state}
 	aria-label="Overlay pet {level.label}"
 >
+	<p class="glance-pet-name">{studio.config.petName}</p>
 	<div class="glance-pet-stage" style:--overlay-scale={1}>
 		{#key state}
 			<img class="glance-pet-img" src={petSrc} alt="{level.label} pet animation" />

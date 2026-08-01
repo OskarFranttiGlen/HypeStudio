@@ -3,11 +3,11 @@
 	import HypeBridgeView from '$lib/components/dashboard/HypeBridgeView.svelte';
 </script>
 
-<svelte:head><title>Hype Bridge · Hype Studio</title></svelte:head>
+<svelte:head><title>Wildcard · Hype Studio</title></svelte:head>
 
 <DashboardPageShell
-	title="Hype Bridge"
-	lead="Interactive mock — preview device connections, hype triggers, and viewer opt-in flows."
+	title="Wildcard"
+	lead="One-minute pitch — hype drives lights and smart-home gear viewers already know."
 >
 	<HypeBridgeView />
 </DashboardPageShell>

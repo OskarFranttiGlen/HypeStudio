@@ -4,9 +4,9 @@
 	import AudienceSentimentCard from './AudienceSentimentCard.svelte';
 	import DashboardPageShell from './DashboardPageShell.svelte';
 	import GlancePet from './GlancePet.svelte';
-	import HypePulseMetricsStrip from './HypePulseMetricsStrip.svelte';
 	import HypeStateScrubber from './HypeStateScrubber.svelte';
 	import HypeStatusCard from './HypeStatusCard.svelte';
+	import SuggestedActionCard from './SuggestedActionCard.svelte';
 	import { resolvePetState } from './studio-config';
 	import { studio } from './studio-store.svelte';
 
@@ -33,7 +33,7 @@
 			<GlancePet />
 		</div>
 		<AudienceSentimentCard {hypeState} />
-		<HypePulseMetricsStrip {hypeState} />
+		<SuggestedActionCard {hypeState} />
 	</div>
 	<HypeStateScrubber />
 </DashboardPageShell>

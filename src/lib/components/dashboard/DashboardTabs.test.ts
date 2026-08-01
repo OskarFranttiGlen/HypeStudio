@@ -11,7 +11,10 @@ describe('DashboardTabs', () => {
 		expect(overview).toHaveAttribute('data-sveltekit-reload');
 		expect(overview).not.toHaveAttribute('data-sveltekit-preload-data');
 		expect(overview).not.toHaveAttribute('data-sveltekit-keepfocus');
-		expect(screen.getByRole('link', { name: /Demo/i })).toHaveAttribute('href', '/dashboard/demo');
+		expect(screen.getByRole('link', { name: /^Demo$/i })).toHaveAttribute(
+			'href',
+			'/dashboard/demo'
+		);
 		expect(screen.getByRole('link', { name: /Future enhancements/i })).toHaveAttribute(
 			'href',
 			'/dashboard/future'
@@ -25,13 +28,18 @@ describe('DashboardTabs', () => {
 		expect(screen.queryByRole('link', { name: /Analytics/i })).not.toBeInTheDocument();
 	});
 
-	it('places Wildcard after Future enhancements', () => {
+	it('places Settings before Demo and Wildcard after Future enhancements', () => {
 		render(DashboardTabs, { props: { current: 'overview' } });
 
 		const links = screen.getAllByRole('link').map((link) => link.textContent?.trim() ?? '');
+		const overviewIndex = links.findIndex((label) => /^Overview$/i.test(label));
+		const settingsIndex = links.findIndex((label) => /^Settings$/i.test(label));
+		const demoIndex = links.findIndex((label) => /^Demo$/i.test(label));
 		const futureIndex = links.findIndex((label) => /Future enhancements/i.test(label));
 		const wildIndex = links.findIndex((label) => /^Wildcard$/i.test(label));
-		expect(futureIndex).toBeGreaterThanOrEqual(0);
+		expect(overviewIndex).toBeGreaterThanOrEqual(0);
+		expect(settingsIndex).toBe(overviewIndex + 1);
+		expect(demoIndex).toBe(settingsIndex + 1);
 		expect(wildIndex).toBe(futureIndex + 1);
 	});
 });

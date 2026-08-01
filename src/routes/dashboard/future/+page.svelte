@@ -7,7 +7,7 @@
 
 <DashboardPageShell
 	title="Future enhancements"
-	lead="Pitch backlog for what comes next — interactive pets, discoverability, and battles built around viewership."
+	lead="Roadmap pitch only — not shipped. Concepts for interactive pets, discoverability, and battles."
 >
 	<FutureEnhancementsView />
 </DashboardPageShell>

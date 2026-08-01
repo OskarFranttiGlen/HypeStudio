@@ -17,6 +17,12 @@
 			Icon: LayoutDashboard
 		},
 		{
+			id: 'settings' as const,
+			href: DASHBOARD_TAB_HREFS.settings,
+			label: 'Settings',
+			Icon: Settings
+		},
+		{
 			id: 'demo' as const,
 			href: DASHBOARD_TAB_HREFS.demo,
 			label: 'Demo',
@@ -33,12 +39,6 @@
 			href: DASHBOARD_TAB_HREFS.bridge,
 			label: 'Wildcard',
 			Icon: Spade
-		},
-		{
-			id: 'settings' as const,
-			href: DASHBOARD_TAB_HREFS.settings,
-			label: 'Settings',
-			Icon: Settings
 		},
 		{ id: 'profile' as const, href: DASHBOARD_TAB_HREFS.profile, label: 'Profile', Icon: UserRound }
 	];

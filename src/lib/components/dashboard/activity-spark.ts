@@ -5,6 +5,12 @@ import { resolveHypeState, type HypeState, type LevelConfig } from './studio-con
 export const ACTIVITY_SPARK_POINTS = 36;
 /** Minimum gap between appended samples — keeps the line from updating too fast. */
 export const ACTIVITY_SAMPLE_MIN_INTERVAL_MS = 320;
+/** Intermediate points drawn when scrubbing across hype bands. */
+export const ACTIVITY_STATE_TRANSITION_STEPS = 8;
+/** Spacing between synthetic transition sample timestamps. */
+export const ACTIVITY_TRANSITION_STEP_MS = 45;
+/** Score delta that force-appends even inside the throttle window. */
+export const ACTIVITY_SCORE_JUMP_THRESHOLD = 10;
 
 export interface ActivitySample {
 	score: number;
@@ -60,19 +66,91 @@ export function appendActivitySample(
 	return next.length > maxPoints ? next.slice(next.length - maxPoints) : next;
 }
 
-/** Advance series: seed when empty, otherwise append/throttle. */
+/** Append one sample immediately, ignoring the min-interval throttle. */
+export function forceAppendActivitySample(
+	samples: ActivitySample[],
+	score: number,
+	atMs: number,
+	maxPoints: number = ACTIVITY_SPARK_POINTS
+): ActivitySample[] {
+	const value = Math.max(0, score);
+	const last = samples.at(-1);
+	const nextAt = last ? Math.max(atMs, last.atMs + 1) : atMs;
+	const next = [...samples, { score: value, atMs: nextAt }];
+	return next.length > maxPoints ? next.slice(next.length - maxPoints) : next;
+}
+
+/**
+ * Draw a short lerp trail so idle→feral (etc.) shows shape + state colors immediately.
+ */
+export function appendActivityStateTransition(
+	samples: ActivitySample[],
+	toScore: number,
+	nowMs: number,
+	options?: {
+		maxPoints?: number;
+		steps?: number;
+		stepMs?: number;
+	}
+): ActivitySample[] {
+	const maxPoints = options?.maxPoints ?? ACTIVITY_SPARK_POINTS;
+	const steps = Math.max(2, options?.steps ?? ACTIVITY_STATE_TRANSITION_STEPS);
+	const stepMs = options?.stepMs ?? ACTIVITY_TRANSITION_STEP_MS;
+	const fromScore = samples.at(-1)?.score ?? 0;
+	const target = Math.max(0, toScore);
+	let next = samples;
+
+	for (let step = 1; step <= steps; step += 1) {
+		const t = step / steps;
+		const score = Math.round(fromScore + (target - fromScore) * t);
+		const atMs = nowMs - (steps - step) * stepMs;
+		next = forceAppendActivitySample(next, score, atMs, maxPoints);
+	}
+
+	return next;
+}
+
+/** Advance series: seed when empty, paint state jumps, otherwise append/throttle. */
 export function nextActivitySeries(
 	samples: ActivitySample[],
 	score: number,
 	nowMs: number,
-	options?: { maxPoints?: number; minIntervalMs?: number }
+	options?: {
+		maxPoints?: number;
+		minIntervalMs?: number;
+		levels?: LevelMins;
+		transitionSteps?: number;
+	}
 ): ActivitySample[] {
 	const maxPoints = options?.maxPoints ?? ACTIVITY_SPARK_POINTS;
 	const minIntervalMs = options?.minIntervalMs ?? ACTIVITY_SAMPLE_MIN_INTERVAL_MS;
 	if (samples.length === 0) {
 		return seedActivitySeries(score, nowMs, maxPoints, minIntervalMs);
 	}
-	return appendActivitySample(samples, score, nowMs, maxPoints, minIntervalMs);
+
+	const last = samples.at(-1);
+	if (!last) {
+		return seedActivitySeries(score, nowMs, maxPoints, minIntervalMs);
+	}
+
+	const value = Math.max(0, score);
+	const levels = options?.levels;
+	if (levels) {
+		const prevState = resolveHypeState(last.score, levels);
+		const nextState = resolveHypeState(value, levels);
+		if (prevState !== nextState) {
+			return appendActivityStateTransition(samples, value, nowMs, {
+				maxPoints,
+				steps: options?.transitionSteps
+			});
+		}
+	}
+
+	if (Math.abs(value - last.score) >= ACTIVITY_SCORE_JUMP_THRESHOLD) {
+		return forceAppendActivitySample(samples, value, nowMs, maxPoints);
+	}
+
+	return appendActivitySample(samples, value, nowMs, maxPoints, minIntervalMs);
 }
 
 /** Relative time label for axis ticks (e.g. −30s, now). */

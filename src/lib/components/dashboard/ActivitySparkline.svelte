@@ -25,11 +25,15 @@
 
 	$effect(() => {
 		const nextScore = score;
+		const nextLevels = levels;
 		const nowMs = Date.now();
 		samples = nextActivitySeries(
 			untrack(() => samples),
 			nextScore,
-			nowMs
+			nowMs,
+			{
+				levels: nextLevels
+			}
 		);
 		axisNowMs = nowMs;
 	});

@@ -27,9 +27,9 @@
 <section class="demo-stage" aria-label="Mock stream stage">
 	<div class="demo-stage-frame">
 		<div class="demo-stage-bg" aria-hidden="true">
-			<span class="demo-stage-live">LIVE</span>
+			<span class="demo-stage-live demo-stage-live--demo">DEMO</span>
 			<span class="demo-stage-title">{studio.config.petName} · {level.label}</span>
-			<span class="demo-stage-viewers">1.2K watching</span>
+			<span class="demo-stage-viewers">Scripted chat · not Kick</span>
 		</div>
 		<div class="demo-stage-pet">
 			<OverlayPet

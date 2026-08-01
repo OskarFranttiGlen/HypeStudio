@@ -4,6 +4,7 @@ import { DEV_OVERLAY_USER_ID } from '$lib/overlay/session';
 
 /** Dev-only: skip Kick OAuth and open /dashboard without a real session. Never enable in production. */
 export function isAuthBypassEnabled(): boolean {
+	if (import.meta.env.PROD) return false;
 	const value = envPrivate.AUTH_BYPASS?.trim().toLowerCase();
 	return value === 'true' || value === '1' || value === 'yes';
 }

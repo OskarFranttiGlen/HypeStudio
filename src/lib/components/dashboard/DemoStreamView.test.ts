@@ -21,6 +21,9 @@ describe('DemoStreamView', () => {
 		render(DemoStreamView);
 
 		expect(screen.getByLabelText(/Mock stream stage/i)).toBeInTheDocument();
+		expect(screen.getByText(/^DEMO$/i)).toBeInTheDocument();
+		expect(screen.getByText(/Scripted chat · not Kick/i)).toBeInTheDocument();
+		expect(screen.queryByText(/^LIVE$/i)).not.toBeInTheDocument();
 		expect(screen.getByLabelText(/Hype pet/i)).toBeInTheDocument();
 		expect(screen.getByRole('group', { name: /Demo hype state/i })).toBeInTheDocument();
 		expect(screen.getByRole('heading', { name: /Demo chat/i })).toBeInTheDocument();

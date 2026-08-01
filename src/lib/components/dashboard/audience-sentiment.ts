@@ -1,5 +1,7 @@
 import type { HypeState } from './studio-config';
 
+/** Illustrative snapshots keyed by hype state — not Gemini or live chat counts. */
+
 export type AudienceSentimentTrend = 'cooling' | 'steady' | 'rising' | 'spiking';
 
 export interface AudienceSentimentSnapshot {

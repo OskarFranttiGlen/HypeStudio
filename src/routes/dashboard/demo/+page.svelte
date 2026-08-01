@@ -5,6 +5,9 @@
 
 <svelte:head><title>Demo · Hype Studio</title></svelte:head>
 
-<DashboardPageShell>
+<DashboardPageShell
+	title="Demo stream"
+	lead="Local preview only — scripted chat and score scrubbing. Overlay pet behavior matches OBS; this is not a live Kick session."
+>
 	<DemoStreamView />
 </DashboardPageShell>
