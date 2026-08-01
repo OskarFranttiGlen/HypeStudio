@@ -13,14 +13,18 @@ const CHAT_BY_STATE: Record<HypeState, Omit<DemoChatLine, 'id'>[]> = {
 		{ user: 'chill_kiwi', text: 'hey chat, just hopped in', badge: null },
 		{ user: 'mod_mira', text: 'welcome! drop a follow if you are new', badge: 'mod' },
 		{ user: 'lurker42', text: 'good vibes today', badge: null },
-		{ user: 'tea_time', text: 'what game next?', badge: 'sub' }
+		{ user: 'tea_time', text: 'what game next?', badge: 'sub' },
+		{ user: 'soft_ping', text: 'pet looks cozy', badge: null },
+		{ user: 'lurker42', text: 'brb snack run', badge: null }
 	],
 	active: [
 		{ user: 'clip_hunter', text: 'that play was clean', badge: null },
 		{ user: 'mod_mira', text: 'GG chat keep it up', badge: 'mod' },
 		{ user: 'sub_nova', text: "LET'S GOOO", badge: 'sub' },
 		{ user: 'vip_jade', text: 'energy rising', badge: 'vip' },
-		{ user: 'react_ray', text: 'pet looking awake now', badge: null }
+		{ user: 'react_ray', text: 'pet looking awake now', badge: null },
+		{ user: 'clip_hunter', text: 'another clean clip?', badge: null },
+		{ user: 'tea_time', text: 'chat waking up', badge: 'sub' }
 	],
 	hyped: [
 		{ user: 'hype_train', text: 'HYPE TRAIN BOARDING', badge: 'sub' },
@@ -28,7 +32,9 @@ const CHAT_BY_STATE: Record<HypeState, Omit<DemoChatLine, 'id'>[]> = {
 		{ user: 'gift_king', text: 'gifted 5 subs!', badge: 'sub' },
 		{ user: 'vip_jade', text: 'PET IS LIT', badge: 'vip' },
 		{ user: 'spam_free', text: 'POG POG POG', badge: null },
-		{ user: 'clip_hunter', text: 'clip that NOW', badge: null }
+		{ user: 'clip_hunter', text: 'clip that NOW', badge: null },
+		{ user: 'react_ray', text: 'meter climbing fast', badge: null },
+		{ user: 'sub_nova', text: 'MORE MORE MORE', badge: 'sub' }
 	],
 	feral: [
 		{ user: 'chaos_cat', text: 'AAAAAAAAAAAA', badge: null },
@@ -37,7 +43,9 @@ const CHAT_BY_STATE: Record<HypeState, Omit<DemoChatLine, 'id'>[]> = {
 		{ user: 'gift_king', text: 'ANOTHER 10 GIFTS', badge: 'sub' },
 		{ user: 'hype_train', text: 'PET BROKE THE METER', badge: 'sub' },
 		{ user: 'vip_jade', text: 'this is peak stream', badge: 'vip' },
-		{ user: 'react_ray', text: "I CAN'T BREATHE", badge: null }
+		{ user: 'react_ray', text: "I CAN'T BREATHE", badge: null },
+		{ user: 'chaos_cat', text: 'GO GO GO GO', badge: null },
+		{ user: 'spam_free', text: 'CHAT IS BROKEN', badge: null }
 	]
 };
 

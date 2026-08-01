@@ -14,6 +14,9 @@ export interface DemoChatMessage extends DemoChatTemplate {
 export const LANDING_STREAM_VIDEO_SRC =
 	'https://assets.mixkit.co/videos/preview/mixkit-man-playing-video-game-in-a-neon-room-32653-large.mp4';
 
+/** Landing hero chat drip cadence — stays active in a continuous loop. */
+export const LANDING_DEMO_CHAT_INTERVAL_MS = 850;
+
 export const DEMO_CHAT_POOL: readonly DemoChatTemplate[] = [
 	{ username: 'neonRider', color: '#53fc18', text: 'LETSGOOO hype' },
 	{ username: 'clipHunter', color: '#ff6b6b', text: 'clip that RIGHT NOW' },
@@ -24,7 +27,9 @@ export const DEMO_CHAT_POOL: readonly DemoChatTemplate[] = [
 	{ username: 'vipGuest', color: '#a29bfe', text: 'overlay looks clean', badge: 'vip' },
 	{ username: 'chatGoblin', color: '#ff9f43', text: 'one more clip pls' },
 	{ username: 'raidWave', color: '#54a0ff', text: 'hype meter about to pop' },
-	{ username: 'pixelPog', color: '#53fc18', text: 'feral mode when??' }
+	{ username: 'pixelPog', color: '#53fc18', text: 'feral mode when??' },
+	{ username: 'giftBomb', color: '#ff6b6b', text: 'gifted a stack just now', badge: 'sub' },
+	{ username: 'hypeDesk', color: '#53fc18', text: 'chat never sleeps in here' }
 ] as const;
 
 export function createDemoChatMessage(templateIndex: number, sequence: number): DemoChatMessage {

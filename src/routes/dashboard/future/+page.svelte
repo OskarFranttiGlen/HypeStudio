@@ -7,7 +7,7 @@
 
 <DashboardPageShell
 	title="Future enhancements"
-	lead="Planned ideas for Hype Studio — drop context here as the roadmap fills in."
+	lead="Pitch backlog for what comes next — interactive pets, discoverability, and battles built around viewership."
 >
 	<FutureEnhancementsView />
 </DashboardPageShell>

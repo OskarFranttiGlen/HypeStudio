@@ -48,6 +48,19 @@ describe('DemoStreamView', () => {
 		);
 	});
 
+	it('keeps demo chat looping after the first pass of lines', async () => {
+		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+		render(DemoStreamView);
+
+		await user.click(screen.getByRole('button', { name: /^Active$/i }));
+		await vi.advanceTimersByTimeAsync(20_000);
+
+		const lines = screen.getAllByRole('listitem');
+		// Active source has 5 lines; a looping window grows past one pass.
+		expect(lines.length).toBeGreaterThan(5);
+		expect(screen.getByText(/that play was clean/i)).toBeInTheDocument();
+	});
+
 	it('drives the shared preview score so the hype bar moves like Overview', async () => {
 		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 		render(DemoStreamView);

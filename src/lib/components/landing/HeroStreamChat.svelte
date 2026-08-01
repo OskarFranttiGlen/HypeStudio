@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import {
 		createInitialChatMessages,
+		LANDING_DEMO_CHAT_INTERVAL_MS,
 		nextChatTemplateIndex,
 		pushDemoChatMessage,
 		type DemoChatMessage
@@ -31,7 +32,7 @@
 			latestId = messages.at(-1)?.id ?? null;
 			liveCount += Math.floor(Math.random() * 4) + 1;
 			void scrollChatToBottom();
-		}, 2200);
+		}, LANDING_DEMO_CHAT_INTERVAL_MS);
 
 		return () => clearInterval(chatTimer);
 	});

@@ -3,11 +3,17 @@ import {
 	createDemoChatMessage,
 	createInitialChatMessages,
 	DEMO_CHAT_POOL,
+	LANDING_DEMO_CHAT_INTERVAL_MS,
 	nextChatTemplateIndex,
 	pushDemoChatMessage
 } from './hero-stream-chat';
 
 describe('hero-stream-chat', () => {
+	it('keeps the landing chat drip active for a continuous loop', () => {
+		expect(LANDING_DEMO_CHAT_INTERVAL_MS).toBeLessThan(1500);
+		expect(DEMO_CHAT_POOL.length).toBeGreaterThan(8);
+	});
+
 	it('creates initial messages from the pool', () => {
 		const messages = createInitialChatMessages(3);
 		expect(messages).toHaveLength(3);

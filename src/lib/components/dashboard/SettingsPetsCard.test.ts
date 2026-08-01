@@ -18,10 +18,7 @@ describe('SettingsPetsCard', () => {
 		expect(screen.getByLabelText('Idle plays from score')).toHaveAttribute('aria-valuenow', '0');
 		expect(screen.getByLabelText('Active plays from score')).toHaveAttribute('aria-valuenow', '15');
 		expect(screen.getByLabelText('Hyped plays from score')).toHaveAttribute('aria-valuenow', '60');
-		expect(screen.getByLabelText('Feral plays from score')).toHaveAttribute(
-			'aria-valuenow',
-			'180'
-		);
+		expect(screen.getByLabelText('Feral plays from score')).toHaveAttribute('aria-valuenow', '180');
 	});
 
 	it('shows chat vibe toggles for each pet state', () => {

@@ -3,7 +3,7 @@
 	import DemoStreamChat from './DemoStreamChat.svelte';
 	import DemoStreamControls from './DemoStreamControls.svelte';
 	import DemoStreamStage from './DemoStreamStage.svelte';
-	import { demoChatFlowIntervalMs, flowedChatLines } from './demo-chat-flow';
+	import { demoChatFlowIntervalMs, loopingChatWindow } from './demo-chat-flow';
 	import { demoChatForState } from './demo-stream-mock';
 	import {
 		startScoreWobble,
@@ -14,13 +14,13 @@
 	import { beginPreviewScrub, setSessionScore, studio } from './studio-store.svelte';
 
 	let selected = $state<HypeState>('idle');
-	let visibleCount = $state(1);
+	let chatTick = $state(1);
 	let chatTimer: ReturnType<typeof setInterval> | null = null;
 	let wobble: ScoreWobbleHandle | null = null;
 
 	const score = $derived(studio.sessionScore);
 	const source = $derived(demoChatForState(selected));
-	const messages = $derived(flowedChatLines(source, visibleCount));
+	const messages = $derived(loopingChatWindow(source, chatTick));
 
 	function clearChatTimer(): void {
 		if (chatTimer) {
@@ -39,16 +39,13 @@
 		stopWobble();
 		selected = state;
 		beginPreviewScrub();
-		const lines = demoChatForState(state);
-		visibleCount = Math.min(1, lines.length);
+		chatTick = 1;
 		wobble = startScoreWobble(wobbleBandForState(state, studio.config.levels), (next) => {
 			setSessionScore(next);
 		});
-		if (lines.length <= 1) return;
-		const intervalMs = demoChatFlowIntervalMs(lines.length);
+		const intervalMs = demoChatFlowIntervalMs(state);
 		chatTimer = setInterval(() => {
-			visibleCount += 1;
-			if (visibleCount >= lines.length) clearChatTimer();
+			chatTick += 1;
 		}, intervalMs);
 	}
 
