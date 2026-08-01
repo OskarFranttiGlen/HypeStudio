@@ -34,13 +34,6 @@
 				</div>
 			</div>
 		</div>
-	{:else if variant === 'studio'}
-		<div class="dash-skel-stack">
-			<span class="dash-skel-line dash-skel-line--title"></span>
-			{#each [...Array(4).keys()] as i (i)}
-				<div class="dash-card dash-skel-row"></div>
-			{/each}
-		</div>
 	{:else}
 		<div class="dash-skel-stack">
 			<span class="dash-skel-line dash-skel-line--title"></span>

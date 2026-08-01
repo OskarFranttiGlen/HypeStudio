@@ -11,9 +11,8 @@ describe('DashboardTabs', () => {
 		expect(overview).toHaveAttribute('data-sveltekit-reload');
 		expect(overview).not.toHaveAttribute('data-sveltekit-preload-data');
 		expect(overview).not.toHaveAttribute('data-sveltekit-keepfocus');
-		expect(screen.getByRole('link', { name: /Analytics/i })).toHaveAttribute(
-			'href',
-			'/dashboard/analytics'
-		);
+		expect(screen.getByRole('link', { name: /Demo/i })).toHaveAttribute('href', '/dashboard/demo');
+		expect(screen.queryByRole('link', { name: /Studio/i })).not.toBeInTheDocument();
+		expect(screen.queryByRole('link', { name: /Analytics/i })).not.toBeInTheDocument();
 	});
 });

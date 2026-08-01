@@ -47,7 +47,7 @@
 	<PetVibeChips {petState} label={level.label} vibes={level.vibes} />
 	<div class="pet-slot-actions">
 		<label class="ghost-btn primary file-btn">
-			Upload custom sprite
+			Upload emote
 			<input type="file" accept="image/*" onchange={onUpload} />
 		</label>
 		{#if pet.mode === 'custom'}

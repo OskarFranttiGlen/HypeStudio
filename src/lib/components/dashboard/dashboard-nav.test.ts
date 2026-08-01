@@ -9,19 +9,21 @@ import {
 describe('dashboard-nav', () => {
 	it('detects dashboard paths', () => {
 		expect(isDashboardPath('/dashboard')).toBe(true);
-		expect(isDashboardPath('/dashboard/studio')).toBe(true);
+		expect(isDashboardPath('/dashboard/demo')).toBe(true);
 		expect(isDashboardPath('/overlay/x')).toBe(false);
 	});
 
 	it('maps pathnames to tab ids', () => {
 		expect(tabIdFromPath('/dashboard')).toBe('overview');
-		expect(tabIdFromPath('/dashboard/analytics')).toBe('analytics');
+		expect(tabIdFromPath('/dashboard/demo')).toBe('demo');
+		expect(tabIdFromPath('/dashboard/studio')).toBe('overview');
+		expect(tabIdFromPath('/dashboard/analytics')).toBe('overview');
 		expect(tabIdFromPath('/dashboard/profile')).toBe('profile');
 	});
 
 	it('picks skeleton variant from target path', () => {
 		expect(skeletonVariantForPath('/dashboard/settings')).toBe('settings');
-		expect(skeletonVariantForPath('/dashboard/studio')).toBe('studio');
+		expect(skeletonVariantForPath('/dashboard/demo')).toBe('demo');
 	});
 
 	it('only hijacks plain primary clicks', () => {

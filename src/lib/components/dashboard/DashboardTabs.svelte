@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChartColumn, Clapperboard, LayoutDashboard, Settings, UserRound } from '@lucide/svelte';
+	import { LayoutDashboard, Play, Settings, UserRound } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { DASHBOARD_TAB_HREFS, type DashboardTabId } from './dashboard-nav';
 
@@ -17,16 +17,10 @@
 			Icon: LayoutDashboard
 		},
 		{
-			id: 'studio' as const,
-			href: DASHBOARD_TAB_HREFS.studio,
-			label: 'Studio',
-			Icon: Clapperboard
-		},
-		{
-			id: 'analytics' as const,
-			href: DASHBOARD_TAB_HREFS.analytics,
-			label: 'Analytics',
-			Icon: ChartColumn
+			id: 'demo' as const,
+			href: DASHBOARD_TAB_HREFS.demo,
+			label: 'Demo',
+			Icon: Play
 		},
 		{
 			id: 'settings' as const,

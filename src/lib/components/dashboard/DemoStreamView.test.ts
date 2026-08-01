@@ -1,0 +1,46 @@
+import { render, screen, waitFor } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import DemoStreamView from './DemoStreamView.svelte';
+import { createDefaultConfig } from './studio-config';
+import { studio } from './studio-store.svelte';
+
+describe('DemoStreamView', () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+		studio.config = createDefaultConfig();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it('renders a mock stream with pet, compact state controls, and chat', () => {
+		render(DemoStreamView);
+
+		expect(screen.getByLabelText(/Mock stream stage/i)).toBeInTheDocument();
+		expect(screen.getByLabelText(/Hype pet/i)).toBeInTheDocument();
+		expect(screen.getByRole('group', { name: /Demo hype state/i })).toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: /Demo chat/i })).toBeInTheDocument();
+		expect(screen.getByText(/just hopped in/i)).toBeInTheDocument();
+	});
+
+	it('flows chat lines in when a louder state is selected', async () => {
+		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+		render(DemoStreamView);
+
+		await user.click(screen.getByRole('button', { name: /^Feral$/i }));
+		expect(screen.getByLabelText(/Hype pet feral/i)).toBeInTheDocument();
+		expect(screen.getByText(/AAAAAAAAAAAA/i)).toBeInTheDocument();
+		expect(screen.queryByText(/FERAL MODE/i)).not.toBeInTheDocument();
+
+		await vi.advanceTimersByTimeAsync(2000);
+		await waitFor(() => {
+			expect(screen.getByText(/FERAL MODE/i)).toBeInTheDocument();
+		});
+		expect(screen.getByRole('button', { name: /^Feral$/i })).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+	});
+});

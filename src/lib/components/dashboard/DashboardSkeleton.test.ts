@@ -8,8 +8,8 @@ describe('DashboardSkeleton', () => {
 		expect(screen.getByLabelText(/Loading overview/i)).toHaveAttribute('aria-busy', 'true');
 	});
 
-	it('exposes busy analytics loading state', () => {
-		render(DashboardSkeleton, { props: { variant: 'analytics' } });
-		expect(screen.getByLabelText(/Loading analytics/i)).toHaveAttribute('aria-busy', 'true');
+	it('exposes busy settings loading state', () => {
+		render(DashboardSkeleton, { props: { variant: 'settings' } });
+		expect(screen.getByLabelText(/Loading settings/i)).toHaveAttribute('aria-busy', 'true');
 	});
 });
