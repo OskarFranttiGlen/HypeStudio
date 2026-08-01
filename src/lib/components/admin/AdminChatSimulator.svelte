@@ -3,20 +3,30 @@
 	import {
 		AUTO_MESSAGE_COUNT,
 		createChatSimulator,
-		MOCK_CHAT_SCENARIOS
+		MOCK_CHAT_SCENARIOS,
+		type MockChatScenario
 	} from './admin-chat-simulator.svelte';
 
 	interface Props {
 		authUserId: string;
 		disabled?: boolean;
+		/** Keep scenario aligned with admin hype chips (idle → calm). */
+		scenario?: MockChatScenario | 'idle';
 	}
 
-	let { authUserId, disabled = false }: Props = $props();
+	let { authUserId, disabled = false, scenario }: Props = $props();
 
 	const sim = createChatSimulator(
 		() => authUserId,
 		() => disabled
 	);
+
+	$effect(() => {
+		const next = scenario === 'idle' ? 'calm' : scenario;
+		if (next && (MOCK_CHAT_SCENARIOS as readonly string[]).includes(next)) {
+			sim.scenario = next as MockChatScenario;
+		}
+	});
 
 	onDestroy(() => sim.destroy());
 

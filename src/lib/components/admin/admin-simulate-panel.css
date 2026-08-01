@@ -1,3 +1,68 @@
+.admin-simulate-layout {
+	display: grid;
+	gap: 1rem;
+	align-items: start;
+}
+@media (min-width: 960px) {
+	.admin-simulate-layout {
+		grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+		gap: 1.25rem;
+	}
+}
+.admin-simulate-controls {
+	display: grid;
+	gap: 1rem;
+}
+.admin-hype-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+.admin-hype-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.4rem 0.65rem;
+	border-radius: 999px;
+	border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	background: transparent;
+	color: inherit;
+	font-size: 0.8rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+.admin-hype-chip.is-active,
+.admin-hype-chip[aria-pressed='true'] {
+	border-color: var(--kick-green, #53fc18);
+	background: color-mix(in srgb, var(--kick-green, #53fc18) 16%, transparent);
+	color: var(--kick-green, #53fc18);
+}
+.admin-hype-chip:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.admin-preview {
+	display: grid;
+	gap: 0.65rem;
+	min-width: 0;
+}
+.admin-preview-stack {
+	display: grid;
+	gap: 0.65rem;
+}
+.admin-preview-stack .dash-card,
+.admin-preview-stack .demo-chat {
+	margin: 0;
+}
+.admin-preview-stack .demo-chat {
+	min-height: 14rem;
+	max-height: 18rem;
+}
+.admin-preview-stack .suggested-action,
+.admin-preview-stack .hype-reward-drop {
+	height: auto;
+	overflow: visible;
+}
 .admin-card {
 	border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
 	border-radius: 0.75rem;

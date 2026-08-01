@@ -1,8 +1,9 @@
 <script lang="ts">
 	import './admin-simulate-panel.css';
-	import AdminStreamerSelect from './AdminStreamerSelect.svelte';
-	import AdminChatSimulator from './AdminChatSimulator.svelte';
-	import { HYPE_STATES, type HypeState } from '$lib/components/dashboard/studio-config';
+	import AdminSimulateControls from './AdminSimulateControls.svelte';
+	import AdminSimulatePreview from './AdminSimulatePreview.svelte';
+	import type { HypeState } from '$lib/components/dashboard/studio-config';
+	import { scoreForHypeState } from '$lib/hype-engine/score-for-state';
 	import type { AdminSimulateTarget } from '$lib/server/admin-targets';
 	import {
 		fetchAdminTargets,
@@ -36,6 +37,12 @@
 	});
 
 	const effectiveSelectedId = $derived(selectedId || filtered[0]?.authUserId || '');
+	const previewState = $derived(
+		result?.ok && result.state ? (result.state as HypeState) : hypeState
+	);
+	const previewScore = $derived(
+		result?.ok && typeof result.score === 'number' ? result.score : scoreForHypeState(previewState)
+	);
 
 	onMount(() => {
 		void (async () => {
@@ -46,12 +53,13 @@
 		})();
 	});
 
-	async function simulate(): Promise<void> {
+	async function simulate(state: HypeState = hypeState): Promise<void> {
 		if (!effectiveSelectedId || busy) return;
+		hypeState = state;
 		busy = true;
 		result = null;
 		try {
-			result = await postSimulateHype(effectiveSelectedId, hypeState);
+			result = await postSimulateHype(effectiveSelectedId, state);
 		} catch {
 			result = { ok: false, error: 'request_failed' };
 		} finally {
@@ -60,51 +68,24 @@
 	}
 </script>
 
-<section class="admin-card">
-	<h2>Simulate hype</h2>
-
-	<AdminStreamerSelect
+<div class="admin-simulate-layout">
+	<AdminSimulateControls
 		{targets}
 		{filtered}
 		{query}
 		selectedId={effectiveSelectedId}
 		loading={loadingTargets}
 		error={loadError}
+		{hypeState}
+		{busy}
+		{result}
 		onQueryChange={(value) => {
 			query = value;
 		}}
 		onSelect={(authUserId) => {
 			selectedId = authUserId;
 		}}
+		onSimulate={(state) => void simulate(state)}
 	/>
-
-	<label class="admin-field" for="admin-hype-state">Chat vibe</label>
-	<select id="admin-hype-state" bind:value={hypeState}>
-		{#each HYPE_STATES as state (state)}
-			<option value={state}>{state}</option>
-		{/each}
-	</select>
-
-	<button
-		type="button"
-		class="admin-submit"
-		disabled={!effectiveSelectedId || busy || loadingTargets}
-		onclick={simulate}
-	>
-		{busy ? 'Simulating…' : 'Simulate'}
-	</button>
-
-	{#if result}
-		<p class="admin-result" data-ok={result.ok}>
-			{#if result.ok}
-				Pet set to {result.state} (score {result.score}).
-			{:else}
-				Simulate failed: {result.error ?? 'unknown'}{result.step
-					? ` (${result.step})`
-					: ''}.{result.detail ? ` ${result.detail}` : ''}
-			{/if}
-		</p>
-	{/if}
-</section>
-
-<AdminChatSimulator authUserId={effectiveSelectedId} disabled={loadingTargets} />
+	<AdminSimulatePreview hypeState={previewState} score={previewScore} />
+</div>

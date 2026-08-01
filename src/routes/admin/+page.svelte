@@ -17,14 +17,17 @@
 <main class="admin-page">
 	<header class="admin-header">
 		<h1>Admin</h1>
-		<p class="admin-lead">Simulate chat hype — pet jumps on overlay and dashboard instantly.</p>
+		<p class="admin-lead">
+			Full dashboard-style simulation — hype chips, suggested actions, exclusive drops, and real
+			engine chat. Overlay + OBS panels follow via Realtime.
+		</p>
 	</header>
 	<AdminSimulatePanel targets={data.targets} />
 </main>
 
 <style>
 	.admin-page {
-		max-width: 40rem;
+		max-width: 72rem;
 		margin: 0 auto;
 		padding: 2rem 1.25rem 3rem;
 	}
@@ -34,5 +37,6 @@
 	.admin-lead {
 		color: var(--muted-foreground, #888);
 		margin: 0.35rem 0 0;
+		max-width: 42rem;
 	}
 </style>
