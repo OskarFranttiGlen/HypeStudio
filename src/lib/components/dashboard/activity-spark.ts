@@ -2,15 +2,15 @@ import { HYPE_STATE_CHART_COLORS } from './hype-score-chart';
 import { resolveHypeState, type HypeState, type LevelConfig } from './studio-config';
 
 /** Rolling timed score samples for the glance activity sparkline. */
-export const ACTIVITY_SPARK_POINTS = 36;
+export const ACTIVITY_SPARK_POINTS = 28;
 /** Minimum gap between appended samples — keeps the line from updating too fast. */
-export const ACTIVITY_SAMPLE_MIN_INTERVAL_MS = 320;
+export const ACTIVITY_SAMPLE_MIN_INTERVAL_MS = 900;
 /** Intermediate points drawn when scrubbing across hype bands. */
-export const ACTIVITY_STATE_TRANSITION_STEPS = 8;
+export const ACTIVITY_STATE_TRANSITION_STEPS = 5;
 /** Spacing between synthetic transition sample timestamps. */
-export const ACTIVITY_TRANSITION_STEP_MS = 45;
+export const ACTIVITY_TRANSITION_STEP_MS = 70;
 /** Score delta that force-appends even inside the throttle window. */
-export const ACTIVITY_SCORE_JUMP_THRESHOLD = 10;
+export const ACTIVITY_SCORE_JUMP_THRESHOLD = 18;
 
 export interface ActivitySample {
 	score: number;
@@ -211,4 +211,24 @@ export function activityGradientStops(
 
 export function activityScores(samples: readonly ActivitySample[]): number[] {
 	return samples.map((sample) => sample.score);
+}
+
+/**
+ * Exponential moving average — damps scrub/wobble spikes before draw.
+ * `alpha` closer to 1 tracks raw scores; lower values read smoother.
+ */
+export function smoothActivityScores(scores: readonly number[], alpha = 0.16): number[] {
+	if (scores.length === 0) return [];
+	const clamped = Math.min(1, Math.max(0.05, alpha));
+	const out: number[] = [];
+	let prev = scores[0] ?? 0;
+	for (const score of scores) {
+		prev = clamped * score + (1 - clamped) * prev;
+		out.push(prev);
+	}
+	const last = scores[scores.length - 1];
+	if (last !== undefined && out.length > 0) {
+		out[out.length - 1] = last;
+	}
+	return out;
 }

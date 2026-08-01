@@ -38,7 +38,7 @@ describe('HypeStateScrubber', () => {
 		const first = studio.sessionScore;
 		expect(resolveHypeState(first, studio.config.levels)).toBe('active');
 
-		await vi.advanceTimersByTimeAsync(700);
+		await vi.advanceTimersByTimeAsync(2_000);
 		await waitFor(() => {
 			expect(studio.sessionScore).not.toBe(first);
 		});

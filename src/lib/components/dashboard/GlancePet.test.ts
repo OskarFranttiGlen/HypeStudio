@@ -47,18 +47,42 @@ describe('GlancePet', () => {
 		render(GlancePet);
 		await user.click(screen.getByRole('button', { name: /Reveal pet/i }));
 
-		expect(screen.getByLabelText(/Overlay pet Hyped/i)).toBeInTheDocument();
+		expect(screen.getByLabelText(/Overlay pet Hyped exclusive drop/i)).toBeInTheDocument();
 		expect(screen.getByAltText(/Hyped pet animation/i)).toHaveAttribute('src', '/pets/hyped.webp');
 
 		beginPreviewScrub();
 		setSessionScore(studio.config.levels.feral.minScore);
 
 		return waitFor(() => {
-			expect(screen.getByLabelText(/Overlay pet Feral/i)).toBeInTheDocument();
+			expect(screen.getByLabelText(/Overlay pet Feral exclusive drop/i)).toBeInTheDocument();
 			expect(screen.getByAltText(/Feral pet animation/i)).toHaveAttribute(
 				'src',
 				'/pets/feral.webp'
 			);
 		});
+	});
+
+	it('reveals Pip and marks exclusive-drop live when hype unlocks Hyped', async () => {
+		studio.liveHypeState = 'idle';
+		studio.sessionScore = 0;
+		studio.config.overlay.hypeBar = false;
+		render(GlancePet);
+
+		expect(screen.getByLabelText(/Who’s that pet/i)).toBeInTheDocument();
+
+		studio.liveHypeState = 'hyped';
+		studio.sessionScore = 90;
+
+		await waitFor(() => {
+			expect(screen.getByLabelText(/Overlay pet Hyped exclusive drop/i)).toBeInTheDocument();
+			expect(screen.getByAltText(/Hyped pet animation/i)).toHaveAttribute(
+				'src',
+				'/pets/hyped.webp'
+			);
+		});
+		expect(screen.getByLabelText(/Overlay pet Hyped exclusive drop/i)).toHaveAttribute(
+			'data-drop-live',
+			'true'
+		);
 	});
 });

@@ -36,12 +36,12 @@ describe('previewScoreForState', () => {
 		const hypedFull = scoreBandForState('hyped', levels);
 		const hypedWobble = wobbleBandForState('hyped', levels);
 		expect(hypedWobble.min).toBe(hypedFull.min);
-		expect(hypedWobble.max - hypedWobble.min).toBeLessThanOrEqual(14);
+		expect(hypedWobble.max - hypedWobble.min).toBeLessThanOrEqual(4);
 		expect(hypedWobble.max).toBeLessThan(hypedFull.max);
 		expect(resolveHypeState(hypedWobble.max, levels)).toBe('hyped');
 
 		const activeWobble = wobbleBandForState('active', levels);
-		expect(activeWobble.max - activeWobble.min).toBeLessThanOrEqual(14);
+		expect(activeWobble.max - activeWobble.min).toBeLessThanOrEqual(4);
 		expect(resolveHypeState(activeWobble.min, levels)).toBe('active');
 		expect(resolveHypeState(activeWobble.max, levels)).toBe('active');
 	});

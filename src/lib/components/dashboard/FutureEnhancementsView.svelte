@@ -34,7 +34,20 @@
 						<h3>{item.title}</h3>
 					</div>
 					<p class="dash-muted">{item.summary}</p>
-					{#if item.imageSrc}
+					{#if item.videoSrc}
+						<figure class="future-enhancements-figure">
+							<video
+								class="future-enhancements-video"
+								src={item.videoSrc}
+								aria-label={item.videoLabel ?? item.title}
+								autoplay
+								muted
+								loop
+								playsinline
+								controls
+							></video>
+						</figure>
+					{:else if item.imageSrc}
 						<figure class="future-enhancements-figure">
 							<img src={item.imageSrc} alt={item.imageAlt ?? item.title} />
 						</figure>

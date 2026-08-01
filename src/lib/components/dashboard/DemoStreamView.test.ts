@@ -27,6 +27,8 @@ describe('DemoStreamView', () => {
 		expect(screen.getByLabelText(/Hype pet/i)).toBeInTheDocument();
 		expect(screen.getByRole('group', { name: /Demo hype state/i })).toBeInTheDocument();
 		expect(screen.getByRole('heading', { name: /Demo chat/i })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: /Unlocks at Hyped/i })).not.toBeInTheDocument();
+		expect(screen.queryByText(/Exclusive drop/i)).not.toBeInTheDocument();
 		expect(screen.queryByRole('heading', { name: /Audience sentiment/i })).not.toBeInTheDocument();
 		expect(screen.queryByRole('region', { name: /Hype pulse metrics/i })).not.toBeInTheDocument();
 		expect(screen.getByText(/just hopped in/i)).toBeInTheDocument();
@@ -38,7 +40,8 @@ describe('DemoStreamView', () => {
 
 		await user.click(screen.getByRole('button', { name: /^Feral$/i }));
 		expect(screen.getByLabelText(/Hype pet feral/i)).toBeInTheDocument();
-		expect(screen.getByText(/AAAAAAAAAAAA/i)).toBeInTheDocument();
+		expect(screen.getByText(/EXCLUSIVE DROP FERAL-X9/i)).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: /Feral exclusive badge drop/i })).not.toBeInTheDocument();
 		expect(screen.queryByText(/FERAL MODE/i)).not.toBeInTheDocument();
 
 		await vi.advanceTimersByTimeAsync(2000);
@@ -73,7 +76,7 @@ describe('DemoStreamView', () => {
 		expect(studio.previewScrub).toBe(true);
 		expect(screen.getByRole('meter', { name: /Hype level/i })).toBeInTheDocument();
 
-		await vi.advanceTimersByTimeAsync(700);
+		await vi.advanceTimersByTimeAsync(2_000);
 		await waitFor(() => {
 			expect(studio.sessionScore).not.toBe(first);
 		});

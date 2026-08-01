@@ -12,23 +12,23 @@ export interface SuggestedAction {
 const BY_STATE: Record<HypeState, SuggestedAction> = {
 	idle: {
 		eyebrow: 'Suggested action',
-		title: 'Drop a chat prompt',
-		detail: 'Room is quiet — ask a question or start a poll to wake people up.'
+		title: 'Welcome a first-time chatter',
+		detail: 'Quiet room — spot a new name, say hey, ask what brought them in.'
 	},
 	active: {
 		eyebrow: 'Suggested action',
-		title: 'Call out chat',
-		detail: 'Energy is rising — name a chatter or lean into the topic they’re on.'
+		title: 'Start a debate in chat',
+		detail: 'Energy’s warming — drop a hot take or A/B question and let them argue.'
 	},
 	hyped: {
 		eyebrow: 'Suggested action',
-		title: 'Push a micro-goal',
-		detail: 'Wave is strong — shout out gifters or set a short sub / kick goal.'
+		title: 'Spotlight the loudest chatter',
+		detail: 'Wave is rolling — name who carried it, then stack a short sub / kick goal.'
 	},
 	feral: {
 		eyebrow: 'Suggested action',
-		title: 'Clip it & thank the room',
-		detail: 'Peak moment — hit clip, call the raid or giveaway, ride the spike.'
+		title: 'Clip the chaos & call winners',
+		detail: 'Peak spike — hit clip, shout the room, drop the exclusive codes if unlocked.'
 	}
 };
 

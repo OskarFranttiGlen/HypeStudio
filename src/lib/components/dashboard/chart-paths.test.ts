@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeBars, sparkAreaPath, sparklineCoords, sparklinePoints } from './chart-paths';
+import {
+	normalizeBars,
+	sparkAreaPath,
+	sparkCurvePath,
+	sparkSmoothAreaPath,
+	sparklineCoords,
+	sparklinePoints
+} from './chart-paths';
 
 describe('sparklinePoints', () => {
 	it('maps values into viewBox coordinates', () => {
@@ -26,6 +33,30 @@ describe('sparkAreaPath', () => {
 		const pts = sparklinePoints([10, 20], 100, 40, 0);
 		const path = sparkAreaPath(pts, 100, 40);
 		expect(path.startsWith('M ')).toBe(true);
+		expect(path.endsWith(' Z')).toBe(true);
+	});
+});
+
+describe('sparkCurvePath', () => {
+	it('uses cubic curves for 3+ points instead of sharp polylines', () => {
+		const coords = sparklineCoords([0, 100, 0, 80], 100, 40, 0);
+		const path = sparkCurvePath(coords);
+		expect(path.startsWith('M ')).toBe(true);
+		expect(path).toContain(' C ');
+		expect(path).not.toContain(' L ');
+	});
+
+	it('falls back to a line for two points', () => {
+		const coords = sparklineCoords([0, 100], 100, 40, 0);
+		expect(sparkCurvePath(coords)).toMatch(/^M .+ L /);
+	});
+});
+
+describe('sparkSmoothAreaPath', () => {
+	it('closes a curved stroke to the baseline', () => {
+		const coords = sparklineCoords([10, 40, 20], 100, 40, 0);
+		const path = sparkSmoothAreaPath(coords, 100, 40);
+		expect(path).toContain(' C ');
 		expect(path.endsWith(' Z')).toBe(true);
 	});
 });

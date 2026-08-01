@@ -7,14 +7,20 @@ describe('SuggestedActionCard', () => {
 		render(SuggestedActionCard, { props: { hypeState: 'idle' } });
 
 		expect(screen.getByText(/Suggested action/i)).toBeInTheDocument();
-		expect(screen.getByRole('heading', { name: /Drop a chat prompt/i })).toBeInTheDocument();
-		expect(screen.getByText(/Room is quiet/i)).toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: /first-time chatter/i })).toBeInTheDocument();
+		expect(screen.getByText(/Quiet room/i)).toBeInTheDocument();
 	});
 
 	it('updates copy when hype state is feral', () => {
 		render(SuggestedActionCard, { props: { hypeState: 'feral' } });
 
-		expect(screen.getByRole('heading', { name: /Clip it/i })).toBeInTheDocument();
-		expect(screen.getByText(/Peak moment/i)).toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: /Clip the chaos/i })).toBeInTheDocument();
+		expect(screen.getByText(/Peak spike/i)).toBeInTheDocument();
+	});
+
+	it('shows debate coaching when Active', () => {
+		render(SuggestedActionCard, { props: { hypeState: 'active' } });
+
+		expect(screen.getByRole('heading', { name: /debate in chat/i })).toBeInTheDocument();
 	});
 });
