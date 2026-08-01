@@ -1,0 +1,27 @@
+stateDiagram-v2
+  [*] --> Insufficient
+
+  Insufficient --> Emerging: coherent evidence appears
+  Emerging --> Insufficient: evidence expires before growth
+  Emerging --> Building: independent agreement increases
+  Building --> Strong: breadth and quality pass candidate threshold
+  Building --> Cooling: momentum decays
+  Strong --> Confirmed: confirmation threshold passes
+  Strong --> Building: evidence weakens but remains coherent
+  Confirmed --> Cooling: live activity decays
+  Confirmed --> Archived: session ends
+  Cooling --> Building: new coherent reactions arrive
+  Cooling --> Archived: session ends or retention expires
+
+  note right of Insufficient
+    Not enough evidence to recommend.
+  end note
+
+  note right of Building
+    Community agreement is increasing.
+  end note
+
+  note right of Confirmed
+    Historical confirmation is retained
+    even after live momentum cools.
+  end note

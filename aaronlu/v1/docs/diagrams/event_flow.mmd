@@ -1,0 +1,27 @@
+sequenceDiagram
+  participant Source as Simulator or Platform Adapter
+  participant Ingress as Canonical Event Ingress
+  participant Fusion as Event Fusion Engine
+  participant Quality as Anti-spam and Quality
+  participant Signals as Signal Extraction
+  participant Decisions as Consensus and Decision Engines
+  participant ReadModels as Presentation Read Models
+  participant Streamer as Streamer Overlay
+  participant Audience as Audience Companion
+
+  Source->>Ingress: Emit canonical source event
+  Ingress->>Ingress: Validate envelope and deduplicate eventId
+  Ingress->>Fusion: accepted event
+  Fusion->>Fusion: Assign event to moment window
+  Fusion->>Quality: window and participant context
+  Quality-->>Signals: quality annotations
+  Fusion->>Signals: updated fused window
+  Signals->>Decisions: normalised signal snapshot
+  Decisions->>Decisions: calculate hype and affinity
+  Decisions->>Decisions: form consensus and confidence
+  Decisions->>ReadModels: decision, reasons and limitations
+  ReadModels-->>Streamer: featured moment and timeline update
+  ReadModels-->>Audience: pulse, confidence and memory update
+
+  Audience->>Ingress: moment.stamp intent
+  Streamer->>Ingress: streamer.acknowledged intent

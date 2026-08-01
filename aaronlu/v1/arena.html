@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>novaquake — Kick · The Live Arena Canvas</title>
+<meta name="description" content="Simulated Kick viewer page with The Live Arena Canvas overlay — a crowd-powered, reactive stream environment." />
+<meta name="color-scheme" content="dark" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================================
+   Kick-like viewer chrome
+   ========================================================================== */
+:root{
+  --kick:#53FC18;
+  --bg:#0B0E0F;
+  --surface:#101415;
+  --surface-2:#16191B;
+  --surface-3:#1E2325;
+  --line:rgba(255,255,255,.08);
+  --line-2:rgba(255,255,255,.14);
+  --txt:#EFF2F4;
+  --txt-2:#AEB6BB;
+  --dim:#79838A;
+
+  --mod:#53FC18;
+  --vip:#C77DFF;
+  --sub:#4CC9F0;
+  --broadcaster:#FF4D6D;
+
+  --ease:cubic-bezier(.22,.72,.25,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--txt);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow:hidden;
+}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font-family:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:99px}
+:focus-visible{outline:2px solid var(--kick);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  height:54px;display:flex;align-items:center;gap:16px;padding:0 16px;
+  background:var(--surface);border-bottom:1px solid var(--line);
+}
+.logo{display:flex;align-items:center;gap:2px;font-weight:800;font-size:20px;letter-spacing:-.04em}
+.logo .k{
+  background:var(--kick);color:#000;padding:1px 6px;border-radius:5px;transform:skewX(-8deg);
+}
+.nav-link{font-size:13.5px;font-weight:600;color:var(--txt-2);padding:6px 10px;border-radius:7px}
+.nav-link:hover{background:rgba(255,255,255,.06);color:var(--txt)}
+.search{
+  flex:1;max-width:420px;height:34px;display:flex;align-items:center;gap:8px;padding:0 11px;
+  background:var(--surface-3);border:1px solid var(--line);border-radius:8px;color:var(--dim);font-size:13px;
+}
+.search input{flex:1;background:none;border:0;color:var(--txt);font-size:13px;outline:none}
+.spacer{flex:1}
+.icon-btn{
+  width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--txt-2);
+}
+.icon-btn:hover{background:rgba(255,255,255,.07);color:var(--txt)}
+.icon-btn svg{width:18px;height:18px}
+.me{width:32px;height:32px;border-radius:99px;background:linear-gradient(140deg,#3A4750,#25303A);
+  display:grid;place-items:center;font-size:12px;font-weight:800;color:#CBD3D8}
+
+/* ---------- layout ---------- */
+.app{display:flex;height:calc(100vh - 54px);min-height:0}
+.rail{
+  width:60px;flex:0 0 auto;background:var(--surface);border-right:1px solid var(--line);
+  padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:12px;overflow-y:auto;
+}
+.rail .lbl{font-size:8.5px;font-weight:800;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.rail-ch{position:relative;width:36px;height:36px;border-radius:99px;flex:0 0 auto;
+  background:linear-gradient(140deg,#2A3138,#1A2026);display:grid;place-items:center;
+  font-size:11px;font-weight:800;color:#B9C3C9;cursor:pointer}
+.rail-ch.live{box-shadow:0 0 0 2px var(--kick)}
+.rail-ch .n{position:absolute;bottom:-2px;right:-4px;background:#FF2D55;color:#fff;font-size:8px;
+  font-weight:800;padding:1px 4px;border-radius:99px}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;overflow-y:auto}
+.chatcol{
+  width:340px;flex:0 0 auto;background:var(--surface);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0;
+}
+body.theater .chatcol{display:none}
+body.theater .rail{display:none}
+
+/* ---------- player ---------- */
+.stage{padding:14px 16px 0}
+.player{
+  position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;
+  box-shadow:0 20px 50px -24px rgba(0,0,0,.9);
+}
+.player canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#arena{pointer-events:none;z-index:2}
+#videoScene{z-index:1}
+
+.p-top{
+  position:absolute;z-index:3;top:0;left:0;right:0;padding:12px 14px;
+  display:flex;align-items:center;gap:8px;
+  background:linear-gradient(180deg,rgba(0,0,0,.65),transparent);
+}
+.live-pill{
+  display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:5px;
+  background:#FF2D55;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;
+}
+.live-pill i{width:6px;height:6px;border-radius:99px;background:#fff;animation:blink 1.7s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.p-chip{
+  display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:5px;
+  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12);font-size:11.5px;
+}
+.p-chip svg{width:12px;height:12px;opacity:.8}
+
+.p-bottom{
+  position:absolute;z-index:3;bottom:0;left:0;right:0;padding:22px 14px 10px;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(0deg,rgba(0,0,0,.75),transparent);
+  opacity:0;transition:opacity .22s var(--ease);
+}
+.player:hover .p-bottom, .player:focus-within .p-bottom{opacity:1}
+.p-btn{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:#fff}
+.p-btn:hover{background:rgba(255,255,255,.16)}
+.p-btn svg{width:17px;height:17px}
+.vol{width:70px;height:4px;border-radius:99px;background:rgba(255,255,255,.28);position:relative}
+.vol i{position:absolute;left:0;top:0;bottom:0;width:65%;background:#fff;border-radius:99px}
+.p-time{font-size:11.5px;color:#DDE3E6}
+
+/* arena presence marker on the player */
+.arena-tag{
+  position:absolute;z-index:3;left:14px;bottom:52px;
+  display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:99px;
+  background:rgba(0,0,0,.55);border:1px solid rgba(83,252,24,.45);color:#CFF7BC;
+  font-size:11px;font-weight:650;opacity:0;transition:opacity .22s var(--ease);
+}
+.player:hover .arena-tag{opacity:1}
+.arena-tag .d{width:6px;height:6px;border-radius:99px;background:var(--kick);box-shadow:0 0 8px var(--kick)}
+
+/* ---------- channel bar ---------- */
+.chbar{display:flex;align-items:flex-start;gap:13px;padding:14px 16px 10px}
+.avatar{
+  width:52px;height:52px;border-radius:99px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(140deg,#2C353C,#1B2228);font-weight:800;font-size:16px;color:#CBD3D8;
+  box-shadow:0 0 0 2px var(--kick);position:relative;
+}
+.avatar .livedot{
+  position:absolute;bottom:-3px;left:50%;translate:-50% 0;background:#FF2D55;color:#fff;
+  font-size:8px;font-weight:800;padding:1px 5px;border-radius:99px;letter-spacing:.04em;
+}
+.chmeta{flex:1;min-width:0}
+.chname{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:750;letter-spacing:-.02em}
+.chname .verified{color:var(--kick);font-size:13px}
+.chtitle{margin-top:3px;font-size:13.5px;color:var(--txt-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{
+  font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;
+  background:var(--surface-3);border:1px solid var(--line);color:var(--txt-2);
+}
+.tag.cat{background:rgba(83,252,24,.12);border-color:rgba(83,252,24,.32);color:#BFF5A6}
+.chact{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.btn{
+  height:36px;padding:0 15px;border-radius:8px;font-size:13px;font-weight:700;
+  display:inline-flex;align-items:center;gap:7px;transition:filter .18s var(--ease), background .18s var(--ease);
+}
+.btn.follow{background:var(--kick);color:#000}
+.btn.follow:hover{filter:brightness(1.08)}
+.btn.follow.on{background:var(--surface-3);color:var(--txt);border:1px solid var(--line-2)}
+.btn.sub{background:var(--surface-3);color:var(--txt);border:1px solid var(--line-2)}
+.btn.sub:hover{background:#252C2F}
+.btn svg{width:15px;height:15px}
+.counts{display:flex;gap:16px;padding:0 16px 14px;font-size:12.5px;color:var(--dim)}
+.counts b{color:var(--txt);font-weight:700}
+
+/* ---------- chat ---------- */
+.chat-head{
+  height:48px;display:flex;align-items:center;gap:9px;padding:0 12px;border-bottom:1px solid var(--line);
+}
+.chat-head h2{margin:0;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--txt-2)}
+.chat-head .cnt{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--dim)}
+.chat-head .cnt svg{width:13px;height:13px}
+.chat-list{
+  flex:1;min-height:0;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:5px;
+}
+.msg{font-size:13.5px;line-height:1.45;word-break:break-word;flex:0 0 auto;animation:msgIn .2s var(--ease)}
+@keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msg .u{font-weight:750;color:var(--c,var(--txt-2))}
+.msg .t{color:#D3D9DD}
+.badge{
+  display:inline-grid;place-items:center;width:15px;height:15px;border-radius:4px;
+  font-size:9px;font-weight:800;color:#08110B;vertical-align:-2px;margin-right:3px;
+}
+.badge.m{background:var(--mod)}
+.badge.v{background:var(--vip);color:#fff}
+.badge.s{background:var(--sub);color:#062430}
+.msg.sys{
+  padding:7px 9px;border-radius:8px;font-size:12.5px;
+  background:linear-gradient(90deg, rgba(83,252,24,.14), rgba(83,252,24,.04));
+  border:1px solid rgba(83,252,24,.28);color:#DBF9CD;
+}
+.msg.sys.gift{background:linear-gradient(90deg, rgba(199,125,255,.16), rgba(199,125,255,.04));
+  border-color:rgba(199,125,255,.32);color:#EBD9FF}
+.msg.mine .t{color:#fff}
+.chat-foot{border-top:1px solid var(--line);padding:10px 12px}
+.chat-input{
+  display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;
+  background:var(--surface-3);border:1px solid var(--line-2);border-radius:8px;
+}
+.chat-input input{flex:1;background:none;border:0;outline:none;color:var(--txt);font-size:13.5px}
+.chat-input input::placeholder{color:var(--dim)}
+.emote-btn{color:var(--dim);font-size:15px}
+.emote-btn:hover{color:var(--txt)}
+.chat-send{
+  margin-top:8px;display:flex;align-items:center;gap:8px;
+}
+.chat-send .hint{flex:1;font-size:10.5px;color:var(--dim)}
+.chat-send .btn{height:32px;font-size:12.5px}
+.quick{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.quick button{
+  height:26px;padding:0 8px;border-radius:6px;font-size:12px;
+  background:var(--surface-3);border:1px solid var(--line);color:var(--txt-2);
+}
+.quick button:hover{background:#252C2F;color:var(--txt)}
+
+/* ============================================================================
+   Arena demo dashboard (PRD §5) — press H
+   ========================================================================== */
+/* bottom-LEFT: chat is the arena's input, so the demo panel must not cover it */
+.dash{
+  position:fixed;left:16px;bottom:16px;z-index:60;width:320px;
+  background:rgba(16,20,21,.96);border:1px solid rgba(83,252,24,.5);border-radius:12px;
+  box-shadow:0 24px 60px -20px rgba(0,0,0,.85);backdrop-filter:blur(14px);
+  transition:opacity .25s var(--ease), transform .25s var(--ease);
+}
+.dash.hidden{opacity:0;transform:translateY(14px);pointer-events:none}
+.dash-h{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.dash-h h3{margin:0;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--kick)}
+.dash-h .hint{margin-left:auto;font-size:10px;color:var(--dim)}
+.dash-b{padding:9px 12px;display:flex;flex-direction:column;gap:6px}
+.dash-b label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.dash-b select{
+  width:100%;height:30px;padding:0 8px;border-radius:7px;font-size:12.5px;margin-top:3px;
+  background:var(--surface-3);border:1px solid var(--line-2);color:var(--txt);
+}
+.dash-b .row{display:flex;gap:6px}
+.dbtn{
+  flex:1;height:29px;border-radius:7px;font-size:11.5px;font-weight:700;
+  background:var(--kick);color:#04140A;transition:filter .18s var(--ease)
+}
+.dbtn:hover{filter:brightness(1.08)}
+.dbtn.sec{background:var(--surface-3);color:var(--txt);border:1px solid var(--line-2)}
+.dbtn.sec:hover{background:#252C2F;filter:none}
+.stats{
+  background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:7px;padding:6px 8px;
+  font-family:"JetBrains Mono",monospace;font-size:10px;line-height:1.35;color:#7FE9C6;
+  display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;
+}
+/* 1fr auto: the value hugs the right edge of its cell and never wraps —
+   the label truncates instead, so every number stays on one baseline */
+.stats div{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;min-width:0}
+.stats span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats span:last-child{color:#BFF5A6;text-align:right}
+.dash-links{display:flex;gap:5px;flex-wrap:wrap;padding:0 12px 9px}
+.dash-links a{
+  font-size:10px;padding:3px 7px;border-radius:5px;text-decoration:none;
+  background:var(--surface-3);border:1px solid var(--line);color:var(--txt-2);
+}
+.dash-links a:hover{color:var(--txt);background:#252C2F}
+.showdash{
+  position:fixed;left:16px;bottom:16px;z-index:59;height:32px;padding:0 12px;border-radius:99px;
+  background:rgba(16,20,21,.94);border:1px solid rgba(83,252,24,.4);color:#BFF5A6;font-size:11.5px;font-weight:650;
+}
+
+@media (max-width:1100px){
+  .chatcol{width:300px}
+  .rail{display:none}
+}
+@media (max-width:860px){
+  .app{flex-direction:column;overflow-y:auto;height:auto}
+  .chatcol{width:100%;height:60vh;border-left:0;border-top:1px solid var(--line)}
+  body{overflow:auto}
+  .dash{width:calc(100vw - 32px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== KICK TOP BAR ===================== -->
+<header class="topbar">
+  <div class="logo"><span class="k">KICK</span></div>
+  <button class="nav-link">Browse</button>
+  <button class="nav-link">Following</button>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input placeholder="Search channels" aria-label="Search channels" />
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" aria-label="Notifications">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+  </button>
+  <button class="icon-btn" aria-label="Messages">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2Z"/></svg>
+  </button>
+  <div class="me">YOU</div>
+</header>
+
+<div class="app">
+  <!-- ===================== LEFT RAIL ===================== -->
+  <nav class="rail" aria-label="Followed channels">
+    <span class="lbl">Live</span>
+    <div class="rail-ch live" title="novaquake">NV</div>
+    <div class="rail-ch live" title="highrollerhq">HR</div>
+    <div class="rail-ch live" title="cozy_kaya">CK</div>
+    <div class="rail-ch" title="tofu_dev">TD</div>
+    <div class="rail-ch" title="senna_x">SX</div>
+    <div class="rail-ch" title="grimlock">GR</div>
+  </nav>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+    <div class="stage">
+      <div class="player" id="player">
+        <!-- fake stream video -->
+        <canvas id="videoScene"></canvas>
+        <!-- THE LIVE ARENA CANVAS — composited into the stream the viewer sees -->
+        <canvas id="arena" aria-hidden="true"></canvas>
+
+        <div class="p-top">
+          <span class="live-pill"><i></i>LIVE</span>
+          <span class="p-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.2"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+            <b id="viewers">18,204</b>
+          </span>
+          <span class="p-chip mono" id="uptime">02:14:07</span>
+        </div>
+
+        <span class="arena-tag"><span class="d"></span> Live Arena Canvas · <span id="arenaModeTag">Kinetic Energy Reactor</span></span>
+
+        <div class="p-bottom">
+          <button class="p-btn" aria-label="Pause">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>
+          </button>
+          <button class="p-btn" aria-label="Mute">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+          </button>
+          <div class="vol"><i></i></div>
+          <span class="p-time">LIVE</span>
+          <div class="spacer"></div>
+          <button class="p-btn" aria-label="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 14.6a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 8.5l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 4.6V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.5 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+          </button>
+          <button class="p-btn" id="theaterBtn" aria-label="Theater mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/></svg>
+          </button>
+          <button class="p-btn" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- channel bar -->
+    <div class="chbar">
+      <div class="avatar" id="chAvatar">NV<span class="livedot">LIVE</span></div>
+      <div class="chmeta">
+        <div class="chname"><span id="chName">novaquake</span><span class="verified">✔</span></div>
+        <div class="chtitle" id="chTitle">Ranked grind → final push to Diamond (day 3)</div>
+        <div class="tags">
+          <span class="tag cat" id="chCat">FPS</span>
+          <span class="tag" id="chTag1">English</span>
+          <span class="tag" id="chTag2">Competitive</span>
+          <span class="tag">Drops enabled</span>
+        </div>
+      </div>
+      <div class="chact">
+        <button class="btn follow" id="followBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20s-7-4.6-7-9.4A4 4 0 0 1 12 8a4 4 0 0 1 7 2.6C19 15.4 12 20 12 20Z"/></svg>
+          Follow
+        </button>
+        <button class="btn sub">Subscribe</button>
+        <button class="btn sub" aria-label="Share">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M8 7l4-4 4 4"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="counts">
+      <span><b id="followers">184,220</b> followers</span>
+      <span>Streaming for <b id="uptime2">2h 14m</b></span>
+      <span>Chat velocity <b><span id="mpsOut">0.0</span> msg/s</b></span>
+    </div>
+  </main>
+
+  <!-- ===================== CHAT ===================== -->
+  <aside class="chatcol" aria-label="Stream chat">
+    <div class="chat-head">
+      <h2>Chat</h2>
+      <div class="spacer" style="flex:1"></div>
+      <span class="cnt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.2"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+        <span id="chatters">18,204</span>
+      </span>
+    </div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="chat-foot">
+      <div class="chat-input">
+        <input id="chatInput" placeholder="Send a message…" aria-label="Send a chat message" maxlength="180" />
+        <button class="emote-btn" id="emoteBtn" aria-label="Emotes">☺</button>
+      </div>
+      <div class="quick" id="quickRow"></div>
+      <div class="chat-send">
+        <span class="hint">Your messages drive the Arena Canvas in real time.</span>
+        <button class="btn follow" id="sendBtn">Chat</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ===================== ARENA DASHBOARD ===================== -->
+<button class="showdash" id="showDash" style="display:none">Arena dashboard (H)</button>
+<div class="dash" id="dash">
+  <div class="dash-h">
+    <h3>Arena Dashboard</h3>
+    <span class="hint">Press H to hide</span>
+  </div>
+  <div class="dash-b">
+    <div>
+      <label for="modeSelect">Active stream scenario</label>
+      <select id="modeSelect">
+        <option value="GAMING">Gaming &amp; Sports — Kinetic Energy Reactor</option>
+        <option value="BETTING">Casino &amp; Betting — Tug-of-War Risk Matrix</option>
+        <option value="IRL">Chat &amp; IRL — Generative Ambient Lounge</option>
+      </select>
+    </div>
+
+    <div id="ctlGAMING" class="row" style="flex-direction:column">
+      <div class="row">
+        <button class="dbtn" id="btnSpike">Chat spike (+25 hype)</button>
+      </div>
+      <div class="row">
+        <button class="dbtn sec" id="btnFlare">Multi-sub flare (supernova)</button>
+      </div>
+    </div>
+
+    <div id="ctlBETTING" class="row" style="flex-direction:column;display:none">
+      <div class="row">
+        <button class="dbtn" id="btnWin">Spam #WIN</button>
+        <button class="dbtn sec" id="btnRip">Spam #RIP</button>
+      </div>
+      <div class="row">
+        <button class="dbtn sec" id="btnGiftWin">Big gift → #WIN shockwave</button>
+      </div>
+    </div>
+
+    <div id="ctlIRL" class="row" style="flex-direction:column;display:none">
+      <div class="row">
+        <button class="dbtn" id="btnEmoji">Viewers spam emojis</button>
+      </div>
+      <div class="row">
+        <button class="dbtn sec" id="btnFuel">Gift alert → campfire fuel</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="dbtn sec" id="btnChat">Chat sim: on</button>
+      <button class="dbtn sec" id="btnTour">Tour all 3</button>
+    </div>
+
+    <div class="stats">
+      <div><span>Engine mode</span><span id="stMode">GAMING</span></div>
+      <div><span>Hype score</span><span id="stHype">0.0</span></div>
+      <div><span>Sentiment</span><span id="stRatio">50 / 50</span></div>
+      <div><span>Velocity</span><span id="stMps">0.0/s</span></div>
+      <div><span>Entities</span><span id="stEnt">0</span></div>
+      <div><span>Ingest</span><span id="stBatch">batch 100ms</span></div>
+    </div>
+  </div>
+  <div class="dash-links">
+    <a href="viewer.html">Audience companion</a>
+    <a href="overlay.html">Streamer overlay</a>
+    <a href="review.html">Post-stream review</a>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================================
+ * THE LIVE ARENA CANVAS — inside a simulated Kick viewer page
+ *
+ * The arena is what a *viewer* sees: the streamer runs it as an OBS browser
+ * source, so by the time it reaches the audience it is part of the video.
+ * Here it is composited over the player rect.
+ *
+ * Design space stays 1920x1080 (as in the OBS prototype) and is scaled
+ * uniformly into the 16:9 player, so every coordinate from the PRD still holds
+ * and nothing is stretched.
+ * ========================================================================== */
+
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.min(b, Math.max(a,v));
+const rand = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const A = { W:1920, H:1080 };
+
+/* --- Generative Ambient Lounge overlay config ---
+   Flame anchor, as fractions of the arena (0–1) so it scales with any
+   resolution. Move it off-centre to keep the flame from covering the
+   streaming content behind the overlay.
+     flameX: 0 = left edge, 0.5 = centre, 1 = right edge
+     flameY: 0 = top edge,  1 = bottom edge  (~0.944 sits near the bottom) */
+const LOUNGE = { flameX: 0.5, flameY: (A.H - 60) / A.H };
+
+/* ============================================================================
+ * 1 · CORE ENGINE STATE  (PRD §3)
+ * ========================================================================== */
+const Engine = {
+  mode: 'GAMING',
+  hypeScore: 0,
+  targetHype: 0,
+  sentimentRatio: 0.5,
+  targetRatio: 0.5,
+  countWin: 50,
+  countRip: 50,
+  massAccumulation: [],      // donor elements physically on screen (fuel logs)
+  // entity pools
+  particles: [], arcs: [], emojis: [], shocks: [], votes: [], embers: [],
+  // chat velocity
+  msgTimes: [],
+  mps: 0,
+  fuel: 0                    // campfire fuel, decays over a set duration
+};
+
+/* --- ingest queue: high chat speeds are batched, not rendered per message
+       (PRD §2: "batched (throttled every 100ms) rather than firing individual
+       render updates to avoid lagging OBS") --- */
+const Ingest = {
+  queue: [],
+  push(ev){ this.queue.push(ev); },
+  flush(){
+    if (!this.queue.length) return;
+    let hype = 0, win = 0, rip = 0;
+    const emojis = [], gifts = [];
+    for (const ev of this.queue) {
+      if (ev.type === 'message') {
+        hype += 1;
+        win += ev.win; rip += ev.rip;
+        if (ev.emojis) emojis.push(...ev.emojis);
+      } else if (ev.type === 'gift') {
+        gifts.push(ev);
+      }
+    }
+    this.queue.length = 0;
+
+    // velocity → hype (messages per second drives the reactor)
+    if (hype) Engine.targetHype = Math.min(100, Engine.targetHype + hype * 1.6);
+    if (win || rip) {
+      Engine.countWin += win * 8;
+      Engine.countRip += rip * 8;
+      Engine.targetRatio = Engine.countWin / (Engine.countWin + Engine.countRip);
+    }
+    // emoji physics only matter in the ambient lounge
+    if (Engine.mode === 'IRL') emojis.slice(0, 14).forEach(spawnEmoji);
+    gifts.forEach(applyGift);
+  }
+};
+setInterval(() => Ingest.flush(), 100);
+
+function applyGift(ev){
+  Engine.targetHype = Math.min(100, Engine.targetHype + (ev.hype || 45));
+  if (Engine.mode === 'BETTING') {
+    // massive gift under a keyword → shockwave that pushes the boundary back
+    const side = ev.side || (Math.random() < .5 ? 'WIN' : 'RIP');
+    Engine.shocks.push({ side, r: 0, life: 1 });
+    if (side === 'WIN') Engine.countWin += 120; else Engine.countRip += 120;
+    Engine.targetRatio = Engine.countWin / (Engine.countWin + Engine.countRip);
+  }
+  if (Engine.mode === 'IRL') dropFuelLog();
+}
+
+/* ============================================================================
+ * 2 · SCENARIO PRESETS — one engine, three skins and three stream contexts
+ * ========================================================================== */
+const SCENARIOS = {
+  GAMING: {
+    label:'Kinetic Energy Reactor',
+    channel:'novaquake', initials:'NV',
+    title:'Ranked grind → final push to Diamond (day 3)',
+    cat:'FPS', tags:['English','Competitive'],
+    viewers:18204, followers:184220,
+    palette:{ a:'#0B1017', b:'#131C26', accent:'#53FC18' },
+    chat:['GG','W','CLIP IT','LETSGOO','NO WAY','ONE TAP','SHEEESH','that aim tho','POGGERS',
+          'W W W','ez clap','insane','frame perfect','CHAT DID YOU SEE THAT','he did not just',
+          'clutch god','GOAL!!','rewind that','actual movie'],
+    quick:['GG','W','CLIP IT','🔥']
+  },
+  BETTING: {
+    label:'Tug-of-War Risk Matrix',
+    channel:'highrollerhq', initials:'HR',
+    title:'€10k bonus hunt — 40 spins left, chat calls the shots',
+    cat:'Slots & Casino', tags:['English','18+'],
+    viewers:26890, followers:412500,
+    palette:{ a:'#140B12', b:'#241019', accent:'#FF4D6D' },
+    chat:['#WIN','#WIN #WIN','all in','#RIP','#RIP bro','cash out now','#WIN lets go',
+          'red again #RIP','2x incoming #WIN','stop im down bad #RIP','bonus buy #WIN',
+          '#RIP my balance','#WIN trust','this is the one #WIN','#RIP called it'],
+    quick:['#WIN','#RIP','all in','cash out']
+  },
+  IRL: {
+    label:'Generative Ambient Lounge',
+    channel:'cozy_kaya', initials:'CK',
+    title:'late night talk + lo-fi, come hang 🕯️',
+    cat:'Just Chatting', tags:['English','Cozy'],
+    viewers:9340, followers:96800,
+    palette:{ a:'#140F0B', b:'#231A12', accent:'#F8961E' },
+    chat:['😂😂😂','🔥🔥','❤️','you good?','LMAO','🎉','cozy stream 💚','💚','🚀','😂',
+          'what happened','👑','hi from brazil','💀💀','this song 🔥','🕯️','😭 im crying',
+          'best stream 💜'],
+    quick:['😂','🔥','❤️','🎉']
+  }
+};
+
+/* ============================================================================
+ * 3 · FAKE STREAM VIDEO (behind the arena)
+ * ========================================================================== */
+const videoScene = (() => {
+  const c = $('videoScene'), ctx = c.getContext('2d');
+  let w=0,h=0,dpr=1,blobs=[],streaks=[];
+  function resize(){
+    dpr = Math.min(2, devicePixelRatio||1);
+    w = c.clientWidth; h = c.clientHeight;
+    c.width = Math.max(1,w*dpr); c.height = Math.max(1,h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function seed(){
+    blobs = Array.from({length:5}, () => ({
+      x:Math.random(), y:Math.random(), r:rand(.2,.5),
+      vx:rand(-.02,.02), vy:rand(-.015,.015), hue:pick([104,150,196,268,22,330])
+    }));
+    streaks = Array.from({length:22}, () => ({x:Math.random(), y:Math.random(), len:rand(.03,.13), sp:rand(.05,.3)}));
+  }
+  function frame(dt, energy){
+    if (!w) resize();
+    if (!w) return;
+    const p = SCENARIOS[Engine.mode].palette;
+    const g = ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,p.a); g.addColorStop(1,p.b);
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+
+    blobs.forEach(b => {
+      b.x += b.vx*dt*(.4+energy); b.y += b.vy*dt*(.4+energy);
+      if (b.x<-.3||b.x>1.3) b.vx*=-1;
+      if (b.y<-.3||b.y>1.3) b.vy*=-1;
+      const R = b.r*Math.min(w,h)*(1+energy*.3);
+      const rg = ctx.createRadialGradient(b.x*w,b.y*h,0,b.x*w,b.y*h,R);
+      rg.addColorStop(0,`hsla(${b.hue},80%,55%,${.08+energy*.12})`);
+      rg.addColorStop(1,'hsla(0,0%,0%,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(b.x*w,b.y*h,R,0,Math.PI*2); ctx.fill();
+    });
+
+    ctx.strokeStyle = `rgba(255,255,255,${.04+energy*.07})`; ctx.lineWidth = 1;
+    streaks.forEach(s => {
+      s.x += s.sp*dt*(.2+energy*1.4)*.1;
+      if (s.x > 1.1){ s.x = -.1; s.y = Math.random(); }
+      ctx.beginPath(); ctx.moveTo(s.x*w, s.y*h);
+      ctx.lineTo((s.x+s.len*(1+energy))*w, s.y*h); ctx.stroke();
+    });
+
+    if (Engine.mode === 'GAMING') {
+      ctx.strokeStyle = `rgba(83,252,24,${.05+energy*.08})`;
+      for (let i=0;i<=9;i++){ const y = h*.55 + i*i*h*.007; if (y>h) break;
+        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+      for (let i=-6;i<=6;i++){ ctx.beginPath(); ctx.moveTo(w/2+i*w*.085, h*.55); ctx.lineTo(w/2+i*w*.5, h); ctx.stroke(); }
+    }
+  }
+  resize(); seed();
+  addEventListener('resize', resize);
+  return { frame, resize, seed };
+})();
+
+/* ============================================================================
+ * 4 · THE ARENA CANVAS
+ * ========================================================================== */
+const arena = $('arena');
+const actx = arena.getContext('2d');
+let arenaScale = 1;
+
+/* Frame-equivalent factor: all per-frame deltas below are multiplied by F so
+   the simulation runs at the same speed on 60Hz, 100Hz and 144Hz displays
+   (PRD §2 targets 60/30 FPS auto). Clamped so a backgrounded tab that resumes
+   doesn't teleport every particle. */
+let F = 1;
+
+function fitArena(){
+  const r = $('player').getBoundingClientRect();
+  if (!r.width) return;
+  const dpr = Math.min(2, devicePixelRatio||1);
+  arena.width  = Math.round(r.width*dpr);
+  arena.height = Math.round(r.height*dpr);
+  // uniform scale — the player is 16:9, so the 1920x1080 space maps exactly
+  arenaScale = (r.width / A.W) * dpr;
+  actx.setTransform(arenaScale,0,0,arenaScale,0,0);
+}
+addEventListener('resize', fitArena);
+/* the player box also changes on theater toggle, sidebar collapse and DPR
+   changes (dragging the window to another monitor) — observe the box itself */
+if ('ResizeObserver' in window) {
+  new ResizeObserver(() => { fitArena(); videoScene.resize(); }).observe($('player'));
+}
+
+/* ---------- MODE A — Kinetic Energy Reactor ---------- */
+function drawReactor(){
+  const hype = Engine.hypeScore;
+  const coreX = 1620, coreY = 235;
+
+  // Supernova wash across the whole frame
+  if (hype > 85 && !REDUCED) {
+    actx.fillStyle = `rgba(83,252,24,${(hype-85)/100*.07})`;
+    actx.fillRect(0,0,A.W,A.H);
+  }
+
+  const baseR = 42 + hype*1.05;
+  const pulse = 0.02 + hype*0.0009;
+  const waveR = baseR + Math.sin(performance.now()*pulse)*(5 + hype*0.18);
+
+  // colour shifts deep green → electric yellow as hype climbs (PRD Mode A)
+  const g1 = Math.round(83 + hype*1.7);          // r channel: 83 → 253
+  const alpha = 0.28 + (hype/100)*0.55;
+
+  actx.save();
+  actx.shadowColor = `rgb(${g1},252,24)`;
+  actx.shadowBlur = hype*0.55;
+  const grad = actx.createRadialGradient(coreX,coreY,baseR*0.2, coreX,coreY,waveR);
+  grad.addColorStop(0, `rgba(${g1},252,24,${alpha})`);
+  grad.addColorStop(.5, `rgba(${Math.max(0,g1-30)},220,40,${alpha*.5})`);
+  grad.addColorStop(1, 'transparent');
+  actx.beginPath(); actx.arc(coreX,coreY,waveR,0,Math.PI*2);
+  actx.fillStyle = grad; actx.fill();
+  actx.restore();
+
+  // hype ring meter — readable at a glance
+  const ringR = baseR + 46;
+  actx.beginPath();
+  actx.arc(coreX,coreY,ringR,-Math.PI/2,-Math.PI/2 + Math.PI*2*(hype/100));
+  actx.strokeStyle = `rgba(${g1},252,24,.85)`;
+  actx.lineWidth = 5; actx.lineCap = 'round'; actx.stroke();
+  actx.beginPath(); actx.arc(coreX,coreY,ringR,0,Math.PI*2);
+  actx.strokeStyle = 'rgba(255,255,255,.10)'; actx.lineWidth = 5; actx.stroke();
+
+  // orbiting particles — speed and orbit scale with hype
+  const spawnChance = (0.2 + hype/50) * F;
+  if (Math.random() < spawnChance && Engine.particles.length < (REDUCED ? 20 : 70)) {
+    Engine.particles.push({
+      angle: rand(0,Math.PI*2), radius: rand(2,6), speed: rand(1,4),
+      life: 1, decay: rand(.008,.024)
+    });
+  }
+  for (let i=Engine.particles.length-1;i>=0;i--){
+    const p = Engine.particles[i];
+    p.angle += (0.01 + hype*0.001)*p.speed*F;
+    const orbit = (66 + hype*0.5) + (p.life*40);
+    const px = coreX + Math.cos(p.angle)*orbit;
+    const py = coreY + Math.sin(p.angle)*orbit;
+    actx.beginPath(); actx.arc(px,py,p.radius*p.life,0,Math.PI*2);
+    actx.fillStyle = `rgba(${g1},252,24,${p.life})`;
+    actx.fill();
+    p.life -= p.decay*F;
+    if (p.life <= 0) Engine.particles.splice(i,1);
+  }
+
+  // Supernova: arcs discharge to the frame boundary
+  if (hype >= 90 && Math.random() < (REDUCED ? .04 : .15)*F) {
+    const edge = Math.floor(Math.random()*4);
+    let tx=0,ty=0;
+    if (edge===0){ tx=rand(0,A.W); ty=0; }
+    if (edge===1){ tx=A.W; ty=rand(0,A.H); }
+    if (edge===2){ tx=rand(0,A.W); ty=A.H; }
+    if (edge===3){ tx=0; ty=rand(0,A.H); }
+    Engine.arcs.push({ tx, ty, steps:8, life:6 });
+  }
+  for (let i=Engine.arcs.length-1;i>=0;i--){
+    const arc = Engine.arcs[i];
+    actx.beginPath(); actx.moveTo(coreX, coreY);
+    for (let s=1;s<=arc.steps;s++){
+      const t = s/arc.steps;
+      let x = coreX + (arc.tx-coreX)*t;
+      let y = coreY + (arc.ty-coreY)*t;
+      if (s < arc.steps){ x += rand(-35,35); y += rand(-35,35); }
+      actx.lineTo(x,y);
+    }
+    actx.strokeStyle = `rgba(230,255,50,${arc.life/6})`;
+    actx.lineWidth = rand(2,5);
+    actx.stroke();
+    arc.life -= F;
+    if (arc.life <= 0) Engine.arcs.splice(i,1);
+  }
+
+  // state label
+  const band = hype >= 90 ? 'SUPERNOVA' : hype >= 31 ? 'OVERDRIVE' : 'BASELINE';
+  actx.font = '700 22px Inter, sans-serif';
+  actx.textAlign = 'center';
+  actx.fillStyle = `rgba(${g1},252,24,.92)`;
+  actx.fillText(band, coreX, coreY + ringR + 38);
+  actx.font = '500 17px "JetBrains Mono", monospace';
+  actx.fillStyle = 'rgba(255,255,255,.62)';
+  actx.fillText(`HYPE ${hype.toFixed(0)}`, coreX, coreY + ringR + 62);
+}
+
+/* ---------- MODE B — Tug-of-War Risk Matrix ---------- */
+function drawTugOfWar(){
+  const barH = 46;
+  const y = A.H - 150;
+  const split = A.W * Engine.sentimentRatio;
+
+  // shockwaves push the boundary and expand from the giving side's edge
+  for (let i=Engine.shocks.length-1;i>=0;i--){
+    const s = Engine.shocks[i];
+    s.r += 34*F; s.life -= 0.011*F;
+    const ox = s.side === 'WIN' ? 0 : A.W;
+    const col = s.side === 'WIN' ? '83,252,24' : '255,51,51';
+    actx.beginPath();
+    actx.arc(ox, y + barH/2, s.r, 0, Math.PI*2);
+    actx.strokeStyle = `rgba(${col},${Math.max(0,s.life)*.7})`;
+    actx.lineWidth = 10*Math.max(0,s.life);
+    actx.stroke();
+    if (s.life <= 0) Engine.shocks.splice(i,1);
+  }
+
+  // vote sparks drifting toward their side
+  for (let i=Engine.votes.length-1;i>=0;i--){
+    const v = Engine.votes[i];
+    v.x += v.vx*F; v.y += v.vy*F; v.vy += 0.25*F; v.life -= 0.014*F;
+    actx.globalAlpha = Math.max(0, v.life);
+    actx.fillStyle = v.side === 'WIN' ? '#53FC18' : '#ff3333';
+    actx.beginPath(); actx.arc(v.x, v.y, 5, 0, Math.PI*2); actx.fill();
+    actx.globalAlpha = 1;
+    if (v.life <= 0) Engine.votes.splice(i,1);
+  }
+
+  // track
+  actx.fillStyle = 'rgba(8,10,12,.55)';
+  actx.fillRect(0, y-10, A.W, barH+20);
+
+  // Team A (#WIN)
+  const gw = actx.createLinearGradient(0,y,split,y);
+  gw.addColorStop(0,'#2ea60d'); gw.addColorStop(1,'#53FC18');
+  actx.fillStyle = gw; actx.fillRect(0, y, split, barH);
+  // Team B (#RIP)
+  const gr = actx.createLinearGradient(split,y,A.W,y);
+  gr.addColorStop(0,'#ff3333'); gr.addColorStop(1,'#a01414');
+  actx.fillStyle = gr; actx.fillRect(split, y, A.W-split, barH);
+
+  // divider
+  actx.strokeStyle = '#ffffff'; actx.lineWidth = 4;
+  actx.beginPath(); actx.moveTo(split, y-16); actx.lineTo(split, y+barH+16); actx.stroke();
+  actx.fillStyle = 'rgba(255,255,255,.42)';
+  actx.beginPath();
+  actx.arc(split, y+barH/2, 12 + Math.sin(performance.now()*0.005)*4, 0, Math.PI*2);
+  actx.fill();
+
+  // labels
+  actx.font = '800 22px Inter, sans-serif';
+  actx.textAlign = 'left'; actx.fillStyle = '#04240A';
+  actx.fillText(`#WIN  ${Math.round(Engine.sentimentRatio*100)}%`, 24, y+31);
+  actx.textAlign = 'right'; actx.fillStyle = '#FFE9E9';
+  actx.fillText(`${Math.round((1-Engine.sentimentRatio)*100)}%  #RIP`, A.W-24, y+31);
+
+  // caption
+  actx.textAlign = 'center';
+  actx.font = '600 16px Inter, sans-serif';
+  actx.fillStyle = 'rgba(255,255,255,.5)';
+  actx.fillText('CHAT IS FIGHTING FOR THE LINE', A.W/2, y - 26);
+}
+
+/* ---------- MODE C — Generative Ambient Lounge ---------- */
+function spawnEmoji(symbol){
+  if (Engine.emojis.length > (REDUCED ? 18 : 70)) return;
+  Engine.emojis.push({
+    x: rand(120, A.W-120), y: A.H + 40, symbol,
+    speedY: rand(2.2, 5), driftX: rand(-1.6, 1.6),
+    osc: rand(.01,.03), angle: rand(0,100),
+    scale: rand(30, 58), opacity: 1
+  });
+}
+function dropFuelLog(){
+  // gift = physical fuel; the fire grows warmer and larger for a set duration
+  Engine.fuel = Math.min(100, Engine.fuel + 34);
+  Engine.massAccumulation.push({
+    x: A.W*LOUNGE.flameX + rand(-120,120),
+    y: A.H*LOUNGE.flameY + 26 - Engine.massAccumulation.length*9,
+    w: rand(90,150), rot: rand(-.32,.32), born: performance.now()
+  });
+  if (Engine.massAccumulation.length > 7) Engine.massAccumulation.shift();
+}
+function drawLounge(dt){
+  const fire = 55 + Engine.fuel*1.9 + Engine.hypeScore*0.5;
+  const fx = A.W*LOUNGE.flameX, fy = A.H*LOUNGE.flameY;
+
+  // ambient warm vignette, brighter with fuel
+  const glow = actx.createRadialGradient(fx, fy, 10, fx, fy, fire*3.4);
+  glow.addColorStop(0, `rgba(243,114,44,${0.13 + Engine.fuel/420 + Engine.hypeScore/900})`);
+  glow.addColorStop(.55, 'rgba(247,37,133,0.035)');
+  glow.addColorStop(1, 'transparent');
+  actx.fillStyle = glow; actx.fillRect(0,0,A.W,A.H);
+
+  // corner vignette so it reads as an environment, not a sticker
+  const vg = actx.createRadialGradient(A.W/2, A.H*.55, A.H*.35, A.W/2, A.H*.55, A.H*1.05);
+  vg.addColorStop(0,'transparent'); vg.addColorStop(1,'rgba(20,8,0,.45)');
+  actx.fillStyle = vg; actx.fillRect(0,0,A.W,A.H);
+
+  // stacked fuel logs (massAccumulation)
+  Engine.massAccumulation.forEach(l => {
+    actx.save();
+    actx.translate(l.x, l.y); actx.rotate(l.rot);
+    actx.fillStyle = '#4A2E1B';
+    actx.fillRect(-l.w/2, -11, l.w, 22);
+    actx.fillStyle = '#68402508';
+    actx.fillStyle = 'rgba(255,150,60,.22)';
+    actx.fillRect(-l.w/2, -11, l.w, 5);
+    actx.restore();
+  });
+
+  // campfire body
+  actx.save();
+  actx.shadowColor = '#f3722c';
+  actx.shadowBlur = fire*0.35;
+  const flick = Math.sin(performance.now()*0.011)*0.06 + 1;
+  actx.fillStyle = 'rgba(248,150,30,.82)';
+  actx.beginPath();
+  actx.moveTo(fx - fire, fy);
+  actx.quadraticCurveTo(fx, fy - fire*1.65*flick, fx + fire, fy);
+  actx.closePath(); actx.fill();
+  actx.fillStyle = 'rgba(249,198,41,.92)';
+  actx.beginPath();
+  actx.moveTo(fx - fire*.5, fy);
+  actx.quadraticCurveTo(fx, fy - fire*1.12*flick, fx + fire*.5, fy);
+  actx.closePath(); actx.fill();
+  actx.restore();
+
+  // embers rising from the fire
+  if (Math.random() < (0.4 + Engine.fuel/220)*F) {
+    Engine.embers.push({ x: fx + rand(-fire*.6, fire*.6), y: fy - 10,
+      vy: rand(1.2,3), vx: rand(-.6,.6), life: 1, r: rand(1.5,3.6) });
+  }
+  for (let i=Engine.embers.length-1;i>=0;i--){
+    const e = Engine.embers[i];
+    e.y -= e.vy*F; e.x += e.vx*F; e.life -= 0.012*F;
+    actx.globalAlpha = Math.max(0,e.life);
+    actx.fillStyle = '#FFC53D';
+    actx.beginPath(); actx.arc(e.x,e.y,e.r,0,Math.PI*2); actx.fill();
+    actx.globalAlpha = 1;
+    if (e.life<=0) Engine.embers.splice(i,1);
+  }
+
+  // emoji physics — the exact emoji a viewer typed drifts up and dissolves
+  for (let i=Engine.emojis.length-1;i>=0;i--){
+    const e = Engine.emojis[i];
+    e.y -= e.speedY*F;
+    e.angle += e.osc*F;
+    e.x += Math.sin(e.angle)*e.driftX*F;
+    e.opacity -= 0.0042*F;                  // ~4s dissolve
+    actx.save();
+    actx.globalAlpha = Math.max(0, e.opacity);
+    actx.font = `${e.scale}px "Apple Color Emoji","Segoe UI Emoji",Arial`;
+    actx.textAlign = 'center';
+    actx.fillText(e.symbol, e.x, e.y);
+    actx.restore();
+    if (e.opacity <= 0 || e.y < -60) Engine.emojis.splice(i,1);
+  }
+
+  // fuel burns down over time
+  Engine.fuel = Math.max(0, Engine.fuel - dt*0.9);
+}
+
+/* ============================================================================
+ * 5 · RENDER LOOP
+ * ========================================================================== */
+let lastT = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.min(.1, (now - lastT)/1000);
+  lastT = now;
+
+  // chat velocity (messages per second, 3s window)
+  Engine.msgTimes = Engine.msgTimes.filter(t => now - t < 3000);
+  Engine.mps = Engine.msgTimes.length / 3;
+
+  F = clamp(dt*60, 0.1, 3);
+
+  // smoothing + natural decay (exponential form so the rate is per-second)
+  Engine.hypeScore += (Engine.targetHype - Engine.hypeScore) * (1 - Math.pow(0.92, F));
+  Engine.sentimentRatio += (Engine.targetRatio - Engine.sentimentRatio) * (1 - Math.pow(0.95, F));
+  Engine.targetHype = Math.max(0, Engine.targetHype - dt*7);
+  if (Engine.targetRatio > 0.5) Engine.targetRatio = Math.max(0.5, Engine.targetRatio - dt*0.03);
+  if (Engine.targetRatio < 0.5) Engine.targetRatio = Math.min(0.5, Engine.targetRatio + dt*0.03);
+  const decay = 1 - dt*0.35;
+  Engine.countWin = 50 + (Engine.countWin-50)*decay;
+  Engine.countRip = 50 + (Engine.countRip-50)*decay;
+
+  const energy = clamp(Engine.hypeScore/100, 0, 1);
+  videoScene.frame(dt*60, energy);
+
+  actx.clearRect(0,0,A.W,A.H);
+  if (Engine.mode === 'GAMING')  drawReactor();
+  if (Engine.mode === 'BETTING') drawTugOfWar();
+  if (Engine.mode === 'IRL')     drawLounge(dt);
+
+  // dashboard telemetry
+  $('stHype').textContent = Engine.hypeScore.toFixed(1);
+  $('stRatio').textContent = `${Math.round(Engine.sentimentRatio*100)} / ${Math.round((1-Engine.sentimentRatio)*100)}`;
+  $('stMps').textContent = Engine.mps.toFixed(1) + '/s';
+  $('stEnt').textContent = Engine.particles.length + Engine.arcs.length + Engine.emojis.length
+    + Engine.shocks.length + Engine.votes.length + Engine.embers.length + Engine.massAccumulation.length;
+  $('mpsOut').textContent = Engine.mps.toFixed(1);
+}
+
+/* ============================================================================
+ * 6 · SIMULATED KICK CHAT  →  arena ingest
+ * ========================================================================== */
+const NAMES = ['pixelwitch','gg_marlon','tofu_dev','zaraaa','m0nkeyking','lucid_ash','britt.exe',
+  'kaelthevoid','noodlebandit','sombra_v','plumjuice','rusty_pipes','yumi__','darq','oatmilkboss',
+  'vantablack','jinxed','senna_x','bitcrush','holloway','kimchiii','grimlock','fernvale','tapedeck'];
+const ROLES = [
+  { key:'m', c:'var(--mod)',  w:.05 },
+  { key:'v', c:'var(--vip)',  w:.08 },
+  { key:'s', c:'var(--sub)',  w:.24 },
+  { key:'',  c:'#9AA6AD',     w:.63 }
+];
+const EMOJI_RE = /\p{Extended_Pictographic}/gu;
+
+function rollRole(){
+  let r = Math.random(), acc = 0;
+  for (const x of ROLES){ acc += x.w; if (r <= acc) return x; }
+  return ROLES[3];
+}
+
+const chatList = $('chatList');
+function appendMsg(node){
+  const atBottom = chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 60;
+  chatList.appendChild(node);
+  while (chatList.children.length > 90) chatList.removeChild(chatList.firstChild);
+  if (atBottom) chatList.scrollTop = chatList.scrollHeight;
+}
+
+/** One chat message: rendered in the sidebar AND queued for the arena engine. */
+function postMessage(text, opts = {}){
+  const role = opts.role || rollRole();
+  const name = opts.name || pick(NAMES);
+  const el = document.createElement('div');
+  el.className = 'msg' + (opts.mine ? ' mine' : '');
+  el.innerHTML =
+    (role.key ? `<span class="badge ${role.key}">${role.key.toUpperCase()}</span>` : '') +
+    `<span class="u" style="--c:${opts.mine ? 'var(--kick)' : role.c}">${name}</span>` +
+    `<span class="t">: ${text}</span>`;
+  appendMsg(el);
+
+  Engine.msgTimes.push(performance.now());
+  const up = text.toUpperCase();
+  Ingest.push({
+    type:'message',
+    win: (up.match(/#WIN/g) || []).length,
+    rip: (up.match(/#RIP/g) || []).length,
+    emojis: text.match(EMOJI_RE) || []
+  });
+
+  // betting sparks fly toward the side they support
+  if (Engine.mode === 'BETTING') {
+    const w = (up.match(/#WIN/g)||[]).length, r = (up.match(/#RIP/g)||[]).length;
+    for (let i=0;i<w;i++) Engine.votes.push({x:rand(0,A.W*.5),y:A.H-260,vx:rand(-3,-1),vy:rand(-9,-4),side:'WIN',life:1});
+    for (let i=0;i<r;i++) Engine.votes.push({x:rand(A.W*.5,A.W),y:A.H-260,vx:rand(1,3),vy:rand(-9,-4),side:'RIP',life:1});
+  }
+}
+
+function postSystem(text, kind=''){
+  const el = document.createElement('div');
+  el.className = 'msg sys ' + kind;
+  el.innerHTML = text;
+  appendMsg(el);
+}
+
+/* --- ambient chat simulation --- */
+let chatOn = true, chatTimer = null, burstUntil = 0;
+function scheduleChat(){
+  clearTimeout(chatTimer);
+  const bursting = performance.now() < burstUntil;
+  const base = Engine.mode === 'BETTING' ? 420 : Engine.mode === 'IRL' ? 620 : 500;
+  const delay = bursting ? rand(35,110) : rand(base*.5, base*1.6);
+  chatTimer = setTimeout(() => {
+    if (chatOn) postMessage(pick(SCENARIOS[Engine.mode].chat));
+    scheduleChat();
+  }, delay);
+}
+function burst(ms = 2600){ burstUntil = performance.now() + ms; }
+
+/* ============================================================================
+ * 7 · SCENARIO SWITCHING
+ * ========================================================================== */
+function setMode(mode){
+  Engine.mode = mode;
+  const s = SCENARIOS[mode];
+
+  // reset entity pools so skins never bleed into each other
+  Engine.particles = []; Engine.arcs = []; Engine.emojis = [];
+  Engine.shocks = []; Engine.votes = []; Engine.embers = [];
+  Engine.massAccumulation = []; Engine.fuel = 0;
+  Engine.targetHype = 0; Engine.hypeScore = 0;
+  Engine.countWin = 50; Engine.countRip = 50;
+  Engine.targetRatio = .5; Engine.sentimentRatio = .5;
+
+  // the page becomes a different channel — same engine, different genre
+  $('chName').textContent = s.channel;
+  $('chAvatar').innerHTML = s.initials + '<span class="livedot">LIVE</span>';
+  $('chTitle').textContent = s.title;
+  $('chCat').textContent = s.cat;
+  $('chTag1').textContent = s.tags[0];
+  $('chTag2').textContent = s.tags[1];
+  $('viewers').textContent = s.viewers.toLocaleString('en-US');
+  $('chatters').textContent = s.viewers.toLocaleString('en-US');
+  $('followers').textContent = s.followers.toLocaleString('en-US');
+  $('arenaModeTag').textContent = s.label;
+  $('stMode').textContent = mode;
+  document.title = `${s.channel} — Kick · The Live Arena Canvas`;
+  $('modeSelect').value = mode;
+
+  ['GAMING','BETTING','IRL'].forEach(m =>
+    $('ctl'+m).style.display = m === mode ? 'flex' : 'none');
+
+  $('quickRow').innerHTML = s.quick.map(q => `<button data-q="${q}">${q}</button>`).join('');
+
+  chatList.innerHTML = '';
+  postSystem(`Welcome to <b>${s.channel}</b>'s chat. The <b>Live Arena Canvas</b> is running: ${s.label}.`);
+  for (let i=0;i<7;i++) postMessage(pick(s.chat));
+
+  videoScene.seed();
+  fitArena();
+  scheduleChat();
+}
+
+/* ============================================================================
+ * 8 · CONTROLS
+ * ========================================================================== */
+$('modeSelect').addEventListener('change', e => setMode(e.target.value));
+
+$('btnSpike').addEventListener('click', () => {
+  Engine.targetHype = Math.min(100, Engine.targetHype + 25);
+  burst(2200);
+  for (let i=0;i<5;i++) setTimeout(() => postMessage(pick(SCENARIOS.GAMING.chat)), i*70);
+});
+$('btnFlare').addEventListener('click', () => {
+  Ingest.push({ type:'gift', hype:70 });
+  burst(3200);
+  postSystem('<b>xX_pyre</b> gifted <b>25</b> subs to the community!', 'gift');
+});
+$('btnWin').addEventListener('click', () => {
+  burst(2200);
+  for (let i=0;i<8;i++) setTimeout(() => postMessage(pick(['#WIN','#WIN #WIN','#WIN lets go','2x incoming #WIN'])), i*60);
+});
+$('btnRip').addEventListener('click', () => {
+  burst(2200);
+  for (let i=0;i<8;i++) setTimeout(() => postMessage(pick(['#RIP','#RIP bro','#RIP my balance','red again #RIP'])), i*60);
+});
+$('btnGiftWin').addEventListener('click', () => {
+  Ingest.push({ type:'gift', hype:60, side:'WIN' });
+  postSystem('<b>whale_42</b> gifted <b>50</b> subs on <b>#WIN</b> — shockwave incoming!', 'gift');
+  burst(2600);
+});
+$('btnEmoji').addEventListener('click', () => {
+  burst(2400);
+  for (let i=0;i<12;i++) setTimeout(() => postMessage(pick(['😂','🔥🔥','❤️','🎉','😂😂😂','💚','🚀'])), i*80);
+});
+$('btnFuel').addEventListener('click', () => {
+  Ingest.push({ type:'gift', hype:45 });
+  postSystem('<b>softlamp</b> gifted <b>10</b> subs — fuel added to the campfire 🔥', 'gift');
+});
+$('btnChat').addEventListener('click', () => {
+  chatOn = !chatOn;
+  $('btnChat').textContent = 'Chat sim: ' + (chatOn ? 'on' : 'off');
+  if (chatOn) scheduleChat();
+});
+
+/* guided tour through all three scenarios */
+let tourTimers = [];
+$('btnTour').addEventListener('click', () => {
+  tourTimers.forEach(clearTimeout); tourTimers = [];
+  const at = (ms, fn) => tourTimers.push(setTimeout(fn, ms));
+  setMode('GAMING');
+  at(1200, () => $('btnSpike').click());
+  at(3400, () => $('btnFlare').click());
+  at(8000, () => { setMode('BETTING'); });
+  at(9200, () => $('btnWin').click());
+  at(12000, () => $('btnRip').click());
+  at(14500, () => $('btnGiftWin').click());
+  at(19000, () => { setMode('IRL'); });
+  at(20200, () => $('btnEmoji').click());
+  at(23000, () => $('btnFuel').click());
+  at(26000, () => $('btnEmoji').click());
+});
+
+/* chat box — the viewer's own messages feed the same pipeline */
+function sendMine(){
+  const v = $('chatInput').value.trim();
+  if (!v) return;
+  postMessage(v, { name:'you', role:{key:'', c:'var(--kick)'}, mine:true });
+  $('chatInput').value = '';
+}
+$('sendBtn').addEventListener('click', sendMine);
+$('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendMine(); });
+$('quickRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]');
+  if (!b) return;
+  $('chatInput').value = ($('chatInput').value + ' ' + b.dataset.q).trim();
+  $('chatInput').focus();
+});
+$('emoteBtn').addEventListener('click', () => {
+  $('chatInput').value += pick(['🔥','😂','❤️','🎉','💚','🚀','👑']);
+  $('chatInput').focus();
+});
+
+$('followBtn').addEventListener('click', () => {
+  const b = $('followBtn');
+  const on = b.classList.toggle('on');
+  b.lastChild.textContent = on ? ' Following' : ' Follow';
+});
+$('theaterBtn').addEventListener('click', () => {
+  document.body.classList.toggle('theater');
+  requestAnimationFrame(() => { fitArena(); videoScene.resize(); });
+});
+
+/* dashboard visibility (PRD §5 — toggle with H) */
+function toggleDash(force){
+  const hidden = force !== undefined ? force : !$('dash').classList.contains('hidden');
+  $('dash').classList.toggle('hidden', hidden);
+  $('showDash').style.display = hidden ? 'block' : 'none';
+}
+$('showDash').addEventListener('click', () => toggleDash(false));
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'h' || e.key === 'H' || e.key === '`') toggleDash();
+});
+
+/* uptime ticker */
+let up = 8047;
+setInterval(() => {
+  up++;
+  const h = Math.floor(up/3600), m = Math.floor((up%3600)/60), s = up%60;
+  $('uptime').textContent = `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  $('uptime2').textContent = `${h}h ${m}m`;
+}, 1000);
+
+/* boot */
+setMode('GAMING');
+fitArena();
+requestAnimationFrame(loop);
+// the player box settles after fonts/layout — refit once more
+setTimeout(() => { fitArena(); videoScene.resize(); }, 300);
+</script>
+</body>
+</html>

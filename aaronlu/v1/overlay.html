@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hype Studio — Live Companion</title>
+<meta name="description" content="Hype Studio listens to the community instead of analysing video frames. Live streaming companion overlay demo." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Hype Studio — design tokens
+   ============================================================ */
+:root{
+  --bg:#0F1117;
+  --bg-deep:#0A0C11;
+  --panel:#181C24;
+  --panel-2:#1E232D;
+  --panel-3:#242A36;
+  --line:rgba(255,255,255,.07);
+  --line-2:rgba(255,255,255,.12);
+  --txt:#E9ECF3;
+  --txt-2:#AEB6C6;
+  --dim:#7F889B;
+  --accent:#53FC18;
+  --accent-dim:rgba(83,252,24,.14);
+
+  --calm:#5B8CFF;
+  --warm:#FFC53D;
+  --hot:#FF8A3D;
+  --wild:#FF4D6D;
+  --legendary:#53FC18;
+
+  --mod:#53FC18;
+  --vip:#C77DFF;
+  --sub:#4CC9F0;
+  --regular:#8B94A7;
+  --new:#FFC53D;
+
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:22px;
+  --shadow:0 18px 50px -18px rgba(0,0,0,.75);
+  --ease:cubic-bezier(.22,.72,.25,1);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 620px at 12% -8%, rgba(83,252,24,.07), transparent 60%),
+    radial-gradient(900px 520px at 92% 4%, rgba(91,140,255,.08), transparent 62%),
+    var(--bg);
+  color:var(--txt);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:14px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.09);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.16)}
+
+/* ---------- shared surfaces ---------- */
+.panel{
+  background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 42%), var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(14px) saturate(120%);
+}
+.panel-head{
+  display:flex;align-items:center;gap:10px;
+  padding:13px 16px;border-bottom:1px solid var(--line);
+}
+.panel-head h2{
+  margin:0;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-2);
+}
+.panel-head .spacer{flex:1}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:16px;
+  padding:14px 22px;
+  background:rgba(15,17,23,.72);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(18px) saturate(140%);
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand .glyph{
+  width:34px;height:34px;border-radius:10px;flex:0 0 auto;
+  background:linear-gradient(150deg,#53FC18,#1FC9A0 70%);
+  display:grid;place-items:center;color:#0A0C11;
+  box-shadow:0 0 0 1px rgba(83,252,24,.5), 0 8px 24px -8px rgba(83,252,24,.7);
+}
+.brand .glyph svg{width:19px;height:19px}
+.brand-txt{min-width:0}
+.brand-txt strong{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.brand-txt span{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .grow{flex:1}
+
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  height:32px;padding:0 12px;border-radius:99px;
+  background:var(--panel-2);border:1px solid var(--line);
+  font-size:12px;color:var(--txt-2);white-space:nowrap;
+}
+.pill b{color:var(--txt);font-weight:600}
+.pill.ghost{background:rgba(255,255,255,.03)}
+a.pill{text-decoration:none}
+.pill-btn{transition:border-color .2s var(--ease), background .2s var(--ease), transform .12s var(--ease)}
+.pill-btn:hover{border-color:var(--line-2);background:var(--panel-3)}
+.pill-btn:active{transform:translateY(1px)}
+.pill.primary{
+  background:linear-gradient(180deg, rgba(83,252,24,.22), rgba(83,252,24,.1));
+  border-color:rgba(83,252,24,.45);color:#DFFFD0;font-weight:600;
+}
+.pill.primary:hover{border-color:rgba(83,252,24,.8);box-shadow:0 0 22px -6px rgba(83,252,24,.55)}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+
+/* ============================================================
+   Layout
+   ============================================================ */
+.stage{
+  display:grid;gap:18px;
+  grid-template-columns:minmax(0,1.22fr) minmax(352px,.92fr) minmax(300px,.78fr);
+  align-items:start;
+  padding:18px 22px 108px;
+  max-width:1780px;margin:0 auto;
+}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (max-width:1320px){
+  .stage{grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr)}
+  .col.feed{grid-column:1 / -1}
+}
+@media (max-width:880px){
+  .stage{grid-template-columns:minmax(0,1fr);padding:14px 14px 112px}
+  .topbar{flex-wrap:wrap;padding:12px 14px}
+}
+
+/* ============================================================
+   1. Fake livestream
+   ============================================================ */
+.player{position:relative;overflow:hidden;border-radius:var(--r-lg)}
+.screen{
+  /* width:100% is required — with aspect-ratio alone, min-height would make the
+     browser grow the *width* to satisfy the ratio and overflow the panel */
+  position:relative;width:100%;aspect-ratio:16/9;min-height:220px;
+  background:#0B0E13;overflow:hidden;
+}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scanlines{
+  position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px);
+  mix-blend-mode:overlay;opacity:.55;
+}
+.vignette{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(0,0,0,.62) 100%)}
+
+.screen-top{
+  position:absolute;top:0;left:0;right:0;z-index:3;
+  display:flex;align-items:flex-start;gap:10px;
+  padding:13px 14px;
+  background:linear-gradient(180deg, rgba(6,8,12,.78), transparent);
+}
+.live-badge{
+  display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:7px;
+  background:#FF2D55;color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em;
+  box-shadow:0 6px 18px -6px rgba(255,45,85,.9);
+}
+.live-badge i{width:7px;height:7px;border-radius:99px;background:#fff;animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:7px;
+  background:rgba(10,12,17,.6);border:1px solid rgba(255,255,255,.1);
+  font-size:11.5px;color:#E9ECF3;backdrop-filter:blur(8px);
+}
+.chip svg{width:12px;height:12px;opacity:.75}
+.chip.up b{color:var(--accent)}
+.viewer-flash{animation:vflash .9s var(--ease)}
+@keyframes vflash{0%{color:var(--accent);text-shadow:0 0 14px rgba(83,252,24,.8)}100%{}}
+
+.screen-badge{
+  position:absolute;z-index:3;right:14px;top:52px;
+  display:flex;flex-direction:column;gap:7px;align-items:flex-end;
+}
+.hype-tag{
+  display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:99px;
+  background:rgba(10,12,17,.66);border:1px solid var(--tier,rgba(255,255,255,.14));
+  font-size:12px;font-weight:600;backdrop-filter:blur(10px);
+  transition:border-color .5s var(--ease), box-shadow .5s var(--ease);
+}
+.hype-tag .swatch{width:8px;height:8px;border-radius:99px;background:var(--tier,#fff);box-shadow:0 0 12px var(--tier,#fff)}
+
+.captions{
+  position:absolute;left:0;right:0;bottom:0;z-index:3;
+  padding:26px 16px 16px;
+  background:linear-gradient(0deg, rgba(6,8,12,.9), transparent);
+}
+.cap-line{
+  display:inline-block;max-width:92%;
+  padding:8px 13px;border-radius:10px;
+  background:rgba(10,12,17,.72);border:1px solid rgba(255,255,255,.09);
+  font-size:14.5px;font-weight:500;letter-spacing:-.005em;
+  backdrop-filter:blur(10px);
+  animation:capIn .45s var(--ease);
+}
+.cap-line small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
+@keyframes capIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+.player-foot{display:flex;align-items:center;gap:12px;padding:13px 15px;border-top:1px solid var(--line)}
+.stream-title{font-size:14.5px;font-weight:650;letter-spacing:-.01em;margin:0 0 3px;line-height:1.3}
+.streamer{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.avatar{
+  width:34px;height:34px;border-radius:99px;flex:0 0 auto;
+  background:linear-gradient(140deg,#2A3140,#3D4759);
+  display:grid;place-items:center;font-weight:800;font-size:13px;color:#CBD3E1;
+  box-shadow:0 0 0 2px rgba(83,252,24,.55);
+}
+.verified{color:var(--accent)}
+
+/* ---- signal strip (under player) ---- */
+.signals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);overflow:hidden}
+.sig{background:var(--panel);padding:12px 13px}
+.sig .k{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.sig .v{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-top:3px;display:flex;align-items:baseline;gap:5px}
+.sig .v small{font-size:11px;font-weight:600;color:var(--dim)}
+.sig .bar{height:3px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.sig .bar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .6s var(--ease)}
+@media (max-width:620px){.signals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- affinity ---- */
+.affinity{padding:6px 4px 12px}
+.aff-row{
+  display:grid;grid-template-columns:14px 1fr auto auto;align-items:center;gap:10px;
+  padding:8px 14px;
+}
+.aff-row .swatch{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.aff-row .nm{font-size:12.5px;font-weight:550}
+.aff-row .w{
+  font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;
+  background:color-mix(in srgb, var(--c) 16%, transparent);color:var(--c);
+  border:1px solid color-mix(in srgb, var(--c) 34%, transparent);
+}
+.aff-row .cnt{font-size:11.5px;color:var(--dim);min-width:58px;text-align:right}
+.aff-track{grid-column:2 / -1;height:3px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:-4px}
+.aff-track i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .7s var(--ease);opacity:.85}
+.aff-note{padding:10px 15px 2px;font-size:11.5px;color:var(--dim);border-top:1px solid var(--line);margin-top:6px;line-height:1.5}
+
+/* ============================================================
+   2. Hype Studio overlay column
+   ============================================================ */
+.studio{position:relative}
+.gauge-card{position:relative;overflow:hidden;padding:18px 18px 16px}
+.gauge-card::after{
+  content:"";position:absolute;left:50%;top:-42%;width:340px;height:340px;translate:-50% 0;
+  background:radial-gradient(circle, var(--tier,#5B8CFF) 0%, transparent 62%);
+  opacity:.16;filter:blur(24px);pointer-events:none;
+  transition:opacity .6s var(--ease), background .6s var(--ease);
+}
+.gauge-card.legendary::after{opacity:.3}
+.gauge-wrap{position:relative;display:grid;place-items:center;margin:2px auto 6px;width:236px;height:236px}
+.gauge-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge-track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:15}
+.gauge-fill{
+  fill:none;stroke:var(--tier,#5B8CFF);stroke-width:15;stroke-linecap:round;
+  filter:drop-shadow(0 0 12px var(--tier,#5B8CFF));
+  transition:stroke .5s var(--ease);
+}
+.gauge-ticks line{stroke:rgba(255,255,255,.16);stroke-width:2;stroke-linecap:round}
+.gauge-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:0}
+.gauge-num{font-size:58px;font-weight:800;letter-spacing:-.045em;line-height:.95;font-variant-numeric:tabular-nums}
+.gauge-state{
+  margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--tier,#5B8CFF);
+}
+.gauge-sub{margin-top:5px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.pulse-ring{
+  position:absolute;inset:16px;border-radius:99px;border:1px solid var(--tier,#5B8CFF);
+  opacity:0;pointer-events:none;
+}
+.pulse-ring.go{animation:ring 1.15s var(--ease)}
+@keyframes ring{0%{opacity:.65;transform:scale(.86)}100%{opacity:0;transform:scale(1.22)}}
+
+.spark{width:100%;height:56px;display:block;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.mini{
+  padding:11px 12px;border-radius:var(--r-md);min-height:86px;
+  display:flex;flex-direction:column;
+  background:rgba(255,255,255,.025);border:1px solid var(--line);
+}
+.mini .v{margin-top:auto}
+.mini .k{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.mini .v{margin-top:5px;font-size:16px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+.mom-arrow{font-size:15px;line-height:1;transition:color .4s var(--ease)}
+.mom-rising{color:var(--accent)}
+.mom-stable{color:var(--warm)}
+.mom-cooling{color:var(--calm)}
+
+.conf-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:9px}
+.conf-bar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#4CC9F0,#53FC18);transition:width .5s var(--ease)}
+
+/* ---- AI companion ---- */
+.companion{padding:14px 15px;display:flex;gap:12px;align-items:flex-start}
+.ai-orb{
+  width:32px;height:32px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(150deg, rgba(83,252,24,.24), rgba(76,201,240,.2));
+  border:1px solid rgba(83,252,24,.35);
+  animation:orb 3.4s ease-in-out infinite;
+}
+.ai-orb svg{width:16px;height:16px;color:var(--accent)}
+@keyframes orb{0%,100%{box-shadow:0 0 0 0 rgba(83,252,24,.28)}50%{box-shadow:0 0 22px 2px rgba(83,252,24,.22)}}
+.ai-body{min-width:0;flex:1}
+.ai-body .eyebrow{display:flex;align-items:center;gap:7px}
+.ai-msg{margin-top:5px;font-size:13.5px;font-weight:550;letter-spacing:-.005em;min-height:38px}
+.ai-msg.swap{animation:aiSwap .5s var(--ease)}
+@keyframes aiSwap{from{opacity:0;transform:translateY(6px) }to{opacity:1;transform:none}}
+.ai-meta{margin-top:6px;font-size:11px;color:var(--dim)}
+
+/* ---- memory timeline ---- */
+.timeline-card{padding-bottom:8px}
+.tl{position:relative;height:104px;margin:6px 12px 0;user-select:none}
+.tl-grid{position:absolute;inset:0;border-radius:10px;overflow:hidden;
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0));
+  border:1px solid var(--line);}
+.tl-grid i{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.045)}
+.tl-base{position:absolute;left:0;right:0;bottom:22px;height:1px;background:rgba(255,255,255,.12)}
+.tl-now{position:absolute;bottom:22px;top:8px;width:1px;background:linear-gradient(180deg,transparent,rgba(83,252,24,.55));right:0}
+.tl-now::after{content:"";position:absolute;bottom:-3px;left:-2.5px;width:6px;height:6px;border-radius:99px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.spike{
+  position:absolute;bottom:22px;width:6px;translate:-50% 0;border-radius:4px 4px 2px 2px;
+  background:linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 22%, transparent));
+  box-shadow:0 0 14px -1px var(--c);
+  cursor:pointer;transform-origin:bottom center;
+  animation:spikeIn .7s var(--ease);
+}
+.spike::after{content:"";position:absolute;inset:-7px -9px;border-radius:8px}
+.spike:hover{filter:brightness(1.25)}
+.spike b{position:absolute;top:-7px;left:50%;translate:-50% 0;width:6px;height:6px;border-radius:99px;background:var(--c);box-shadow:0 0 12px var(--c)}
+@keyframes spikeIn{0%{height:0!important;opacity:0}60%{opacity:1}100%{}}
+.tl-labels{position:absolute;left:0;right:0;bottom:2px;height:18px;display:flex;justify-content:space-between;
+  font-size:10px;color:var(--dim);padding:0 2px}
+.tl-empty{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--dim);text-align:center;padding:0 20px}
+.tip{
+  position:absolute;z-index:30;min-width:212px;max-width:262px;
+  padding:11px 12px;border-radius:12px;pointer-events:none;
+  background:rgba(20,24,32,.97);border:1px solid var(--line-2);
+  box-shadow:0 24px 54px -18px rgba(0,0,0,.9);
+  opacity:0;transform:translateY(6px);transition:opacity .16s, transform .16s;
+}
+.tip.on{opacity:1;transform:none}
+.tip h4{margin:0 0 7px;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.tip .row{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;padding:2.5px 0;color:var(--txt-2)}
+.tip .row b{color:var(--txt);font-weight:600}
+.tip .why{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:11.5px;color:var(--txt-2);line-height:1.45}
+
+/* ============================================================
+   3. Community feed
+   ============================================================ */
+.feed-card{display:flex;flex-direction:column;max-height:min(72vh,720px)}
+.feed-list{overflow-y:auto;padding:8px 8px 10px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
+.ev{
+  display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:baseline;
+  flex:0 0 auto;
+  padding:8px 10px;border-radius:10px;
+  background:rgba(255,255,255,.022);
+  border:1px solid transparent;
+  animation:evIn .42s var(--ease);
+}
+.ev:hover{background:rgba(255,255,255,.045)}
+@keyframes evIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.ev .who{font-size:12.5px;font-weight:700;color:var(--c);white-space:nowrap;display:flex;align-items:center;gap:5px}
+.ev .who i{width:6px;height:6px;border-radius:99px;background:var(--c);box-shadow:0 0 8px var(--c);flex:0 0 auto}
+.ev .msg{font-size:12.5px;color:var(--txt-2);word-break:break-word;min-width:0}
+.ev .wt{font-size:10px;font-weight:700;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev.sys{
+  grid-template-columns:auto 1fr auto;
+  background:color-mix(in srgb, var(--c) 12%, rgba(255,255,255,.02));
+  border-color:color-mix(in srgb, var(--c) 26%, transparent);
+}
+.ev.sys .msg{color:var(--txt)}
+.ev.sys .msg b{color:var(--c)}
+.ev.burst .msg{font-size:16px;letter-spacing:2px}
+.ev.big{padding:10px 11px}
+.role-legend{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.role-legend span{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--dim)}
+.role-legend i{width:7px;height:7px;border-radius:99px;background:var(--c)}
+.rate{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+.rate i{width:6px;height:6px;border-radius:99px;background:var(--accent);animation:blink 1.4s infinite}
+
+/* ============================================================
+   Moment detection popup
+   ============================================================ */
+.moment-layer{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-items:center;padding:20px}
+.moment{
+  position:relative;width:min(440px,94vw);pointer-events:auto;
+  border-radius:var(--r-xl);overflow:hidden;
+  background:linear-gradient(180deg, rgba(30,36,26,.97), rgba(20,24,31,.98));
+  border:1px solid rgba(83,252,24,.5);
+  box-shadow:0 0 0 1px rgba(83,252,24,.16), 0 40px 90px -30px rgba(0,0,0,.95), 0 0 90px -20px rgba(83,252,24,.4);
+  opacity:0;transform:translateY(22px) scale(.94);
+  transition:opacity .4s var(--ease), transform .48s var(--ease);
+}
+.moment.on{opacity:1;transform:none}
+.moment::before{
+  content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from 0deg, transparent, rgba(83,252,24,.55), transparent 40%);
+  animation:sweep 2.6s linear infinite;opacity:.6;
+}
+@keyframes sweep{to{transform:rotate(1turn)}}
+.moment-inner{position:relative;background:linear-gradient(180deg, rgba(24,29,22,.98), rgba(20,24,31,.99));border-radius:inherit;margin:1px}
+.moment-hero{padding:18px 20px 14px;border-bottom:1px solid rgba(83,252,24,.18);position:relative;overflow:hidden}
+.moment-hero::after{content:"";position:absolute;left:-10%;top:-120%;width:420px;height:420px;
+  background:radial-gradient(circle, rgba(83,252,24,.3), transparent 62%);filter:blur(20px);animation:pulseGlow 2.4s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.9;transform:scale(1.12)}}
+.moment-kicker{display:inline-flex;align-items:center;gap:8px;position:relative}
+.moment-kicker .dot{animation:blink 1s infinite}
+.moment-kicker span{font-size:10.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.moment h3{position:relative;margin:9px 0 0;font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.moment .stamp-line{position:relative;margin-top:7px;font-size:12.5px;color:#BFE9AB}
+.moment-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.07)}
+.mcell{background:rgba(16,20,26,.75);padding:12px 14px}
+.mcell .k{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.mcell .v{margin-top:4px;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.mcell.wide{grid-column:1 / -1}
+.mcell .v.accent{color:var(--accent)}
+.moment-why{padding:12px 15px;font-size:12.5px;color:var(--txt-2);line-height:1.5;border-top:1px solid rgba(255,255,255,.07)}
+.moment-why b{color:var(--txt)}
+.moment-actions{display:flex;gap:9px;padding:13px 15px 15px;border-top:1px solid rgba(255,255,255,.07)}
+.btn{
+  flex:1;height:38px;border-radius:10px;font-size:12.5px;font-weight:650;
+  background:rgba(255,255,255,.05);border:1px solid var(--line-2);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  transition:background .2s var(--ease), border-color .2s var(--ease), transform .1s var(--ease);
+}
+.btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
+.btn:active{transform:translateY(1px)}
+.btn.go{background:linear-gradient(180deg,#5BFF25,#3FDD0F);color:#0A1206;border-color:transparent;
+  box-shadow:0 12px 28px -12px rgba(83,252,24,.85)}
+.btn.go:hover{filter:brightness(1.07)}
+.btn svg{width:14px;height:14px}
+.moment-bar{height:2px;background:rgba(255,255,255,.08)}
+.moment-bar i{display:block;height:100%;background:var(--accent);width:100%;transform-origin:left}
+.moment-bar i.run{animation:countdown var(--dur,9s) linear forwards}
+@keyframes countdown{to{transform:scaleX(0)}}
+
+/* explicit size: a canvas is a replaced element, so inset:0 alone leaves it at
+   its intrinsic (backing-store) size — 2× too wide on a retina screen */
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:59;pointer-events:none}
+
+/* ============================================================
+   Stamp FAB + toast
+   ============================================================ */
+.fab-zone{position:fixed;right:22px;bottom:22px;z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.stamp-fab{
+  position:relative;display:inline-flex;align-items:center;gap:10px;
+  height:50px;padding:0 20px 0 17px;border-radius:99px;
+  background:linear-gradient(180deg,#5BFF25,#39D30C);color:#0A1206;
+  font-size:14px;font-weight:750;letter-spacing:-.01em;
+  box-shadow:0 16px 40px -14px rgba(83,252,24,.85), 0 0 0 1px rgba(83,252,24,.5);
+  transition:transform .14s var(--ease), filter .2s var(--ease);
+}
+.stamp-fab:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.stamp-fab:active{transform:scale(.96)}
+.stamp-fab .star{font-size:17px}
+.stamp-fab .cnt{
+  min-width:24px;height:24px;padding:0 7px;border-radius:99px;display:grid;place-items:center;
+  background:rgba(10,18,6,.22);font-size:12px;font-weight:800;
+}
+.stamp-fab.pop{animation:fabPop .5s var(--ease)}
+@keyframes fabPop{0%{transform:scale(1)}35%{transform:scale(1.09)}100%{transform:scale(1)}}
+.float-plus{
+  position:fixed;z-index:58;pointer-events:none;font-size:15px;font-weight:800;color:var(--accent);
+  text-shadow:0 0 14px rgba(83,252,24,.8);animation:floatUp 1.15s var(--ease) forwards;
+}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,0) scale(.85)}
+  22%{opacity:1;transform:translate(-50%,-16px) scale(1.06)}
+  100%{opacity:0;transform:translate(-50%,-72px) scale(1)}}
+.toast{
+  max-width:308px;padding:11px 14px;border-radius:12px;
+  background:rgba(20,24,32,.96);border:1px solid var(--line-2);
+  box-shadow:0 24px 54px -20px rgba(0,0,0,.9);
+  font-size:12.5px;color:var(--txt-2);
+  animation:toastIn .38s var(--ease);
+}
+.toast b{color:var(--txt)}
+.toast.leave{animation:toastOut .34s var(--ease) forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+
+/* ============================================================
+   After-stream drawer
+   ============================================================ */
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(6,8,12,.72);backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .32s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;z-index:71;right:0;top:0;bottom:0;width:min(560px,100vw);
+  background:linear-gradient(180deg,#171B23,#12151C);
+  border-left:1px solid var(--line);box-shadow:-40px 0 90px -30px rgba(0,0,0,.9);
+  transform:translateX(102%);transition:transform .42s var(--ease);
+  display:flex;flex-direction:column;
+}
+.drawer.on{transform:none}
+.drawer-head{padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+.drawer-head h2{margin:8px 0 4px;font-size:22px;font-weight:800;letter-spacing:-.03em}
+.drawer-head p{margin:0;font-size:12.5px;color:var(--dim)}
+.drawer-body{overflow-y:auto;padding:16px 22px 26px;display:flex;flex-direction:column;gap:12px}
+/* scrolling flex column: without this, cards shrink and clip their own content */
+.drawer-body > *{flex:0 0 auto}
+.drawer-close{position:absolute;top:18px;right:18px;width:32px;height:32px;border-radius:9px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);display:grid;place-items:center;color:var(--txt-2)}
+.drawer-close:hover{background:rgba(255,255,255,.1);color:var(--txt)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.sum div{padding:10px 11px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.sum .k{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.sum .v{margin-top:4px;font-size:17px;font-weight:750;letter-spacing:-.02em}
+
+.cand{
+  border-radius:14px;border:1px solid var(--line);overflow:hidden;
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0));
+}
+.cand-top{display:flex;align-items:center;gap:11px;padding:12px 14px}
+.rank{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+  background:color-mix(in srgb, var(--c) 18%, transparent);color:var(--c);
+  border:1px solid color-mix(in srgb, var(--c) 38%, transparent);font-size:12px;font-weight:800}
+.cand-top .t{flex:1;min-width:0}
+.cand-top .t strong{display:block;font-size:13.5px;font-weight:650;letter-spacing:-.01em}
+.cand-top .t span{font-size:11.5px;color:var(--dim)}
+.conf-badge{font-size:11.5px;font-weight:750;padding:4px 9px;border-radius:99px;
+  background:color-mix(in srgb, var(--c) 16%, transparent);color:var(--c);
+  border:1px solid color-mix(in srgb, var(--c) 34%, transparent)}
+.cand-meta{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.cand-meta div{background:rgba(16,19,25,.6);padding:9px 13px}
+.cand-meta .k{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.cand-meta .v{margin-top:3px;font-size:13px;font-weight:650}
+.cand-foot{display:flex;gap:9px;align-items:center;padding:11px 13px;border-top:1px solid var(--line)}
+.cand-foot .why{flex:1;font-size:11.5px;color:var(--txt-2);line-height:1.45}
+.empty-note{padding:30px 18px;text-align:center;color:var(--dim);font-size:12.5px;
+  border:1px dashed var(--line-2);border-radius:14px}
+
+.kbd{display:inline-block;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.07);
+  border:1px solid var(--line-2);font-size:10.5px;font-family:"JetBrains Mono",monospace}
+/* demo affordances live in the top bar so nothing floats over the columns */
+.keys{display:flex;gap:11px;align-items:center;font-size:11px;color:var(--dim)}
+.keys > span{white-space:nowrap}
+@media (max-width:1460px){.keys{display:none}}
+
+/* ============================================================================
+   AI ENGAGEMENT COACH  (new in this iteration)
+   Passive analytics → active coaching. Self-contained styles.
+   ========================================================================== */
+:root{
+  --pri-high:#FF4D6D;
+  --pri-med:#FFC53D;
+  --pri-low:#5B8CFF;
+  --affinity:#FF5C8A;
+}
+.coach-card{padding-bottom:6px}
+/* No height cap: a capped flex column silently SHRINKS its items (flex-shrink
+   defaults to 1), and .sa clips overflow — which cut the footer off every card.
+   Cards keep their natural height; high-priority ones are ordered first. */
+.coach-list{
+  display:flex;flex-direction:column;gap:9px;padding:12px 14px 6px;min-height:64px;
+}
+.sa{
+  position:relative;border-radius:var(--r-md);overflow:hidden;
+  flex:0 0 auto;                 /* never shrink below content — see .coach-list */
+  background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+  border:1px solid var(--line);
+  border-left:3px solid var(--p);
+  animation:saIn .42s var(--ease);
+}
+@keyframes saIn{from{opacity:0;transform:translateX(14px) scale(.98)}to{opacity:1;transform:none}}
+.sa.leaving{animation:saOut .5s var(--ease) forwards}
+@keyframes saOut{to{opacity:0;transform:translateX(-12px);max-height:0;margin-top:-9px}}
+.sa.hi{box-shadow:0 0 0 1px color-mix(in srgb, var(--p) 30%, transparent)}
+.sa.hi.fresh{animation:saIn .42s var(--ease), saPulse 1.5s var(--ease) 2}
+@keyframes saPulse{
+  0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--p) 44%, transparent)}
+  50%{box-shadow:0 0 0 7px color-mix(in srgb, var(--p) 0%, transparent)}
+}
+.sa-top{display:flex;align-items:flex-start;gap:9px;padding:9px 11px 0}
+.sa-ico{
+  width:28px;height:28px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;font-size:15px;
+  background:color-mix(in srgb, var(--p) 15%, transparent);
+  border:1px solid color-mix(in srgb, var(--p) 34%, transparent);
+}
+.sa-h{flex:1;min-width:0}
+.sa-pri{
+  display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:800;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--p);
+}
+.sa-pri i{width:5px;height:5px;border-radius:99px;background:var(--p)}
+.sa-title{margin-top:2px;font-size:13.5px;font-weight:700;letter-spacing:-.015em;line-height:1.25}
+.sa-why{padding:6px 11px 0;font-size:12.2px;color:var(--txt-2);line-height:1.42}
+.sa-why b{color:var(--txt);font-weight:600}
+.sa-quote{
+  margin:7px 11px 0;padding:7px 9px;border-radius:8px;font-size:12.2px;font-style:italic;
+  background:rgba(255,255,255,.04);border-left:2px solid var(--p);color:#DCE3EE;
+}
+.sa-foot{display:flex;align-items:center;gap:6px;padding:8px 11px 9px;flex-wrap:wrap}
+.sa-badge{
+  display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:99px;
+  font-size:10px;font-weight:650;color:var(--dim);
+  background:rgba(255,255,255,.04);border:1px solid var(--line);
+  font-variant-numeric:tabular-nums;
+}
+.sa-badge.conf{color:#BFE9AB;border-color:rgba(83,252,24,.26);background:rgba(83,252,24,.08)}
+.sa-badge.clock{color:#FFD98A;border-color:rgba(255,197,61,.28);background:rgba(255,197,61,.08)}
+.sa-badge.clock.urgent{color:#FFC3CE;border-color:rgba(255,77,109,.4);background:rgba(255,77,109,.12);
+  animation:blink 1s infinite}
+.sa-cta{
+  margin-left:auto;height:28px;padding:0 13px;border-radius:8px;font-size:12px;font-weight:700;
+  background:linear-gradient(180deg,#5BFF25,#3FDD0F);color:#0A1206;
+  box-shadow:0 8px 20px -10px rgba(83,252,24,.8);
+  transition:filter .18s var(--ease), transform .1s var(--ease);
+}
+.sa-cta:hover{filter:brightness(1.08)}
+.sa-cta:active{transform:translateY(1px)}
+.sa-cta.ghost{
+  background:rgba(255,255,255,.05);border:1px solid var(--line-2);color:var(--txt-2);box-shadow:none;
+  padding:0 10px;font-weight:600;
+}
+.sa-cta.ghost:hover{background:rgba(255,255,255,.1);color:var(--txt)}
+.sa.done{border-left-color:var(--accent)}
+.sa-done-row{
+  display:flex;align-items:center;gap:8px;padding:11px 12px;font-size:12.5px;font-weight:650;color:var(--accent);
+}
+.coach-empty{padding:16px 14px;font-size:12.5px;color:var(--dim);line-height:1.55;text-align:center}
+
+/* ---- interaction loop diagram ---- */
+.loop{
+  display:flex;align-items:stretch;gap:0;padding:11px 12px 13px;margin-top:6px;
+  border-top:1px solid var(--line);overflow-x:auto;
+}
+.loop-step{
+  flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;
+  text-align:center;position:relative;padding:0 2px;
+}
+.loop-step .ring{
+  width:26px;height:26px;border-radius:99px;display:grid;place-items:center;font-size:11px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line-2);color:var(--dim);
+  transition:all .4s var(--ease);
+}
+.loop-step .lbl{font-size:8.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);line-height:1.25}
+.loop-step::after{
+  content:"";position:absolute;top:13px;right:-6px;width:12px;height:1px;background:var(--line-2);
+}
+.loop-step:last-child::after{display:none}
+.loop-step.on .ring{
+  background:color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color:var(--accent);color:var(--accent);
+  box-shadow:0 0 14px -2px rgba(83,252,24,.7);transform:scale(1.12);
+}
+.loop-step.on .lbl{color:var(--txt)}
+
+/* ---- community affinity metric ---- */
+.aff-hero{padding:14px 16px 15px}
+.aff-top{display:flex;align-items:flex-end;gap:10px}
+.aff-num{font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:.95;
+  background:linear-gradient(180deg,#FF8FB0,#FF5C8A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.aff-pct{font-size:15px;font-weight:700;color:var(--affinity);margin-bottom:4px}
+.aff-delta{
+  display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:99px;
+  font-size:11px;font-weight:750;margin-bottom:5px;
+  background:rgba(83,252,24,.12);border:1px solid rgba(83,252,24,.32);color:var(--accent);
+}
+.aff-delta.down{background:rgba(255,77,109,.12);border-color:rgba(255,77,109,.32);color:var(--pri-high)}
+.aff-track{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:11px}
+.aff-track i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#FF5C8A,#FF8FB0);transition:width .7s var(--ease)}
+.aff-say{margin-top:9px;font-size:12px;color:var(--txt-2);line-height:1.5}
+.aff-factors{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.aff-f{padding:7px 8px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.aff-f .fk{font-size:8.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aff-f .fb{height:3px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:5px;overflow:hidden}
+.aff-f .fb i{display:block;height:100%;background:var(--affinity);border-radius:99px;transition:width .6s var(--ease)}
+.aff-f.hit{border-color:rgba(83,252,24,.4);background:rgba(83,252,24,.07)}
+.aff-f.hit .fb i{background:var(--accent)}
+
+/* ---- audience sentiment + trending topics ---- */
+.sent{padding:13px 15px 14px}
+.sent-top{display:flex;align-items:center;gap:9px}
+.sent-label{font-size:16px;font-weight:750;letter-spacing:-.02em;color:var(--sc,var(--txt))}
+.sent-bar{display:flex;height:7px;border-radius:99px;overflow:hidden;margin-top:11px;background:rgba(255,255,255,.06)}
+.sent-bar i{height:100%;transition:width .6s var(--ease)}
+.sent-legend{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:var(--dim)}
+.sent-legend b{font-weight:650}
+.topics{padding:4px 15px 14px}
+.topic{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0}
+.topic .tt{font-size:12.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topic .tv{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.topic .tb{grid-column:1/-1;height:3px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:-2px}
+.topic .tb i{display:block;height:100%;border-radius:99px;background:var(--calm);transition:width .6s var(--ease)}
+.topic.surging .tb i{background:var(--warm)}
+.topic.surging .tv{color:var(--warm)}
+
+@media (max-width:640px){.aff-factors{grid-template-columns:repeat(2,1fr)}}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.08s!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<!-- ===================== TOP BAR ===================== -->
+<header class="topbar">
+  <div class="brand">
+    <div class="glyph" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/>
+      </svg>
+    </div>
+    <div class="brand-txt">
+      <strong>Hype Studio</strong>
+      <span>Let the community do the remembering.</span>
+    </div>
+  </div>
+
+  <div class="grow"></div>
+
+  <div class="keys" title="Demo shortcuts">
+    <span><span class="kbd">S</span> stamp</span>
+    <span><span class="kbd">M</span> force a moment</span>
+    <span><span class="kbd">R</span> review</span>
+  </div>
+
+  <div class="pill ghost" title="Signal source">
+    <span class="dot"></span> Listening to <b>community signals</b>
+  </div>
+  <div class="pill ghost mono" id="sessionClock" title="Session length">00:00</div>
+  <button class="pill pill-btn" id="speedBtn" title="Demo speed">Speed <b id="speedVal">1×</b></button>
+  <a class="pill pill-btn" href="viewer.html" title="What the audience sees">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+    Audience view
+  </a>
+  <button class="pill pill-btn primary" id="endBtn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    End stream &amp; review
+  </button>
+</header>
+
+<main class="stage">
+
+  <!-- =============== COLUMN 1 — FAKE LIVESTREAM =============== -->
+  <section class="col stream" aria-label="Livestream">
+    <div class="panel player">
+      <div class="screen">
+        <canvas id="sceneCanvas"></canvas>
+        <div class="scanlines"></div>
+        <div class="vignette"></div>
+
+        <div class="screen-top">
+          <span class="live-badge"><i></i>LIVE</span>
+          <span class="chip up" title="Viewers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.2"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+            <b id="viewers">8,420</b>
+          </span>
+          <span class="chip mono" title="Elapsed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="elapsed">1:12:04</span></span>
+          <div class="grow" style="flex:1"></div>
+        </div>
+
+        <div class="screen-badge">
+          <div class="hype-tag" id="hypeTag"><span class="swatch"></span><span id="hypeTagTxt">Calm · 12</span></div>
+          <div class="chip" id="phaseChip" style="opacity:.9">Normal stream</div>
+        </div>
+
+        <div class="captions">
+          <div class="cap-line" id="caption"><small>Stream captions · auto</small><span id="captionTxt">alright chat, one more run and then we call it</span></div>
+        </div>
+      </div>
+
+      <div class="player-foot">
+        <div class="avatar">NV</div>
+        <div style="min-width:0;flex:1">
+          <h1 class="stream-title" id="streamTitle">Ranked grind → final push to Diamond (day 3)</h1>
+          <div class="streamer">
+            <span>novaquake</span>
+            <span class="verified" title="Verified">✔</span>
+            <span>·</span><span>Just Chatting → FPS</span>
+            <span>·</span><span id="peakLine">peak hype 12</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="overflow:hidden">
+      <div class="signals">
+        <div class="sig">
+          <div class="k">Chat velocity</div>
+          <div class="v"><span id="chatVel">14</span><small>msg / 10s</small></div>
+          <div class="bar"><i id="chatVelBar" style="width:14%"></i></div>
+        </div>
+        <div class="sig">
+          <div class="k">Reaction density</div>
+          <div class="v"><span id="reactDens">0.9</span><small>× baseline</small></div>
+          <div class="bar"><i id="reactDensBar" style="width:18%;background:var(--warm)"></i></div>
+        </div>
+        <div class="sig">
+          <div class="k">New followers</div>
+          <div class="v"><span id="followCount">0</span><small>this session</small></div>
+          <div class="bar"><i id="followBar" style="width:4%;background:var(--sub)"></i></div>
+        </div>
+        <div class="sig">
+          <div class="k">Gifted subs</div>
+          <div class="v"><span id="giftCount">0</span><small>this session</small></div>
+          <div class="bar"><i id="giftBar" style="width:4%;background:var(--vip)"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Audience Sentiment</h2>
+        <div class="spacer"></div>
+        <span class="eyebrow" id="sentTrend">reading chat</span>
+      </div>
+      <div class="sent">
+        <div class="sent-top">
+          <span id="sentFace" style="font-size:22px" aria-hidden="true">😐</span>
+          <span class="sent-label" id="sentLabel">Neutral</span>
+          <div class="spacer" style="flex:1"></div>
+          <span class="mono" style="font-size:12px;color:var(--dim)"><span id="sentScore">50</span>/100</span>
+        </div>
+        <div class="sent-bar">
+          <i id="sentNeg" style="width:20%;background:var(--wild)"></i>
+          <i id="sentNeu" style="width:60%;background:rgba(255,255,255,.18)"></i>
+          <i id="sentPos" style="width:20%;background:var(--accent)"></i>
+        </div>
+        <div class="sent-legend">
+          <span>negative <b id="sentNegN">0</b></span>
+          <span>neutral <b id="sentNeuN">0</b></span>
+          <span>positive <b id="sentPosN">0</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Trending Topics</h2>
+        <div class="spacer"></div>
+        <span class="eyebrow">last 90s of chat</span>
+      </div>
+      <div class="topics" id="topics"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Affinity Weights</h2>
+        <div class="spacer"></div>
+        <span class="eyebrow">How consensus is counted</span>
+      </div>
+      <div class="affinity" id="affinity"></div>
+      <div class="aff-note">
+        A moment is only real when <b style="color:var(--txt)">different kinds of people agree at once</b>.
+        Weights make consensus explainable — never one loud chatter, never one hype train.
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== COLUMN 2 — HYPE STUDIO OVERLAY =============== -->
+  <section class="col studio" aria-label="Hype Studio overlay">
+    <div class="panel gauge-card" id="gaugeCard">
+      <div class="panel-head" style="padding:0 2px 14px;border-bottom:1px solid var(--line);margin-bottom:6px">
+        <h2>Hype Meter</h2>
+        <div class="spacer"></div>
+        <span class="rate"><i></i><span id="rateTxt">live</span></span>
+      </div>
+
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <g class="gauge-ticks" id="gaugeTicks"></g>
+          <circle class="gauge-track" cx="120" cy="120" r="96"/>
+          <circle class="gauge-fill" id="gaugeFill" cx="120" cy="120" r="96"
+                  stroke-dasharray="603.2" stroke-dashoffset="603.2"/>
+        </svg>
+        <div class="pulse-ring" id="pulseRing"></div>
+        <div class="gauge-center">
+          <div class="gauge-num" id="hypeNum">12</div>
+          <div class="gauge-state" id="hypeState">Calm</div>
+          <div class="gauge-sub">community hype</div>
+        </div>
+      </div>
+
+      <canvas class="spark" id="sparkCanvas" aria-label="Hype history"></canvas>
+
+      <div class="mini-grid">
+        <div class="mini">
+          <div class="k">Momentum</div>
+          <div class="v"><span class="mom-arrow mom-stable" id="momArrow">→</span><span id="momTxt" style="font-size:13.5px">Stable</span></div>
+        </div>
+        <div class="mini">
+          <div class="k">Community confidence</div>
+          <div class="v"><span id="confNum">41</span><small style="font-size:12px;color:var(--dim)">%</small></div>
+          <div class="conf-bar"><i id="confBar" style="width:41%"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== NEW: Community Affinity — the metric the coach optimises for ===== -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>❤️ Community Affinity</h2>
+        <div class="spacer"></div>
+        <span class="eyebrow">the real goal, not hype</span>
+      </div>
+      <div class="aff-hero">
+        <div class="aff-top">
+          <span class="aff-num" id="affNum">71</span><span class="aff-pct">%</span>
+          <div class="spacer" style="flex:1"></div>
+          <span class="aff-delta" id="affDelta"><span aria-hidden="true">↑</span> +0%</span>
+        </div>
+        <div class="aff-track"><i id="affBar" style="width:71%"></i></div>
+        <div class="aff-say" id="affSay">Tracking how connected your audience feels to you.</div>
+        <div class="aff-factors" id="affFactors"></div>
+      </div>
+    </div>
+
+    <div class="panel companion">
+      <div class="ai-orb" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/>
+          <circle cx="12" cy="12" r="3.6"/>
+        </svg>
+      </div>
+      <div class="ai-body">
+        <div class="eyebrow">AI Companion <span style="color:var(--accent)">•</span> <span id="aiConf" style="letter-spacing:.02em;text-transform:none;font-weight:600">reading chat</span></div>
+        <div class="ai-msg" id="aiMsg">Chat activity is accelerating.</div>
+        <div class="ai-meta" id="aiMeta">Based on the last 30s of community signal.</div>
+      </div>
+    </div>
+
+    <!-- ===== NEW: AI Engagement Coach — the dashboard's active-coaching layer ===== -->
+    <div class="panel coach-card" id="coachPanel">
+      <div class="panel-head">
+        <h2>🔥 Suggested Actions</h2>
+        <div class="spacer"></div>
+        <span class="eyebrow">AI Engagement Coach</span>
+      </div>
+      <div class="coach-list" id="coachList" aria-live="polite" aria-label="Suggested actions"></div>
+      <div class="loop" id="loopDiagram" aria-label="Engagement feedback loop">
+        <div class="loop-step" data-step="0"><span class="ring">💬</span><span class="lbl">Audience<br>chat</span></div>
+        <div class="loop-step" data-step="1"><span class="ring">🧠</span><span class="lbl">AI<br>understands</span></div>
+        <div class="loop-step" data-step="2"><span class="ring">💡</span><span class="lbl">AI<br>recommends</span></div>
+        <div class="loop-step" data-step="3"><span class="ring">🎙️</span><span class="lbl">Streamer<br>acts</span></div>
+        <div class="loop-step" data-step="4"><span class="ring">🎉</span><span class="lbl">Audience<br>reacts</span></div>
+        <div class="loop-step" data-step="5"><span class="ring">❤️</span><span class="lbl">Affinity<br>rises</span></div>
+      </div>
+    </div>
+
+    <div class="panel timeline-card">
+      <div class="panel-head">
+        <h2>Memory Timeline</h2>
+        <div class="spacer"></div>
+        <span class="eyebrow"><span id="momentCount">0</span> <span id="momentWord">moments</span> remembered</span>
+      </div>
+      <div class="tl" id="tl">
+        <div class="tl-grid" id="tlGrid"></div>
+        <div class="tl-base"></div>
+        <div class="tl-now"></div>
+        <div class="tl-empty" id="tlEmpty">No moments yet — the timeline fills itself as the community reacts.</div>
+        <div class="tl-labels"><span id="tlStart">0:00</span><span id="tlEnd">now</span></div>
+      </div>
+      <div class="aff-note" style="margin-top:10px">
+        Hover a spike to inspect what the community agreed on. Every spike is a clip candidate.
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== COLUMN 3 — COMMUNITY FEED =============== -->
+  <section class="col feed" aria-label="Community feed">
+    <div class="panel feed-card">
+      <div class="panel-head">
+        <h2>Community Feed</h2>
+        <div class="spacer"></div>
+        <span class="rate"><i></i><span id="feedRate">1.4 ev/s</span></span>
+      </div>
+      <div class="feed-list" id="feed"></div>
+      <div class="role-legend">
+        <span style="--c:var(--mod)"><i></i>Moderator</span>
+        <span style="--c:var(--vip)"><i></i>VIP</span>
+        <span style="--c:var(--sub)"><i></i>Subscriber</span>
+        <span style="--c:var(--regular)"><i></i>Regular</span>
+        <span style="--c:var(--new)"><i></i>New viewer</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== MOMENT POPUP ===================== -->
+<div class="moment-layer" id="momentLayer" aria-live="polite">
+  <div class="moment" id="moment" role="dialog" aria-label="Community moment detected">
+    <div class="moment-inner">
+      <div class="moment-hero">
+        <div class="moment-kicker"><span class="dot"></span><span>Community Moment Detected</span></div>
+        <h3 id="mTitle">The whole chat reacted at once</h3>
+        <div class="stamp-line" id="mStampLine">42 viewers stamped this moment.</div>
+      </div>
+      <div class="moment-grid">
+        <div class="mcell"><div class="k">Confidence</div><div class="v accent" id="mConf">93%</div></div>
+        <div class="mcell"><div class="k">Reaction window</div><div class="v" id="mWindow">8.4s</div></div>
+        <div class="mcell"><div class="k">Unique viewers</div><div class="v" id="mUnique">812</div></div>
+        <div class="mcell"><div class="k">Regular viewers</div><div class="v" id="mRegular">369</div></div>
+        <div class="mcell wide"><div class="k">Suggested clip timestamp</div><div class="v mono" id="mClip">1:12:04 → 1:12:36</div></div>
+      </div>
+      <div class="moment-why" id="mWhy">
+        <b>Why:</b> moderators, subs and regulars reacted inside the same 8s window.
+      </div>
+      <div class="moment-actions">
+        <button class="btn go" id="mStamp"><span>⭐</span> Stamp this moment</button>
+        <button class="btn" id="mDismiss">Keep watching</button>
+      </div>
+      <div class="moment-bar"><i id="mBar"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== STAMP FAB ===================== -->
+<div class="fab-zone">
+  <div id="toasts" style="display:flex;flex-direction:column;gap:8px;align-items:flex-end"></div>
+  <button class="stamp-fab" id="fab">
+    <span class="star">⭐</span> Stamp This Moment
+    <span class="cnt" id="fabCnt">0</span>
+  </button>
+</div>
+
+<!-- ===================== AFTER-STREAM DRAWER ===================== -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="After stream summary">
+  <div class="drawer-head">
+    <button class="drawer-close" id="drawerClose" aria-label="Close">✕</button>
+    <span class="eyebrow">After stream</span>
+    <h2>Today's best moments</h2>
+    <p id="drawerSub">Ranked by community consensus — ready to clip.</p>
+    <div class="sum">
+      <div><div class="k">Moments</div><div class="v" id="sumMoments">0</div></div>
+      <div><div class="k">Peak hype</div><div class="v" id="sumPeak">0</div></div>
+      <div><div class="k">Stamps</div><div class="v" id="sumStamps">0</div></div>
+    </div>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<script>
+"use strict";
+/* ============================================================================
+   HYPE STUDIO — simulation engine
+   No backend. Everything below is a deterministic-ish simulation driven by
+   timers: community events produce weighted "pressure", pressure drives a raw
+   hype value, and a moving average smooths it into the gauge you see.
+   ========================================================================== */
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+/* ---------- tiers ---------- */
+const TIERS = [
+  { name: 'Calm',      min: 0,  color: '#5B8CFF' },
+  { name: 'Warm',      min: 35, color: '#FFC53D' },
+  { name: 'Hot',       min: 58, color: '#FF8A3D' },
+  { name: 'Wild',      min: 76, color: '#FF4D6D' },
+  { name: 'Legendary', min: 90, color: '#53FC18' }
+];
+const tierOf = (h) => TIERS.reduce((acc, t) => (h >= t.min ? t : acc), TIERS[0]);
+
+/* A detected moment is graded on how strongly the community agreed, not on the
+   instantaneous gauge value — otherwise every moment lands in the same band. */
+const MOMENT_TIERS = [
+  { name: 'Hot',       min: 0,  color: '#FF8A3D' },
+  { name: 'Wild',      min: 84, color: '#FF4D6D' },
+  { name: 'Legendary', min: 93, color: '#53FC18' }
+];
+const momentTierOf = (conf) => MOMENT_TIERS.reduce((acc, t) => (conf >= t.min ? t : acc), MOMENT_TIERS[0]);
+
+/* ---------- community affinity model ---------- */
+const ROLES = [
+  { key: 'mod',     label: 'Moderator',  weight: 5, color: 'var(--mod)',     share: .05 },
+  { key: 'vip',     label: 'VIP',        weight: 4, color: 'var(--vip)',     share: .08 },
+  { key: 'sub',     label: 'Subscriber', weight: 3, color: 'var(--sub)',     share: .23 },
+  { key: 'regular', label: 'Regular',    weight: 2, color: 'var(--regular)', share: .53 },
+  { key: 'new',     label: 'New Viewer', weight: 1, color: 'var(--new)',     share: .11 }
+];
+const roleByKey = Object.fromEntries(ROLES.map(r => [r.key, r]));
+
+/* ---------- demo script: the loop from the PRD ---------- */
+const PHASES = [
+  { id: 'calm',     label: 'Normal stream',        dur: [10, 14], target: [8, 22],  rate: [1.0, 1.8] },
+  { id: 'active',   label: 'Chat becomes active',  dur: [7, 10],  target: [34, 52], rate: [2.6, 4.0] },
+  { id: 'reacting', label: 'Community reacts',     dur: [6, 9],   target: [58, 74], rate: [4.5, 6.5] },
+  { id: 'surge',    label: 'Hype rising fast',     dur: [6, 9],   target: [86, 97], rate: [7.0, 9.5] },
+  { id: 'peak',     label: 'Community moment',     dur: [5, 7],   target: [92, 99], rate: [8.0, 11] },
+  { id: 'cool',     label: 'Cooling down',         dur: [10, 14], target: [12, 30], rate: [1.4, 2.6] }
+];
+
+/* ---------- fake content ---------- */
+const CHAT_CALM = ['gg', 'nice', 'hey chat', 'what rank are we', 'ez', 'first time here', 'the aim tho',
+  'someone clip that later', 'lets goo', 'day 3 grind', 'W stream', 'hi novaquake', 'quiet chat today',
+  'that crosshair placement 👀', 'mic sounds great', 'how long you been live'];
+const CHAT_HOT = ['NO WAY', 'WHAT', 'CLIP IT', 'CLIP IT NOW', 'HE DID NOT', 'ACTUAL INSANITY', 'OMEGALUL',
+  'THAT WAS FILTHY', 'chat exploded', 'I AM SCREAMING', 'PUT THAT ON THE TIMELINE', 'HOW', 'ONE TAP',
+  'SHEEEESH', 'THE CLUTCH', 'CHAT WE WERE THERE', 'GOATED', 'FRAME BY FRAME PLEASE'];
+const EMOTES = ['🔥🔥🔥', 'KEKW KEKW KEKW', 'PogU PogU PogU', '💀💀💀', 'HYPERS HYPERS', 'LETSGO LETSGO', '🎉🎉🎉'];
+/* questions and friction give the coach something real to react to */
+const CHAT_ASK = ['what sens do you use?', 'what rank are we?', 'how long you been live?',
+  'whats the crosshair code?', 'why not push mid?', 'can you explain that play?',
+  'what happened there?', 'are you going for Diamond tonight?', 'what agent next?'];
+const CHAT_NEG = ['audio is a bit low', 'mic peaking?', 'lag spike?', 'rip', 'unlucky',
+  'that was rough', 'stream froze for me', 'why did you go there', 'ff at this point', 'oof'];
+const CHAT_DEBATE = ['you should rush', 'no play it slow', 'rotate B instead', 'hold the angle',
+  'save for next round', 'buy now', 'go aggressive', 'default is better'];
+const NAMES = ['pixelwitch', 'gg_marlon', 'tofu_dev', 'zaraaa', 'm0nkeyking', 'lucid_ash', 'britt.exe',
+  'kaelthevoid', 'noodlebandit', 'sombra_v', 'plumjuice', 'rusty_pipes', 'yumi__', 'darq', 'oatmilkboss',
+  'vantablack', 'jinxed', 'senna_x', 'bitcrush', 'holloway', 'kimchiii', 'grimlock', 'fernvale', 'tapedeck'];
+const CAPTIONS = [
+  'alright chat, one more run and then we call it',
+  'okay okay okay this is the round, I can feel it',
+  "if I hit this flick I'm ending the stream on the spot",
+  'chat you have to be honest with me, was that lucky?',
+  'holding the angle... holding... holding...',
+  'someone in chat said play it slow, so we play it slow',
+  'that is genuinely the best round we have had all week',
+  "I'm not even going to explain what just happened, just watch it back",
+  'shoutout to the new followers, welcome in',
+  'we are three points off Diamond right now',
+  'no way. no way. NO WAY.',
+  'clip that, clip that, clip that'
+];
+const TITLES_WHY = {
+  chat: 'Chat velocity spiked {x}× over baseline while message length collapsed — the classic "everyone typing at once" pattern.',
+  emote: 'A synchronised emote burst hit from {n} distinct viewers inside the reaction window.',
+  gift: '{n} gifted subs landed in a {s}s burst — the community paid to mark this.',
+  raid: 'A raid landed and the incoming viewers reacted in sync with existing regulars.',
+  follow: 'A follower surge overlapped with the chat spike — new viewers stayed and reacted.'
+};
+const MOMENT_TITLES = [
+  'The whole chat reacted at once',
+  'Community consensus: that was the moment',
+  'Chat agreed before you did',
+  'Everyone hit caps lock simultaneously',
+  'Regulars and mods reacted together',
+  'The room turned at the same second'
+];
+const AI_LINES = [
+  'Chat activity is accelerating.',
+  'Community consensus detected.',
+  'Ask chat a question.',
+  'Perfect time for a giveaway.',
+  "You're entering a peak moment."
+];
+
+/* ============================================================================
+   State
+   ========================================================================== */
+const S = {
+  startWall: Date.now(),
+  elapsedBase: 4324,          // stream already running 1:12:04 when we tune in
+  t: 0,                        // sim seconds since page load (scaled by speed)
+  speed: 1,
+  viewers: 8420,
+  hypeRaw: 12,
+  hype: 12,
+  buf: [],                     // moving-average buffer
+  pressure: 0,
+  confidence: 41,
+  momentum: 0,
+  peak: 12,
+  phaseIdx: 0,
+  phaseEnds: 0,
+  cycleStrength: 1,            // per-loop intensity, set at the start of each cycle
+  moments: [],
+  myStamps: 0,
+  viewerStamps: 0,
+  stampsTotal: 0,
+  lastMomentAt: -999,
+  aboveSince: Infinity,        // when hype first crossed the detection threshold
+  recent: [],                  // recent events for reason/consensus analysis
+  counts: { follow: 0, gift: 0, raid: 0, chat: 0, emote: 0 },
+  roleCounts: { mod: 0, vip: 0, sub: 0, regular: 0, new: 0 },
+  hist: [],                    // sparkline history
+  hypeWin: [],                 // last 10s of hype, for reaction-window peaks
+  eventsInLastSec: [],
+  aiIdx: 0,
+  captionIdx: 0,
+  ended: false,
+
+  /* ---- signals added for the AI Engagement Coach ---- */
+  sent: { pos: 0, neu: 0, neg: 0, score: 50, prev: 50 },   // audience sentiment
+  msgLog: [],                  // {t, kind, text, name} recent chat for topics/questions
+  topics: {},                  // label -> weighted count
+  chatters: {},                // name -> message count (for "highlight a viewer")
+  openQuestions: [],           // {t, text, name} not yet answered
+  unthanked: 0,                // new followers since the streamer last thanked chat
+  affinity: 71,
+  affinityTarget: 71,
+  affinityHist: [],            // {t, v} for the delta badge
+  affFactors: { responding: 42, thanking: 38, highlighting: 30, questions: 35, conversation: 55, resonance: 48 },
+  lastActAt: -999,             // last time the streamer acted on a suggestion
+  actsTaken: 0
+};
+
+/* Sentiment + topic classification. Deliberately keyword-based and inspectable —
+   the coach must be able to explain *why* it recommends something. */
+const POS_HINTS = ['gg','nice','w ','w w','lets','goo','insane','clip','love','goated','pog','sheesh',
+  'best','clutch','filthy','movie','🔥','🎉','💚','hypers','letsgo','one tap','screaming','we were there'];
+const NEG_HINTS = ['lag','peak','low','rip','unlucky','rough','froze','ff','oof','why did','💀','boring'];
+const TOPIC_MAP = [
+  { label: 'the clutch play',   keys: ['clutch','one tap','filthy','insane','movie','no way','how'] },
+  { label: 'crosshair & sens',  keys: ['crosshair','sens','aim'] },
+  { label: 'push to Diamond',   keys: ['rank','diamond','grind','push'] },
+  { label: 'strategy debate',   keys: ['rush','slow','rotate','angle','save','buy','aggressive','default','instead','should'] },
+  { label: 'clip requests',     keys: ['clip','timeline','frame by frame','rewind'] },
+  { label: 'audio setup',       keys: ['audio','mic','sound','hear'] }
+];
+
+function classify(text) {
+  const t = ' ' + text.toLowerCase() + ' ';
+  const isQuestion = /\?/.test(text) || /^(what|how|why|when|where|who|can you|do you|are you)\b/i.test(text.trim());
+  let pos = 0, neg = 0;
+  POS_HINTS.forEach(h => { if (t.includes(h)) pos++; });
+  NEG_HINTS.forEach(h => { if (t.includes(h)) neg++; });
+  const upper = text.replace(/[^A-Z]/g, '').length / Math.max(1, text.replace(/\s/g, '').length);
+  if (upper > .6 && text.length > 3) pos++;      // ALL CAPS reads as excitement here
+  const kind = neg > pos ? 'neg' : pos > 0 ? 'pos' : 'neu';
+  const topics = TOPIC_MAP.filter(tp => tp.keys.some(k => t.includes(k))).map(tp => tp.label);
+  return { kind, isQuestion, topics };
+}
+
+const fmtTime = (s) => {
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
+           : `${m}:${String(ss).padStart(2, '0')}`;
+};
+const streamClock = () => S.elapsedBase + S.t;
+const fmtNum = (n) => Math.round(n).toLocaleString('en-US');
+
+/* ============================================================================
+   Affinity panel (static weights, live counts)
+   ========================================================================== */
+const affEl = $('affinity');
+ROLES.forEach(r => {
+  const row = document.createElement('div');
+  row.className = 'aff-row';
+  row.style.setProperty('--c', r.color);
+  row.innerHTML = `<span class="swatch"></span>
+    <span class="nm">${r.label}</span>
+    <span class="w">+${r.weight}</span>
+    <span class="cnt" data-cnt="${r.key}">0 signals</span>
+    <span class="aff-track"><i data-bar="${r.key}" style="width:2%"></i></span>`;
+  affEl.appendChild(row);
+});
+
+/* ============================================================================
+   Gauge ticks
+   ========================================================================== */
+(function ticks() {
+  const g = $('gaugeTicks');
+  for (let i = 0; i <= 40; i++) {
+    const a = (i / 40) * Math.PI * 2;
+    const r1 = 112, r2 = i % 5 === 0 ? 104 : 108;
+    const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    l.setAttribute('x1', 120 + Math.cos(a) * r1); l.setAttribute('y1', 120 + Math.sin(a) * r1);
+    l.setAttribute('x2', 120 + Math.cos(a) * r2); l.setAttribute('y2', 120 + Math.sin(a) * r2);
+    l.setAttribute('opacity', i % 5 === 0 ? .5 : .22);
+    g.appendChild(l);
+  }
+})();
+
+/* ============================================================================
+   Fake stream scene (canvas) — abstract "gameplay" so the player feels alive
+   ========================================================================== */
+const scene = (() => {
+  const c = $('sceneCanvas'), ctx = c.getContext('2d');
+  let w = 0, h = 0, dpr = 1, blobs = [], streaks = [];
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = c.clientWidth; h = c.clientHeight;
+    c.width = Math.max(1, w * dpr); c.height = Math.max(1, h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function init() {
+    blobs = Array.from({ length: 5 }, () => ({
+      x: rand(0, 1), y: rand(0, 1), r: rand(.18, .5), vx: rand(-.02, .02), vy: rand(-.015, .015),
+      hue: pick([104, 150, 196, 268, 22])
+    }));
+    streaks = Array.from({ length: 26 }, () => ({ x: rand(0, 1), y: rand(0, 1), len: rand(.03, .14), sp: rand(.05, .3) }));
+  }
+  function frame(dt, energy) {
+    if (!w) return;
+    ctx.clearRect(0, 0, w, h);
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#0B1017'); g.addColorStop(1, '#121722');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    blobs.forEach(b => {
+      b.x += b.vx * dt * (.4 + energy); b.y += b.vy * dt * (.4 + energy);
+      if (b.x < -.3 || b.x > 1.3) b.vx *= -1;
+      if (b.y < -.3 || b.y > 1.3) b.vy *= -1;
+      const rr = b.r * Math.min(w, h) * (1 + energy * .35);
+      const rg = ctx.createRadialGradient(b.x * w, b.y * h, 0, b.x * w, b.y * h, rr);
+      rg.addColorStop(0, `hsla(${b.hue},80%,55%,${.10 + energy * .16})`);
+      rg.addColorStop(1, 'hsla(0,0%,0%,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(b.x * w, b.y * h, rr, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.strokeStyle = `rgba(255,255,255,${.05 + energy * .1})`;
+    ctx.lineWidth = 1;
+    streaks.forEach(s => {
+      s.x += s.sp * dt * (.2 + energy * 1.6) * .1;
+      if (s.x > 1.1) { s.x = -.1; s.y = rand(0, 1); }
+      ctx.beginPath();
+      ctx.moveTo(s.x * w, s.y * h);
+      ctx.lineTo((s.x + s.len * (1 + energy)) * w, s.y * h);
+      ctx.stroke();
+    });
+
+    // horizon grid — reads as "a game is happening"
+    ctx.strokeStyle = `rgba(83,252,24,${.05 + energy * .09})`;
+    for (let i = 0; i <= 10; i++) {
+      const y = h * .55 + (i * i) * h * .006;
+      if (y > h) break;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    for (let i = -6; i <= 6; i++) {
+      ctx.beginPath(); ctx.moveTo(w / 2 + i * w * .09, h * .55);
+      ctx.lineTo(w / 2 + i * w * .5, h); ctx.stroke();
+    }
+  }
+  resize(); init();
+  window.addEventListener('resize', resize);
+  return { frame };
+})();
+
+/* ============================================================================
+   Sparkline
+   ========================================================================== */
+const spark = (() => {
+  const c = $('sparkCanvas'), ctx = c.getContext('2d');
+  let w = 0, h = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = c.clientWidth; h = c.clientHeight || 56;
+    c.width = Math.max(1, w * dpr); c.height = Math.max(1, h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function draw(hist, color) {
+    if (!w) resize();
+    ctx.clearRect(0, 0, w, h);
+    if (hist.length < 2) return;
+    const n = hist.length, pad = 4;
+    const X = i => (i / (n - 1)) * w;
+    const Y = v => h - pad - (v / 100) * (h - pad * 2);
+
+    ctx.beginPath(); ctx.moveTo(X(0), Y(hist[0]));
+    for (let i = 1; i < n; i++) ctx.lineTo(X(i), Y(hist[i]));
+    const line = ctx.getLineDash();
+    ctx.lineTo(X(n - 1), h); ctx.lineTo(X(0), h); ctx.closePath();
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, color + '55'); g.addColorStop(1, color + '00');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.setLineDash(line);
+
+    ctx.beginPath(); ctx.moveTo(X(0), Y(hist[0]));
+    for (let i = 1; i < n; i++) ctx.lineTo(X(i), Y(hist[i]));
+    ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
+
+    // 85 threshold line
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = 'rgba(255,255,255,.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, Y(85)); ctx.lineTo(w, Y(85)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(X(n - 1), Y(hist[n - 1]), 2.8, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+  }
+  resize(); window.addEventListener('resize', resize);
+  return { draw };
+})();
+
+/* ============================================================================
+   Confetti
+   ========================================================================== */
+const confetti = (() => {
+  const c = $('confetti'), ctx = c.getContext('2d');
+  let parts = [], raf = null, dpr = 1, W = 0, H = 0;
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    // measure the element, not the window — they differ by the scrollbar width
+    W = c.clientWidth; H = c.clientHeight;
+    c.width = Math.max(1, W * dpr); c.height = Math.max(1, H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); window.addEventListener('resize', resize);
+  const COLORS = ['#53FC18', '#4CC9F0', '#FFC53D', '#FF4D6D', '#C77DFF', '#FFFFFF'];
+  function burst(x, y, n = 140) {
+    if (REDUCED) return;
+    for (let i = 0; i < n; i++) {
+      const a = rand(-Math.PI, 0) + rand(-.3, .3);
+      const sp = rand(3, 13);
+      parts.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - rand(1, 5),
+        g: rand(.14, .3), w: rand(3, 8), h: rand(6, 14), rot: rand(0, 6.3), vr: rand(-.3, .3),
+        col: pick(COLORS), life: rand(90, 190), age: 0, sway: rand(.01, .05)
+      });
+    }
+    if (!raf) loop();
+  }
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    ctx.clearRect(0, 0, W, H);
+    parts = parts.filter(p => p.age < p.life && p.y < H + 40);
+    if (!parts.length) { cancelAnimationFrame(raf); raf = null; return; }
+    parts.forEach(p => {
+      p.age++;
+      p.vy += p.g; p.vx += Math.sin(p.age * p.sway) * .08;
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = clamp(1 - p.age / p.life, 0, 1);
+      ctx.fillStyle = p.col;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+  }
+  return { burst };
+})();
+
+/* ============================================================================
+   Community feed rendering
+   ========================================================================== */
+const feedEl = $('feed');
+const MAX_FEED = 26;
+
+function pushFeed(node) {
+  feedEl.appendChild(node);
+  while (feedEl.children.length > MAX_FEED) feedEl.removeChild(feedEl.firstChild);
+  feedEl.scrollTop = feedEl.scrollHeight;
+}
+
+function rollRole() {
+  let r = Math.random(), acc = 0;
+  for (const role of ROLES) { acc += role.share; if (r <= acc) return role; }
+  return ROLES[3];
+}
+
+function emitEvent(type, roleOverride) {
+  const role = roleOverride || rollRole();
+  const hot = S.hype > 62;
+  const ev = { type, role: role.key, weight: role.weight, t: S.t };
+  S.recent.push(ev);
+  S.counts[type] = (S.counts[type] || 0) + 1;
+  S.roleCounts[role.key]++;
+  S.eventsInLastSec.push(S.t);
+
+  const node = document.createElement('div');
+  node.style.setProperty('--c', role.color);
+
+  if (type === 'chat') {
+    // mix in questions, friction and strategy talk so the coach has real signal
+    const r = Math.random();
+    let msg;
+    if (hot) msg = r < .82 ? pick(CHAT_HOT) : r < .92 ? pick(CHAT_DEBATE) : pick(CHAT_ASK);
+    else     msg = r < .48 ? pick(CHAT_CALM) : r < .68 ? pick(CHAT_ASK)
+                 : r < .86 ? pick(CHAT_DEBATE) : pick(CHAT_NEG);
+    const name = pick(NAMES);
+    node.className = 'ev';
+    node.innerHTML = `<span class="who"><i></i>${name}</span><span class="msg">${msg}</span><span class="wt">+${role.weight}</span>`;
+    ingestChat(msg, name, role);
+  } else if (type === 'emote') {
+    const msg = pick(EMOTES);
+    node.className = 'ev burst';
+    node.innerHTML = `<span class="who"><i></i>${pick(NAMES)}</span><span class="msg">${msg}</span><span class="wt">+${role.weight}</span>`;
+    ingestChat(msg, pick(NAMES), role);
+  } else if (type === 'follow') {
+    node.className = 'ev sys';
+    node.style.setProperty('--c', 'var(--new)');
+    node.innerHTML = `<span class="who"><i></i>follow</span><span class="msg"><b>${pick(NAMES)}</b> followed the channel</span><span class="wt">+1</span>`;
+    ev.weight = 1;
+    S.unthanked++;
+  } else if (type === 'gift') {
+    const n = randInt(1, 20);
+    node.className = 'ev sys big';
+    node.style.setProperty('--c', 'var(--vip)');
+    node.innerHTML = `<span class="who"><i></i>gift</span><span class="msg"><b>${pick(NAMES)}</b> gifted <b>${n}</b> subs to the community</span><span class="wt">+${n > 8 ? 12 : 8}</span>`;
+    ev.weight = n > 8 ? 12 : 8;
+    ev.giftCount = n;
+    S.viewers += randInt(4, 18);
+  } else if (type === 'raid') {
+    const n = randInt(180, 1400);
+    node.className = 'ev sys big';
+    node.style.setProperty('--c', 'var(--mod)');
+    node.innerHTML = `<span class="who"><i></i>raid</span><span class="msg"><b>${pick(NAMES)}</b> raided with <b>${fmtNum(n)}</b> viewers</span><span class="wt">+18</span>`;
+    ev.weight = 18;
+    ev.raidSize = n;
+    S.viewers += Math.round(n * rand(.5, .85));
+    flashViewers();
+  }
+  pushFeed(node);
+  return ev;
+}
+
+/* Every chat line feeds sentiment, topics, chatter tallies and open questions. */
+function ingestChat(text, name, role) {
+  const c = classify(text);
+  S.sent[c.kind]++;
+  S.msgLog.push({ t: S.t, kind: c.kind, text, name, role: role.key, q: c.isQuestion });
+  while (S.msgLog.length > 400) S.msgLog.shift();
+  c.topics.forEach(l => { S.topics[l] = (S.topics[l] || 0) + 1; });
+  S.chatters[name] = (S.chatters[name] || 0) + 1;
+  if (c.isQuestion) {
+    S.openQuestions.push({ t: S.t, text, name });
+    if (S.openQuestions.length > 24) S.openQuestions.shift();
+  }
+}
+
+function flashViewers() {
+  const el = $('viewers');
+  el.classList.remove('viewer-flash');
+  void el.offsetWidth;
+  el.classList.add('viewer-flash');
+}
+
+/* ============================================================================
+   Timeline
+   ========================================================================== */
+const tlEl = $('tl'), tipEl = (() => {
+  const t = document.createElement('div');
+  t.className = 'tip'; document.body.appendChild(t); return t;
+})();
+
+(function tlGridLines() {
+  const g = $('tlGrid');
+  for (let i = 1; i < 8; i++) {
+    const i2 = document.createElement('i');
+    i2.style.left = (i / 8 * 100) + '%';
+    g.appendChild(i2);
+  }
+})();
+
+function timelineSpan() {
+  // sliding window: always at least 3 min of context, grows with the session
+  return Math.max(180, S.t + 30);
+}
+
+function renderTimeline() {
+  const span = timelineSpan();
+  const t0 = Math.max(0, S.t - span + 30);
+  tlEl.querySelectorAll('.spike').forEach(n => n.remove());
+  $('tlEmpty').style.display = S.moments.length ? 'none' : 'grid';
+  $('tlStart').textContent = fmtTime(S.elapsedBase + t0);
+  $('tlEnd').textContent = 'now';
+
+  S.moments.forEach(m => {
+    if (m.t < t0) return;
+    const el = document.createElement('div');
+    el.className = 'spike';
+    el.style.setProperty('--c', m.color);
+    el.style.left = clamp(((m.t - t0) / span) * 100, 1, 99) + '%';
+    el.style.height = (18 + (m.confidence / 100) * 62) + 'px';
+    el.innerHTML = '<b></b>';
+    el.addEventListener('mouseenter', () => showTip(el, m));
+    el.addEventListener('mouseleave', hideTip);
+    el.addEventListener('click', () => openDrawer());
+    tlEl.appendChild(el);
+  });
+  $('momentCount').textContent = S.moments.length;
+  $('momentWord').textContent = S.moments.length === 1 ? 'moment' : 'moments';
+}
+
+function showTip(anchor, m) {
+  tipEl.innerHTML = `
+    <h4><span style="width:8px;height:8px;border-radius:99px;background:${m.color};box-shadow:0 0 10px ${m.color};display:inline-block"></span>${m.tier} moment</h4>
+    <div class="row"><span>Time</span><b class="mono">${fmtTime(m.streamAt)}</b></div>
+    <div class="row"><span>Confidence</span><b style="color:${m.color}">${m.confidence}%</b></div>
+    <div class="row"><span>Unique viewers</span><b>${fmtNum(m.unique)}</b></div>
+    <div class="row"><span>Suggested clip</span><b class="mono">${fmtTime(m.clipStart)} → ${fmtTime(m.clipEnd)}</b></div>
+    <div class="why"><b style="color:var(--txt)">Reason:</b> ${m.reason}</div>`;
+  const r = anchor.getBoundingClientRect();
+  tipEl.style.left = '0px'; tipEl.style.top = '0px';
+  tipEl.classList.add('on');
+  const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+  let left = r.left + r.width / 2 - tw / 2;
+  left = clamp(left, 10, innerWidth - tw - 10);
+  let top = r.top - th - 12;
+  if (top < 10) top = r.bottom + 12;
+  tipEl.style.left = left + 'px';
+  tipEl.style.top = top + 'px';
+}
+function hideTip() { tipEl.classList.remove('on'); }
+window.addEventListener('scroll', hideTip, { passive: true });
+
+/* ============================================================================
+   Moment detection
+   ========================================================================== */
+const momentEl = $('moment'), momentBar = $('mBar');
+let momentTimer = null, activeMoment = null;
+
+/* Chat always wins on raw volume, so each signal type is scored against how
+   common it normally is — a raid or a gift burst is a louder statement than
+   the same weight of chat. */
+const SIGNAL_SALIENCE = { chat: 1, emote: 1.9, follow: 12, gift: 1.7, raid: 3.2 };
+
+function dominantSignal() {
+  const win = S.recent.filter(e => e.t > S.t - 16);
+  const tally = {};
+  win.forEach(e => tally[e.type] = (tally[e.type] || 0) + e.weight);
+  let best = 'chat', bestV = -1;
+  for (const k in tally) {
+    const score = tally[k] * (SIGNAL_SALIENCE[k] || 1);
+    if (score > bestV) { bestV = score; best = k; }
+  }
+  return { best, win };
+}
+
+function consensusScore(win) {
+  // consensus = how many *different* role classes contributed, weighted
+  const roles = new Set(win.map(e => e.role));
+  const weighted = win.reduce((a, e) => a + e.weight, 0);
+  const diversity = roles.size / ROLES.length;
+  return clamp(diversity * 62 + Math.min(38, weighted / 14), 0, 100);
+}
+
+function detectMoment(forced) {
+  if (S.ended) return;
+  if (forced) {
+    if (S.t - S.lastMomentAt < 4) return;
+  } else {
+    if (S.hype < 85 || S.t - S.lastMomentAt < 26) return;
+    // Don't fire on the crossing — wait for the crest, so the moment is graded
+    // on what the community actually did, not on the first sample over the line.
+    const heldFor = S.t - S.aboveSince;
+    const crested = S.momentum <= .35;
+    if (heldFor < 2 || (!crested && heldFor < 5.5)) return;
+  }
+  S.lastMomentAt = S.t;
+
+  const { best, win } = dominantSignal();
+  const cons = consensusScore(win);
+  // grade the moment on the peak of the reaction window, not the single sample
+  const peakHype = Math.max(S.hype, ...S.hypeWin.map(x => x.h));
+  // consensus is the dominant term on purpose: the product's claim is that a
+  // moment is real when different kinds of people agree, not when hype is loud
+  const confidence = Math.round(clamp(48 + (peakHype - 85) * .55 + cons * .42 + rand(-3, 3), 68, 99));
+  const tier = momentTierOf(confidence);
+  const unique = Math.round(S.viewers * rand(.055, .14));
+  const regulars = Math.round(unique * rand(.34, .58));
+  const reactionWindow = +rand(4.6, 11.4).toFixed(1);
+  const streamAt = streamClock();
+  const clipStart = Math.max(0, streamAt - Math.round(reactionWindow) - 10);
+  const clipEnd = clipStart + randInt(26, 44);
+
+  let reason = TITLES_WHY[best] || TITLES_WHY.chat;
+  reason = reason
+    .replace('{x}', (rand(3.4, 9.1)).toFixed(1))
+    .replace('{n}', best === 'gift' ? randInt(4, 22) : fmtNum(Math.round(unique * rand(.3, .7))))
+    .replace('{s}', randInt(5, 12));
+
+  const roleMix = ROLES.map(r => ({
+    label: r.label, color: r.color,
+    n: win.filter(e => e.role === r.key).length
+  }));
+
+  const m = {
+    id: 'm' + Date.now() + '-' + Math.round(rand(100, 999)),
+    t: S.t, streamAt, confidence, unique, regulars, reactionWindow,
+    clipStart, clipEnd, reason, tier: tier.name, color: tier.color,
+    hype: Math.round(peakHype), title: pick(MOMENT_TITLES),
+    signal: best, stamps: 0, roleMix, viewers: Math.round(S.viewers)
+  };
+  S.moments.push(m);
+  S.peak = Math.max(S.peak, Math.round(S.hype));
+  renderTimeline();
+  showMoment(m);
+  persist();
+
+  // system row in the feed
+  const node = document.createElement('div');
+  node.className = 'ev sys big';
+  node.style.setProperty('--c', tier.color);
+  node.innerHTML = `<span class="who"><i></i>hype studio</span>
+    <span class="msg"><b>Community moment</b> remembered at ${fmtTime(streamAt)} · ${confidence}% confidence</span>
+    <span class="wt">★</span>`;
+  pushFeed(node);
+}
+
+function showMoment(m) {
+  activeMoment = m;
+  $('mTitle').textContent = m.title;
+  $('mConf').textContent = m.confidence + '%';
+  $('mWindow').textContent = m.reactionWindow + 's';
+  $('mUnique').textContent = fmtNum(m.unique);
+  $('mRegular').textContent = fmtNum(m.regulars);
+  $('mClip').textContent = `${fmtTime(m.clipStart)} → ${fmtTime(m.clipEnd)}`;
+  $('mWhy').innerHTML = `<b>Why:</b> ${m.reason}`;
+  momentEl.style.setProperty('--tier', m.color);
+  $('mStampLine').textContent = 'Reading community stamps…';
+
+  momentEl.classList.add('on');
+  momentBar.classList.remove('run');
+  void momentBar.offsetWidth;
+  momentBar.style.setProperty('--dur', '11s');
+  momentBar.classList.add('run');
+
+  pulseGauge();
+  const r = momentEl.getBoundingClientRect();
+  confetti.burst(r.left + r.width / 2, r.top + r.height * .42, 170);
+  setTimeout(() => confetti.burst(r.left + r.width * .18, r.top + r.height * .5, 70), 260);
+  setTimeout(() => confetti.burst(r.left + r.width * .82, r.top + r.height * .5, 70), 420);
+
+  // simulated viewers stamping this moment
+  const target = randInt(24, 96);
+  let cur = 0;
+  const step = () => {
+    if (activeMoment !== m) return;
+    cur += Math.max(1, Math.round((target - cur) * .22));
+    if (cur > target) cur = target;
+    m.stamps = cur;
+    S.viewerStamps++;
+    $('mStampLine').textContent = `${fmtNum(cur + (m.userStamped ? 1 : 0))} viewers stamped this moment.`;
+    updateStampTotals();
+    if (cur < target) setTimeout(step, randInt(120, 340));
+    else persist();
+  };
+  setTimeout(step, 500);
+
+  clearTimeout(momentTimer);
+  momentTimer = setTimeout(hideMoment, 11000);
+}
+
+function hideMoment() {
+  momentEl.classList.remove('on');
+  clearTimeout(momentTimer);
+  setTimeout(() => { if (!momentEl.classList.contains('on')) activeMoment = null; }, 400);
+}
+$('mDismiss').addEventListener('click', hideMoment);
+$('mStamp').addEventListener('click', (e) => {
+  doStamp(e.clientX, e.clientY);
+  $('mStamp').innerHTML = '<span>✓</span> Stamped';
+  setTimeout(() => { $('mStamp').innerHTML = '<span>⭐</span> Stamp this moment'; }, 1600);
+});
+
+function pulseGauge() {
+  const ring = $('pulseRing');
+  ring.classList.remove('go'); void ring.offsetWidth; ring.classList.add('go');
+}
+
+/* ============================================================================
+   Stamps
+   ========================================================================== */
+function updateStampTotals() {
+  S.stampsTotal = S.myStamps + S.moments.reduce((a, m) => a + (m.stamps || 0), 0) + S.viewerStamps * 0;
+  $('fabCnt').textContent = fmtNum(S.myStamps);
+}
+
+function doStamp(x, y) {
+  S.myStamps++;
+  const fab = $('fab');
+  fab.classList.remove('pop'); void fab.offsetWidth; fab.classList.add('pop');
+
+  const r = fab.getBoundingClientRect();
+  const px = x ?? (r.left + r.width / 2), py = y ?? r.top;
+  const plus = document.createElement('div');
+  plus.className = 'float-plus';
+  plus.textContent = '+1 Moment Stamp';
+  plus.style.left = px + 'px'; plus.style.top = (py - 10) + 'px';
+  document.body.appendChild(plus);
+  setTimeout(() => plus.remove(), 1200);
+
+  if (!REDUCED) confetti.burst(px, py, 26);
+
+  const m = activeMoment || S.moments[S.moments.length - 1];
+  if (m) {
+    m.userStamped = true;
+    m.stamps = (m.stamps || 0) + 1;
+    if (activeMoment === m) $('mStampLine').textContent = `${fmtNum(m.stamps)} viewers stamped this moment.`;
+  } else {
+    // stamping outside a detected moment still creates a memory the community can back
+    toast('Marked at <b>' + fmtTime(streamClock()) + '</b>. If chat agrees, this becomes a moment.');
+  }
+  updateStampTotals();
+  S.hypeRaw = clamp(S.hypeRaw + 2.5, 0, 100);
+  persist();
+
+  if (m && m.stamps > 0 && (m.stamps % 12 === 0 || m.stamps === 1)) {
+    toast(`<b>${fmtNum(m.stamps)} viewers</b> stamped the moment at <b>${fmtTime(m.streamAt)}</b>.`);
+  }
+}
+$('fab').addEventListener('click', (e) => doStamp(e.clientX, e.clientY));
+
+function toast(html, ms = 4200) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.innerHTML = html;
+  $('toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('leave'); setTimeout(() => t.remove(), 360); }, ms);
+  const box = $('toasts');
+  while (box.children.length > 3) box.removeChild(box.firstChild);
+}
+
+/* ============================================================================
+   AI companion
+   ========================================================================== */
+function aiLineFor() {
+  const h = S.hype, mom = S.momentum;
+  if (h > 86) return "You're entering a peak moment.";
+  if (h > 70 && mom > 1.2) return 'Community consensus detected.';
+  if (mom > 1.6) return 'Chat activity is accelerating.';
+  if (h < 30 && mom < .3) return pick(['Ask chat a question.', 'Perfect time for a giveaway.']);
+  return AI_LINES[(S.aiIdx++) % AI_LINES.length];
+}
+let lastAi = '', aiCooldown = 0;
+function tickAi() {
+  if (S.t < aiCooldown) return;
+  aiCooldown = S.t + rand(6.5, 10);
+  const line = aiLineFor();
+  if (line === lastAi) return;
+  lastAi = line;
+  const el = $('aiMsg');
+  el.textContent = line;
+  el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
+  const conf = Math.round(clamp(48 + S.hype * .45 + rand(-6, 6), 40, 98));
+  $('aiConf').textContent = `${conf}% sure`;
+  $('aiMeta').textContent = pick([
+    `Based on the last 30s of community signal.`,
+    `${fmtNum(Math.round(S.viewers * rand(.02, .09)))} viewers active in chat right now.`,
+    `Weighted by mods, VIPs, subs and regulars.`,
+    `Momentum ${S.momentum > 1 ? 'rising' : S.momentum < -1 ? 'cooling' : 'flat'} over the last 10s.`
+  ]);
+}
+
+/* ============================================================================
+   Captions
+   ========================================================================== */
+let capCooldown = 0;
+function tickCaption() {
+  if (S.t < capCooldown) return;
+  capCooldown = S.t + rand(4.5, 7.5);
+  const hot = S.hype > 80;
+  const txt = hot ? pick(['no way. no way. NO WAY.', 'clip that, clip that, clip that',
+    'CHAT DID YOU SEE THAT', "I'm not explaining that one, just watch it back"])
+    : CAPTIONS[(S.captionIdx++) % CAPTIONS.length];
+  const wrap = $('caption');
+  $('captionTxt').textContent = txt;
+  wrap.classList.remove('cap-line'); void wrap.offsetWidth; wrap.classList.add('cap-line');
+}
+
+/* ============================================================================
+   Persistence — review.html reads this
+   ========================================================================== */
+const STORE_KEY = 'hypeStudio.session.v1';
+function persist() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      startedAt: S.startWall,
+      streamTitle: $('streamTitle').textContent.trim(),
+      streamer: 'novaquake',
+      category: 'FPS · Ranked',
+      elapsedBase: S.elapsedBase,
+      durationSec: Math.round(streamClock()),
+      peakHype: S.peak,
+      viewersPeak: Math.round(S.viewers),
+      myStamps: S.myStamps,
+      counts: S.counts,
+      roleCounts: S.roleCounts,
+      hist: S.hist.slice(-240),
+      moments: S.moments.map(m => ({
+        id: m.id, streamAt: m.streamAt, confidence: m.confidence, unique: m.unique,
+        regulars: m.regulars, reactionWindow: m.reactionWindow, clipStart: m.clipStart,
+        clipEnd: m.clipEnd, reason: m.reason, tier: m.tier, color: m.color, hype: m.hype,
+        title: m.title, signal: m.signal, stamps: m.stamps || 0, roleMix: m.roleMix,
+        viewers: m.viewers
+      }))
+    }));
+  } catch (e) { /* storage blocked — demo still works in-memory */ }
+}
+
+/* ============================================================================
+   After-stream drawer
+   ========================================================================== */
+function openDrawer() {
+  hideTip();
+  const best = [...S.moments].sort((a, b) => b.confidence - a.confidence);
+  $('sumMoments').textContent = S.moments.length;
+  $('sumPeak').textContent = S.peak;
+  $('sumStamps').textContent = fmtNum(S.myStamps + S.moments.reduce((a, m) => a + (m.stamps || 0), 0));
+  $('drawerSub').textContent = S.moments.length
+    ? `${S.moments.length} moment${S.moments.length > 1 ? 's' : ''} remembered across ${fmtTime(streamClock())} of stream.`
+    : 'Nothing remembered yet — let the stream run a little longer.';
+
+  const body = $('drawerBody');
+  body.innerHTML = '';
+  if (!best.length) {
+    body.innerHTML = `<div class="empty-note">The community hasn't agreed on anything yet.<br>Keep the stream running and spikes will appear here.</div>`;
+  } else {
+    best.forEach((m, i) => {
+      const el = document.createElement('div');
+      el.className = 'cand';
+      el.style.setProperty('--c', m.color);
+      el.innerHTML = `
+        <div class="cand-top">
+          <div class="rank">${i + 1}</div>
+          <div class="t">
+            <strong>${m.title}</strong>
+            <span class="mono">${fmtTime(m.streamAt)} · ${m.tier} · peak hype ${m.hype}</span>
+          </div>
+          <div class="conf-badge">${m.confidence}%</div>
+        </div>
+        <div class="cand-meta">
+          <div><div class="k">Suggested clip window</div><div class="v mono">${fmtTime(m.clipStart)} → ${fmtTime(m.clipEnd)}</div></div>
+          <div><div class="k">Reaction window</div><div class="v">${m.reactionWindow}s</div></div>
+          <div><div class="k">Unique viewers</div><div class="v">${fmtNum(m.unique)}</div></div>
+          <div><div class="k">Moment stamps</div><div class="v">${fmtNum(m.stamps || 0)}</div></div>
+        </div>
+        <div class="cand-foot">
+          <div class="why"><b style="color:var(--txt)">Reason:</b> ${m.reason}</div>
+          <button class="btn go" style="flex:0 0 auto;padding:0 14px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+            Open clip
+          </button>
+        </div>`;
+      el.querySelector('.btn.go').addEventListener('click', () => {
+        toast(`Mock export: clip <b>${fmtTime(m.clipStart)} → ${fmtTime(m.clipEnd)}</b> queued for render.`);
+      });
+      body.appendChild(el);
+    });
+    const link = document.createElement('a');
+    link.href = 'review.html';
+    link.className = 'btn go';
+    link.style.cssText = 'height:44px;text-decoration:none;margin-top:6px';
+    link.innerHTML = `Open full post-stream review
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+    body.appendChild(link);
+  }
+  $('scrim').classList.add('on');
+  $('drawer').classList.add('on');
+}
+function closeDrawer() { $('scrim').classList.remove('on'); $('drawer').classList.remove('on'); }
+$('endBtn').addEventListener('click', () => { persist(); openDrawer(); });
+$('drawerClose').addEventListener('click', closeDrawer);
+$('scrim').addEventListener('click', closeDrawer);
+
+/* ============================================================================
+   "Jump to the good part" — drives the simulation into a surge instead of
+   faking the number, so the gauge, the popup and the timeline all agree.
+   ========================================================================== */
+let peakFallback = null;
+function jumpToPeak() {
+  if (S.ended) return;
+  const surge = PHASES.findIndex(p => p.id === 'surge');
+  S.phaseIdx = surge < 0 ? 0 : surge;
+  nextPhase();
+  S.cycleStrength = 1;                 // make this a strong cycle
+  S.lastMomentAt = -999;               // clear the detection cooldown
+  S.hypeRaw = Math.max(S.hypeRaw, 66);  // start the ramp part-way up
+  for (let i = 0; i < 26; i++) emitEvent(Math.random() < .62 ? 'chat' : 'emote');
+  toast('Jumping to a peak — watch the meter climb.', 2600);
+
+  // safety net: if the crest logic hasn't fired within a few seconds, force it
+  clearTimeout(peakFallback);
+  const before = S.moments.length;
+  peakFallback = setTimeout(() => {
+    if (S.moments.length === before) detectMoment(true);
+  }, 7000);
+}
+
+/* ============================================================================
+   Speed control + keyboard
+   ========================================================================== */
+const SPEEDS = [1, 1.5, 2, 3];
+let speedIdx = 0;
+$('speedBtn').addEventListener('click', () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  S.speed = SPEEDS[speedIdx];
+  $('speedVal').textContent = S.speed + '×';
+});
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === 's') doStamp();
+  if (k === 'm') jumpToPeak();
+  if (k === 'r') openDrawer();
+  if (k === 'escape') { closeDrawer(); hideMoment(); }
+});
+
+/* ============================================================================
+   Main loop
+   ========================================================================== */
+/* ============================================================================
+ * AI ENGAGEMENT COACH  ·  self-contained module
+ * ----------------------------------------------------------------------------
+ * Turns analysis into recommended actions, and measures the result as Affinity.
+ *
+ * PORTING TO ANOTHER DASHBOARD: this block reads the host app only through
+ * readSignals() below, and writes only through the DOM ids it owns
+ * (#coachList, #loopDiagram, #affNum/#affBar/#affDelta/#affSay/#affFactors,
+ *  #sent*, #topics). Repoint readSignals() at your own state and it works.
+ * ========================================================================== */
+const Coach = (() => {
+
+  /* ---------- 1 · what the coach is allowed to know ---------- */
+  function readSignals() {
+    const recentMsgs = S.msgLog.filter(m => m.t > S.t - 90);
+    const openQ = S.openQuestions.filter(q => q.t > S.t - 75);
+    const chatters = Object.entries(S.chatters).sort((a, b) => b[1] - a[1]);
+    const topics = Object.entries(S.topics).sort((a, b) => b[1] - a[1]);
+    const lastMoment = S.moments.length ? S.moments[S.moments.length - 1] : null;
+    return {
+      hype: S.hype, momentum: S.momentum, phase: PHASES[S.phaseIdx].id,
+      sentScore: S.sent.score, viewers: S.viewers,
+      mps: recentMsgs.filter(m => m.t > S.t - 10).length / 10,
+      openQ, openQCount: openQ.length,
+      unthanked: S.unthanked,
+      topChatter: chatters[0] ? chatters[0][0] : null,
+      topChatterCount: chatters[0] ? chatters[0][1] : 0,
+      topTopic: topics[0] ? topics[0][0] : null,
+      topTopicCount: topics[0] ? topics[0][1] : 0,
+      debate: S.topics['strategy debate'] || 0,
+      longMsgs: recentMsgs.filter(m => m.text.length > 22).length,
+      recentFollows: S.recent.filter(e => e.type === 'follow').length,   // last 30s, not all session
+      newMomentAge: lastMoment ? S.t - lastMoment.t : 999,
+      sinceAct: S.t - S.lastActAt
+    };
+  }
+
+  /* ---------- 2 · the recommendation catalogue ----------
+     Each rule owns its trigger, confidence, copy, urgency window and the
+     affinity factor it strengthens. Adding a behaviour = adding a rule.      */
+  const RULES = [
+    { id:'celebrate', icon:'🎉', title:'Celebrate this moment', pri:'high',
+      cta:'Do It', gain:4.5, win:22, cool:55, factor:'thanking',
+      when: s => s.hype > 78 && s.sentScore > 56,
+      conf: s => clamp(64 + (s.hype - 78) * 1.4 + (s.sentScore - 56) * .35, 55, 97),
+      why:  s => `Chat excitement is peaking at <b>${Math.round(s.hype)} hype</b>. Now is a great time to thank your viewers.` },
+
+    { id:'clip', icon:'✂️', title:'Clip this moment', pri:'high',
+      cta:'Clip it', gain:2.5, win:18, cool:60, factor:'resonance',
+      when: s => s.newMomentAge < 14,
+      conf: s => clamp(78 + (14 - s.newMomentAge) * 1.2, 60, 96),
+      why:  s => `The community just agreed on a moment. Clip it while the reaction window is still open.` },
+
+    { id:'answerQ', icon:'❓', title:'Answer the repeated question', pri:'high',
+      cta:'Answer', gain:4, win:40, cool:45, factor:'responding',
+      when: s => s.openQCount >= 3,
+      conf: s => clamp(58 + s.openQCount * 6, 55, 95),
+      why:  s => `<b>${s.openQCount} viewers</b> are waiting on the same kind of question. Answering out loud is the fastest affinity win.`,
+      quote: s => s.openQ[s.openQ.length - 1] ? `"${s.openQ[s.openQ.length - 1].text}" — ${s.openQ[s.openQ.length - 1].name}` : null },
+
+    { id:'askQ', icon:'💬', title:'Ask a question', pri:'high',
+      cta:'Use Suggestion', gain:3.5, win:35, cool:50, factor:'questions',
+      when: s => s.hype < 42 && s.momentum <= .3 && s.mps < 2.2,
+      conf: s => clamp(60 + (42 - s.hype) * .9, 55, 92),
+      why:  s => `Conversation volume is dropping. Try asking viewers something direct.`,
+      quote: () => `"What should we do next — push mid or play it slow?"` },
+
+    { id:'thank', icon:'💚', title:'Thank your new followers', pri:'medium',
+      cta:'Do It', gain:3.5, win:45, cool:70, factor:'thanking',
+      when: s => s.unthanked >= 5,
+      conf: s => clamp(60 + s.unthanked * 2.5, 55, 94),
+      why:  s => `<b>${s.unthanked} people</b> followed since your last shoutout. Naming them costs 5 seconds.` },
+
+    { id:'poll', icon:'🗳️', title:'Start a poll', pri:'medium',
+      cta:'Start Poll', gain:3.5, win:40, cool:80, factor:'conversation',
+      when: s => s.debate >= 4,
+      conf: s => clamp(58 + s.debate * 3.5, 55, 93),
+      why:  s => `Viewers are arguing between two different strategies. A quick poll turns that into participation.`,
+      quote: () => `Poll: "Rush mid" vs "Play it slow"` },
+
+    { id:'highlight', icon:'⭐', title:'Highlight a viewer', pri:'medium',
+      cta:'Highlight', gain:4, win:50, cool:75, factor:'highlighting',
+      when: s => s.topChatterCount >= 6,
+      conf: s => clamp(56 + s.topChatterCount * 2.2, 55, 92),
+      // counts decay continuously, so they must be rounded for display
+      why:  s => `<b>${s.topChatter}</b> has shown up ${Math.round(s.topChatterCount)} times in this window. Calling them out strengthens the core community.` },
+
+    { id:'slowDown', icon:'🐢', title:'Slow down and answer chat', pri:'medium',
+      cta:'Do It', gain:3, win:35, cool:65, factor:'responding',
+      when: s => s.mps > 5.5 && s.openQCount >= 3,
+      conf: s => clamp(56 + s.mps * 3, 55, 90),
+      why:  s => `Chat is moving at <b>${s.mps.toFixed(1)} msg/s</b> and questions are stacking up. Pausing to read is worth more than the next play.` },
+
+    { id:'topic', icon:'📈', title:'React to a trending topic', pri:'medium',
+      cta:'Use Suggestion', gain:2.5, win:40, cool:60, factor:'conversation',
+      when: s => s.topTopicCount >= 5 && s.topTopic,
+      conf: s => clamp(54 + s.topTopicCount * 2, 55, 90),
+      why:  s => `Chat keeps circling back to <b>${s.topTopic}</b>. Address it directly and they'll feel heard.` },
+
+    { id:'explain', icon:'🎮', title:'Explain what you are doing', pri:'medium',
+      cta:'Do It', gain:2.5, win:45, cool:90, factor:'conversation',
+      when: s => s.recentFollows >= 3 && s.hype < 70,
+      conf: s => clamp(54 + s.recentFollows * 4, 55, 84),
+      why:  s => `<b>${s.recentFollows} new viewers</b> arrived in the last 30 seconds. A 10-second explanation keeps them from bouncing.` },
+
+    { id:'predict', icon:'🔮', title:'Invite predictions', pri:'low',
+      cta:'Use Suggestion', gain:2.5, win:30, cool:85, factor:'conversation',
+      when: s => (s.phase === 'surge' || s.phase === 'reacting') && s.hype > 50 && s.hype < 86,
+      conf: () => clamp(52 + rand(0, 14), 50, 80),
+      why:  () => `Something is building. Asking chat to call it makes them invested in the outcome.`,
+      quote: () => `"Chat — do we win this round? Call it now."` },
+
+    { id:'emoji', icon:'😀', title:'Encourage emoji spam', pri:'low',
+      cta:'Do It', gain:1.5, win:25, cool:70, factor:'resonance',
+      when: s => s.hype > 48 && s.momentum > .2,
+      conf: () => clamp(50 + rand(0, 16), 50, 78),
+      why:  () => `Energy is climbing. Asking for an emoji wall is the lowest-effort way to let everyone join in.` },
+
+    { id:'giveaway', icon:'🎁', title:'Launch a giveaway', pri:'low',
+      cta:'Do It', gain:2, win:60, cool:150, factor:'thanking',
+      when: s => s.hype < 34 && s.viewers > 7000,
+      conf: () => clamp(50 + rand(0, 15), 50, 76),
+      why:  s => `Attention is low with <b>${fmtNum(s.viewers)}</b> people watching. A small giveaway resets the room.` },
+
+    { id:'story', icon:'🗣️', title:'Share a personal story', pri:'low',
+      cta:'Do It', gain:2.5, win:55, cool:120, factor:'resonance',
+      when: s => s.hype < 38 && s.mps < 2.6,
+      conf: () => clamp(50 + rand(0, 14), 50, 76),
+      why:  () => `Quiet stretch. Personal stories build more affinity than gameplay commentary ever does.` },
+
+    /* always-available floor so the panel is never empty */
+    { id:'read', icon:'📖', title:'Read viewer comments aloud', pri:'low',
+      cta:'Do It', gain:2, win:50, cool:70, factor:'responding',
+      when: s => s.longMsgs >= 2,
+      conf: s => clamp(50 + s.longMsgs * 2, 50, 78),
+      why:  () => `Several viewers wrote real sentences, not just emotes. Reading one out loud makes the whole chat lean in.` }
+  ];
+
+  const PRI_W = { high: 3, medium: 2, low: 1 };
+
+  /* ---------- 3 · lifecycle ---------- */
+  let active = [];              // {rule, id, conf, expires, why, quote, node, done}
+  const cooldownUntil = {};     // rule id -> S.t
+  let loopTimers = [];
+
+  function evaluate() {
+    if (S.ended) return;
+    const s = readSignals();
+
+    // drop expired cards
+    active.filter(c => !c.done && S.t > c.expires).forEach(c => {
+      cooldownUntil[c.id] = S.t + c.rule.cool * .6;
+      // a missed opportunity costs a little affinity — this is the whole point
+      S.affinityTarget = clamp(S.affinityTarget - .5, 0, 100);
+      dismiss(c, false);
+    });
+
+    /* Retire recommendations whose reason no longer holds. A coach still saying
+       "conversation is dropping" while chat explodes is worse than a silent one.
+       Small grace period so cards don't flicker on threshold noise. */
+    active.filter(c => !c.done && S.t - c.born > 5).forEach(c => {
+      let stillTrue = false;
+      try { stillTrue = c.rule.when(s); } catch (e) { stillTrue = false; }
+      if (!stillTrue) { cooldownUntil[c.id] = S.t + 8; dismiss(c, false); }
+    });
+
+    const liveIds = new Set(active.map(c => c.id));
+    const candidates = RULES
+      .filter(r => !liveIds.has(r.id))
+      .filter(r => (cooldownUntil[r.id] || -999) < S.t)
+      .filter(r => { try { return r.when(s); } catch (e) { return false; } })
+      .map(r => ({ r, conf: Math.round(r.conf(s)) }))
+      .sort((a, b) => (PRI_W[b.r.pri] * 100 + b.conf) - (PRI_W[a.r.pri] * 100 + a.conf));
+
+    const score = x => PRI_W[(x.r || x.rule).pri] * 100 + x.conf;
+    let room = 4 - active.filter(c => !c.done).length;
+
+    for (const cand of candidates) {
+      const live = active.filter(c => !c.done);
+      // only fill beyond 2 cards when the suggestion is genuinely strong
+      if (live.length >= 2 && PRI_W[cand.r.pri] === 1 && cand.conf < 62) continue;
+
+      if (room > 0) { add(cand.r, cand.conf, s); room--; continue; }
+
+      /* No free slot. A genuinely more urgent recommendation must be able to
+         preempt the weakest one on screen — otherwise a peak-moment
+         opportunity can never appear while four low-value cards sit there. */
+      if (!live.length) break;
+      const weakest = live.reduce((a, c) => (score(c) < score(a) ? c : a));
+      if (score(cand) > score(weakest) + 40) {
+        cooldownUntil[weakest.id] = S.t + 12;   // brief — it can come back
+        dismiss(weakest, false);
+        add(cand.r, cand.conf, s);
+      } else break;
+    }
+
+    setLoopStage(2, active.some(c => !c.done));
+  }
+
+  function add(rule, conf, s) {
+    const card = {
+      id: rule.id, rule, conf, born: S.t, expires: S.t + rule.win, done: false,
+      why: rule.why(s), quote: rule.quote ? rule.quote(s) : null
+    };
+    active.push(card);
+    renderCard(card, true);
+    if (rule.pri === 'high') {
+      pulseCoach();
+      toast(`<b>${rule.icon} ${rule.title}</b> — ${conf}% confidence`, 3600);
+    }
+  }
+
+  /* ---------- 4 · rendering ---------- */
+  const listEl = () => $('coachList');
+
+  function priColor(p) { return p === 'high' ? 'var(--pri-high)' : p === 'medium' ? 'var(--pri-med)' : 'var(--pri-low)'; }
+
+  function renderCard(card, fresh) {
+    const el = document.createElement('article');
+    el.className = 'sa' + (card.rule.pri === 'high' ? ' hi' : '') + (fresh && card.rule.pri === 'high' ? ' fresh' : '');
+    el.style.setProperty('--p', priColor(card.rule.pri));
+    // urgency decides reading order without reshuffling the DOM
+    el.style.order = { high: 0, medium: 1, low: 2 }[card.rule.pri];
+    el.innerHTML = `
+      <div class="sa-top">
+        <span class="sa-ico" aria-hidden="true">${card.rule.icon}</span>
+        <div class="sa-h">
+          <span class="sa-pri"><i></i>${card.rule.pri} priority</span>
+          <div class="sa-title">${card.rule.title}</div>
+        </div>
+      </div>
+      <div class="sa-why">${card.why}</div>
+      ${card.quote ? `<div class="sa-quote">${card.quote}</div>` : ''}
+      <div class="sa-foot">
+        <span class="sa-badge conf">${card.conf}% confidence</span>
+        <span class="sa-badge clock" data-clock>Best within ${Math.ceil(card.rule.win)}s</span>
+        <button class="sa-cta ghost" data-skip aria-label="Dismiss suggestion">Skip</button>
+        <button class="sa-cta" data-do>${card.rule.cta}</button>
+      </div>`;
+    el.querySelector('[data-do]').addEventListener('click', () => act(card));
+    el.querySelector('[data-skip]').addEventListener('click', () => {
+      cooldownUntil[card.id] = S.t + card.rule.cool;
+      dismiss(card, false);
+    });
+    card.node = el;
+    listEl().appendChild(el);
+    syncEmpty();
+  }
+
+  function syncEmpty() {
+    const empty = listEl().querySelector('.coach-empty');
+    if (!active.length && !empty) {
+      const d = document.createElement('div');
+      d.className = 'coach-empty';
+      d.textContent = 'Reading the room — the coach will surface an action as soon as the audience gives it a reason.';
+      listEl().appendChild(d);
+    } else if (active.length && empty) empty.remove();
+  }
+
+  function dismiss(card, wasDone) {
+    active = active.filter(c => c !== card);
+    const n = card.node;
+    if (n) {
+      n.classList.add('leaving');
+      setTimeout(() => { n.remove(); syncEmpty(); }, wasDone ? 900 : 480);
+    }
+    syncEmpty();
+  }
+
+  function pulseCoach() {
+    const p = $('coachPanel');
+    p.style.transition = 'box-shadow .4s var(--ease)';
+    p.style.boxShadow = '0 0 0 1px rgba(255,77,109,.5), 0 0 40px -12px rgba(255,77,109,.55)';
+    setTimeout(() => { p.style.boxShadow = ''; }, 1300);
+  }
+
+  /* ---------- 5 · the streamer acts → the loop closes ---------- */
+  function act(card) {
+    if (card.done) return;
+    card.done = true;
+    S.lastActAt = S.t;
+    S.actsTaken++;
+
+    // affinity: the action itself, plus the specific factor it strengthens
+    S.affinityTarget = clamp(S.affinityTarget + card.rule.gain, 0, 100);
+    const f = card.rule.factor;
+    S.affFactors[f] = clamp(S.affFactors[f] + 9 + card.rule.gain, 0, 100);
+    if (card.id === 'thank') S.unthanked = 0;
+    if (card.id === 'answerQ' || card.id === 'slowDown') S.openQuestions = [];
+    if (card.id === 'highlight') S.chatters = {};
+    cooldownUntil[card.id] = S.t + card.rule.cool;
+
+    // card turns into a confirmation, then fades
+    card.node.classList.add('done');
+    card.node.style.setProperty('--p', 'var(--accent)');
+    card.node.innerHTML = `<div class="sa-done-row"><span aria-hidden="true">✓</span>
+      <span>${card.rule.title} — done. Affinity <b>+${card.rule.gain.toFixed(1)}</b></span></div>`;
+
+    // feed + loop + audience reaction
+    const node = document.createElement('div');
+    node.className = 'ev sys big';
+    node.style.setProperty('--c', 'var(--accent)');
+    node.innerHTML = `<span class="who"><i></i>you</span>
+      <span class="msg"><b>${card.rule.title}</b> · coach action taken</span><span class="wt">❤️</span>`;
+    pushFeed(node);
+
+    setLoopStage(3, true);
+    loopTimers.forEach(clearTimeout); loopTimers = [];
+    loopTimers.push(setTimeout(() => { setLoopStage(4, true); audienceReacts(card); }, 650));
+    loopTimers.push(setTimeout(() => setLoopStage(5, true), 1500));
+    loopTimers.push(setTimeout(() => { setLoopStage(3, false); setLoopStage(4, false); setLoopStage(5, false); }, 4200));
+
+    toast(`❤️ Affinity <b>+${card.rule.gain.toFixed(1)}</b> — ${card.rule.title.toLowerCase()}.`, 3800);
+    setTimeout(() => dismiss(card, true), 1500);
+  }
+
+  /* the audience answers back — without this the loop is just a claim */
+  function audienceReacts(card) {
+    const replies = {
+      celebrate: ['thank you!!', 'W streamer', 'we love you', '🎉🎉🎉', 'best community'],
+      thank:     ['thanks for the shoutout', 'just followed 💚', 'welcome me in', 'gg thanks'],
+      highlight: ['LETS GOOO he said my name', 'omg 😭', 'first time being noticed', 'W'],
+      answerQ:   ['thanks for answering', 'appreciate it', 'that makes sense now', 'legend'],
+      askQ:      ['PUSH MID', 'play it slow', 'rush!!', 'slow slow slow'],
+      poll:      ['voted', 'rush obviously', 'slow is better', 'poll is close'],
+      slowDown:  ['thanks for reading', 'appreciate the pause', 'finally answered'],
+      topic:     ['yes exactly this', 'thank you for addressing it', 'been asking for ages'],
+      read:      ['he read mine!!', '😭😭', 'made my night'],
+      default:   ['🔥🔥🔥', 'W', 'lets goo', 'love this stream', '💚']
+    };
+    const pool = replies[card.id] || replies.default;
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => {
+        const role = pick(ROLES);
+        const name = pick(NAMES), msg = pick(pool);
+        const n = document.createElement('div');
+        n.className = 'ev';
+        n.style.setProperty('--c', role.color);
+        n.innerHTML = `<span class="who"><i></i>${name}</span><span class="msg">${msg}</span><span class="wt">+${role.weight}</span>`;
+        pushFeed(n);
+        ingestChat(msg, name, role);
+        S.hypeRaw = clamp(S.hypeRaw + 1.6, 0, 100);
+      }, i * 180);
+    }
+  }
+
+  function setLoopStage(i, on) {
+    const el = document.querySelector(`.loop-step[data-step="${i}"]`);
+    if (el) el.classList.toggle('on', !!on);
+  }
+
+  /* ---------- 6 · sentiment, topics, affinity ---------- */
+  function tickAnalysis(dt) {
+    // sentiment over the last 60s of chat
+    const win = S.msgLog.filter(m => m.t > S.t - 60);
+    const pos = win.filter(m => m.kind === 'pos').length;
+    const neg = win.filter(m => m.kind === 'neg').length;
+    const neu = win.length - pos - neg;
+    const tot = Math.max(1, win.length);
+    const raw = 50 + ((pos - neg) / tot) * 60;
+    S.sent.prev = S.sent.score;
+    S.sent.score += (clamp(raw, 2, 98) - S.sent.score) * clamp(dt * .6, 0, 1);
+    S.sent.pos = pos; S.sent.neg = neg; S.sent.neu = neu;
+
+    // topic decay so "trending" means recent
+    for (const k in S.topics) {
+      S.topics[k] *= (1 - dt * .012);
+      if (S.topics[k] < .4) delete S.topics[k];
+    }
+    for (const k in S.chatters) {
+      S.chatters[k] *= (1 - dt * .01);
+      if (S.chatters[k] < .5) delete S.chatters[k];
+    }
+
+    // affinity: relationship, not sentiment
+    const staleQ = S.openQuestions.filter(q => q.t < S.t - 45).length;
+    if (staleQ >= 3) S.affinityTarget -= dt * .30;             // ignoring chat costs
+    if (S.t - S.lastActAt > 75) S.affinityTarget -= dt * .12;  // passive streaming drifts down
+    if (S.sent.score > 60 && S.hype > 55) S.affinityTarget += dt * .10;  // emotional resonance
+    S.affinityTarget = clamp(S.affinityTarget, 5, 100);
+    S.affinity += (S.affinityTarget - S.affinity) * clamp(dt * .5, 0, 1);
+
+    // factors relax toward a resting baseline so they reflect *recent* behaviour
+    // without every unexercised bar collapsing to zero and reading as broken
+    for (const k in S.affFactors) {
+      S.affFactors[k] += (22 - S.affFactors[k]) * clamp(dt * .05, 0, 1);
+    }
+    S.affFactors.resonance = clamp(S.affFactors.resonance + (S.sent.score > 62 ? dt * 1.1 : -dt * .2), 0, 100);
+    S.affFactors.conversation = clamp(S.affFactors.conversation + (readSignals().mps > 1.6 ? dt * .5 : -dt * .3), 0, 100);
+    S.affFactors.responding = clamp(S.affFactors.responding - (staleQ >= 2 ? dt * .8 : 0), 0, 100);
+
+    S.affinityHist.push({ t: S.t, v: S.affinity });
+    while (S.affinityHist.length && S.affinityHist[0].t < S.t - 180) S.affinityHist.shift();
+  }
+
+  const FACTOR_LABELS = {
+    responding: 'Responding', thanking: 'Thanking', highlighting: 'Highlighting',
+    questions: 'Asking', conversation: 'Conversation', resonance: 'Resonance'
+  };
+  let factorsBuilt = false;
+
+  function paintPanels() {
+    // --- sentiment ---
+    const sc = S.sent.score;
+    const label = sc > 66 ? 'Very positive' : sc > 56 ? 'Positive' : sc > 44 ? 'Neutral' : sc > 34 ? 'Mixed' : 'Negative';
+    const face  = sc > 66 ? '🤩' : sc > 56 ? '🙂' : sc > 44 ? '😐' : sc > 34 ? '😕' : '😟';
+    const col   = sc > 56 ? 'var(--accent)' : sc > 44 ? 'var(--warm)' : 'var(--wild)';
+    $('sentLabel').textContent = label;
+    $('sentLabel').style.setProperty('--sc', col);
+    $('sentFace').textContent = face;
+    $('sentScore').textContent = Math.round(sc);
+    const tot = Math.max(1, S.sent.pos + S.sent.neu + S.sent.neg);
+    $('sentNeg').style.width = (S.sent.neg / tot * 100) + '%';
+    $('sentNeu').style.width = (S.sent.neu / tot * 100) + '%';
+    $('sentPos').style.width = (S.sent.pos / tot * 100) + '%';
+    $('sentNegN').textContent = S.sent.neg;
+    $('sentNeuN').textContent = S.sent.neu;
+    $('sentPosN').textContent = S.sent.pos;
+    const d = sc - S.sent.prev;
+    $('sentTrend').textContent = d > .15 ? 'warming up' : d < -.15 ? 'cooling' : 'steady';
+
+    // --- trending topics ---
+    const list = Object.entries(S.topics).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const max = Math.max(1, list.length ? list[0][1] : 1);
+    $('topics').innerHTML = list.length
+      ? list.map(([k, v]) => `
+          <div class="topic ${v > max * .7 ? 'surging' : ''}">
+            <span class="tt">${k}</span>
+            <span class="tv">${Math.round(v)} mentions ${v > max * .7 ? '↑' : ''}</span>
+            <span class="tb"><i style="width:${clamp(v / max * 100, 4, 100)}%"></i></span>
+          </div>`).join('')
+      : `<div style="font-size:12px;color:var(--dim);padding:6px 0">Listening for what chat keeps coming back to…</div>`;
+
+    // --- affinity ---
+    $('affNum').textContent = Math.round(S.affinity);
+    $('affBar').style.width = S.affinity + '%';
+    const past = S.affinityHist.length ? S.affinityHist[0].v : S.affinity;
+    const delta = S.affinity - past;
+    const dEl = $('affDelta');
+    dEl.classList.toggle('down', delta < -.4);
+    dEl.innerHTML = `<span aria-hidden="true">${delta < -.4 ? '↓' : '↑'}</span> ${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%`;
+    const staleQ = S.openQuestions.filter(q => q.t < S.t - 45).length;
+    $('affSay').textContent =
+      S.t - S.lastActAt < 12 ? 'Your recent interactions have strengthened audience connection.'
+      : staleQ >= 3 ? `${staleQ} viewer questions have gone unanswered — affinity is slipping.`
+      : S.t - S.lastActAt > 80 ? 'You have been heads-down a while. A single reply would lift this.'
+      : S.sent.score > 62 ? 'The room feels good. Keep the conversation two-way.'
+      : 'Tracking how connected your audience feels to you.';
+
+    if (!factorsBuilt) {
+      $('affFactors').innerHTML = Object.keys(S.affFactors).map(k =>
+        `<div class="aff-f" data-f="${k}"><div class="fk">${FACTOR_LABELS[k]}</div>
+         <div class="fb"><i></i></div></div>`).join('');
+      factorsBuilt = true;
+    }
+    Object.entries(S.affFactors).forEach(([k, v]) => {
+      const box = $('affFactors').querySelector(`[data-f="${k}"]`);
+      if (!box) return;
+      box.querySelector('i').style.width = clamp(v, 2, 100) + '%';
+      box.classList.toggle('hit', v > 62);
+    });
+
+    // --- live countdowns on the cards ---
+    active.forEach(c => {
+      if (c.done || !c.node) return;
+      const left = Math.max(0, Math.ceil(c.expires - S.t));
+      const badge = c.node.querySelector('[data-clock]');
+      if (badge) {
+        badge.textContent = `Best within ${left}s`;
+        badge.classList.toggle('urgent', left <= 8);
+      }
+    });
+
+    // loop: chat is always flowing; AI is always reading
+    setLoopStage(0, true);
+    setLoopStage(1, S.msgLog.length > 3);
+  }
+
+  return { evaluate, tickAnalysis, paintPanels, count: () => active.filter(c => !c.done).length };
+})();
+
+const MA_WINDOW = 14;         // moving-average window (samples) — smooths hype
+const TICK = 0.1;             // sim seconds per tick at 1×
+const PRESSURE_REF = 24;      // weighted signal/sec that counts as "full" pressure
+let eventDebt = 0;
+let lastFrame = performance.now();
+
+function nextPhase() {
+  const p = PHASES[S.phaseIdx];
+  S.phaseEnds = S.t + rand(p.dur[0], p.dur[1]);
+  $('phaseChip').textContent = p.label;
+}
+
+function stepSim(dt) {
+  S.t += dt;
+
+  /* --- phase machine: the demo story, looping --- */
+  if (S.t >= S.phaseEnds) {
+    S.phaseIdx = (S.phaseIdx + 1) % PHASES.length;
+    nextPhase();
+    const p = PHASES[S.phaseIdx];
+    // each loop of the story gets its own strength, so not every spike is a
+    // monster — weak cycles produce Hot/Wild moments, strong ones Legendary
+    if (p.id === 'calm') S.cycleStrength = rand(.82, 1);
+    if (p.id === 'surge') S.viewers += randInt(40, 180);
+    if (p.id === 'cool') S.viewers -= randInt(20, 90);
+  }
+  const p = PHASES[S.phaseIdx];
+  const strong = p.id === 'reacting' || p.id === 'surge' || p.id === 'peak';
+
+  /* --- event generation --- */
+  const ratePerSec = rand(p.rate[0], p.rate[1]) * (strong ? S.cycleStrength : 1);
+  eventDebt += ratePerSec * dt;
+  while (eventDebt >= 1) {
+    eventDebt -= 1;
+    const hot = p.id === 'surge' || p.id === 'peak';
+    const r = Math.random();
+    let type = 'chat';
+    if (hot) {
+      if (r < .52) type = 'chat';
+      else if (r < .82) type = 'emote';
+      else if (r < .90) type = 'follow';
+      else if (r < .975) type = 'gift';
+      else type = 'raid';
+    } else {
+      if (r < .78) type = 'chat';
+      else if (r < .90) type = 'emote';
+      else if (r < .975) type = 'follow';
+      else type = 'gift';
+    }
+    emitEvent(type);
+  }
+  S.recent = S.recent.filter(e => e.t > S.t - 30);
+  S.eventsInLastSec = S.eventsInLastSec.filter(t => t > S.t - 3);
+
+  /* --- pressure from weighted recent events, as weight-per-second --- */
+  const win = S.recent.filter(e => e.t > S.t - 10);
+  const weighted = win.reduce((a, e) => a + e.weight, 0);
+  S.pressure = clamp((weighted / 10) / PRESSURE_REF, 0, 1.15);
+
+  /* --- raw hype eases toward blend of scripted target and organic pressure.
+     Calibrated so each gauge state actually gets used: calm ~15, active ~40,
+     reacting ~63, surge ~91, peak ~100. --- */
+  const target = clamp(rand(p.target[0], p.target[1]) * .5 + S.pressure * 55, 0, 100);
+  S.hypeRaw += (target - S.hypeRaw) * clamp(dt * 1.35, 0, 1) + rand(-1.6, 1.6) * dt * 6;
+  S.hypeRaw = clamp(S.hypeRaw, 2, 100);
+
+  /* --- moving average smoothing --- */
+  S.buf.push(S.hypeRaw);
+  while (S.buf.length > MA_WINDOW) S.buf.shift();
+  const prev = S.hype;
+  S.hype = S.buf.reduce((a, b) => a + b, 0) / S.buf.length;
+  S.momentum = (S.hype - prev) / Math.max(dt, .001) * .35;
+  S.peak = Math.max(S.peak, Math.round(S.hype));
+  S.hypeWin.push({ t: S.t, h: S.hype });
+  while (S.hypeWin.length && S.hypeWin[0].t < S.t - 10) S.hypeWin.shift();
+
+  // track how long we've been over the detection threshold
+  if (S.hype >= 85) { if (!isFinite(S.aboveSince)) S.aboveSince = S.t; }
+  else S.aboveSince = Infinity;
+
+  /* --- confidence tracks consensus diversity, not raw volume --- */
+  const cons = consensusScore(win);
+  S.confidence += ((cons * .58 + S.hype * .42) - S.confidence) * clamp(dt * .9, 0, 1);
+  S.confidence = clamp(S.confidence, 8, 99);
+
+  /* --- viewers drift --- */
+  S.viewers += (S.hype > 70 ? rand(0, 9) : rand(-2.5, 3.2)) * dt * 3;
+  S.viewers = clamp(S.viewers, 3000, 90000);
+
+  /* --- history for the sparkline --- */
+  S.hist.push(S.hype);
+  while (S.hist.length > 220) S.hist.shift();
+
+  Coach.tickAnalysis(dt);
+  detectMoment(false);
+}
+
+let uiAcc = 0, slowAcc = 0;
+function paint(dt) {
+  const tier = tierOf(S.hype);
+  const h = Math.round(S.hype);
+
+  document.documentElement.style.setProperty('--tier', tier.color);
+  const C = 2 * Math.PI * 96;
+  $('gaugeFill').setAttribute('stroke-dashoffset', C * (1 - clamp(S.hype, 0, 100) / 100));
+  $('gaugeFill').style.stroke = tier.color;
+  $('hypeNum').textContent = h;
+  $('hypeState').textContent = tier.name;
+  $('hypeState').style.color = tier.color;
+  $('gaugeCard').style.setProperty('--tier', tier.color);
+  $('gaugeCard').classList.toggle('legendary', tier.name === 'Legendary');
+
+  $('hypeTag').style.setProperty('--tier', tier.color);
+  $('hypeTagTxt').textContent = `${tier.name} · ${h}`;
+
+  // momentum
+  const arrow = $('momArrow'), mtxt = $('momTxt');
+  let cls = 'mom-stable', sym = '→', label = 'Stable';
+  if (S.momentum > 1.1) { cls = 'mom-rising'; sym = '↑'; label = 'Rising Fast'; }
+  else if (S.momentum < -1.1) { cls = 'mom-cooling'; sym = '↓'; label = 'Cooling'; }
+  arrow.className = 'mom-arrow ' + cls;
+  arrow.textContent = sym;
+  mtxt.textContent = label;
+
+  $('confNum').textContent = Math.round(S.confidence);
+  $('confBar').style.width = S.confidence + '%';
+
+  $('viewers').textContent = fmtNum(S.viewers);
+  $('elapsed').textContent = fmtTime(streamClock());
+  $('sessionClock').textContent = fmtTime(S.t);
+  $('peakLine').textContent = 'peak hype ' + S.peak;
+
+  const chatVel = S.recent.filter(e => e.t > S.t - 10 && (e.type === 'chat' || e.type === 'emote')).length;
+  $('chatVel').textContent = chatVel;
+  $('chatVelBar').style.width = clamp(chatVel / 90 * 100, 2, 100) + '%';
+  // baseline = the pressure a quiet chat produces, so 1.0× reads as "normal"
+  $('reactDens').textContent = (S.pressure / .15).toFixed(1);
+  $('reactDensBar').style.width = clamp(S.pressure / 1.15 * 100, 2, 100) + '%';
+  $('followCount').textContent = fmtNum(S.counts.follow);
+  $('followBar').style.width = clamp(S.counts.follow / 60 * 100, 3, 100) + '%';
+  $('giftCount').textContent = fmtNum(S.counts.gift);
+  $('giftBar').style.width = clamp(S.counts.gift / 30 * 100, 3, 100) + '%';
+
+  const evps = (S.eventsInLastSec.length / 3).toFixed(1);
+  $('feedRate').textContent = evps + ' ev/s';
+  $('rateTxt').textContent = h > 85 ? 'moment window' : 'live';
+
+  // affinity live counts
+  const totalRole = Math.max(1, ROLES.reduce((a, r) => a + S.roleCounts[r.key], 0));
+  ROLES.forEach(r => {
+    const c = S.roleCounts[r.key];
+    const cnt = affEl.querySelector(`[data-cnt="${r.key}"]`);
+    const bar = affEl.querySelector(`[data-bar="${r.key}"]`);
+    if (cnt) cnt.textContent = fmtNum(c) + ' signals';
+    if (bar) bar.style.width = clamp(c / totalRole * 100, 1.5, 100) + '%';
+  });
+
+  Coach.paintPanels();
+
+  spark.draw(S.hist, tier.color);
+  scene.frame(dt, clamp(S.hype / 100, 0, 1));
+}
+
+nextPhase();
+updateStampTotals();
+renderTimeline();
+toast('Hype Studio is listening. <b>No video analysis</b> — only community signal.', 6000);
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  let dt = (now - lastFrame) / 1000;
+  lastFrame = now;
+  if (dt > .5) dt = .5;                 // tab was backgrounded
+  const sdt = dt * S.speed;
+
+  uiAcc += sdt;
+  while (uiAcc >= TICK) { stepSim(TICK); uiAcc -= TICK; }
+
+  paint(dt);
+
+  slowAcc += sdt;
+  if (slowAcc > .5) {
+    slowAcc = 0;
+    tickAi(); tickCaption(); renderTimeline(); persist();
+    Coach.evaluate();          // re-score recommendations twice a second
+  }
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

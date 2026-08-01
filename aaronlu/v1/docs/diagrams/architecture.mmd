@@ -1,0 +1,43 @@
+flowchart TB
+  Source["Livestream platform or event simulator"]
+  Ingress["Canonical Event Ingress"]
+  Fusion["Event Fusion Engine"]
+  AntiSpam["Anti-spam Engine"]
+  Signals["Signal Extraction"]
+  Hype["Hype Score Engine"]
+  Affinity["Community Affinity Engine"]
+  Consensus["Consensus Formation Engine"]
+  Confidence["Moment Confidence Engine"]
+  Timeline["Timeline Ranking Engine"]
+  Clip["Clip Confidence Engine"]
+  AI["AI Companion Decision Engine"]
+  State["Session and Moment State"]
+  ReadModels["Presentation Read Models"]
+  Streamer["Streamer Overlay"]
+  Audience["Audience Companion"]
+
+  Source --> Ingress
+  Ingress --> Fusion
+  Fusion --> AntiSpam
+  Fusion --> Signals
+  AntiSpam --> Signals
+  Signals --> Hype
+  Signals --> Affinity
+  Hype --> Consensus
+  Affinity --> Consensus
+  AntiSpam --> Consensus
+  Consensus --> Confidence
+  Confidence --> Timeline
+  Timeline --> Clip
+  Confidence --> AI
+  Consensus --> State
+  Confidence --> State
+  Timeline --> ReadModels
+  Clip --> ReadModels
+  AI --> ReadModels
+  State --> ReadModels
+  ReadModels --> Streamer
+  ReadModels --> Audience
+
+  Audience -. "moment.stamp intent" .-> Ingress
+  Streamer -. "streamer.acknowledged intent" .-> Ingress
