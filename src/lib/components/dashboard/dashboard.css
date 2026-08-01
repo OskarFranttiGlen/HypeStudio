@@ -2216,14 +2216,14 @@
 }
 .demo-controls-dock {
 	position: fixed;
-	left: 0;
+	left: auto;
 	right: 0;
 	bottom: 0.85rem;
 	z-index: 40;
 	display: flex;
-	justify-content: center;
+	justify-content: flex-end;
 	pointer-events: none;
-	padding: 0 0.75rem;
+	padding: 0 0.85rem 0 0.75rem;
 }
 .demo-controls {
 	pointer-events: auto;
