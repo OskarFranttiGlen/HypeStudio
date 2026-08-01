@@ -2243,14 +2243,7 @@ const Coach = (() => {
       <div class="sa-foot">
         <span class="sa-badge conf">${card.conf}% confidence</span>
         <span class="sa-badge clock" data-clock>Best within ${Math.ceil(card.rule.win)}s</span>
-        <button class="sa-cta ghost" data-skip aria-label="Dismiss suggestion">Skip</button>
-        <button class="sa-cta" data-do>${card.rule.cta}</button>
       </div>`;
-    el.querySelector('[data-do]').addEventListener('click', () => act(card));
-    el.querySelector('[data-skip]').addEventListener('click', () => {
-      cooldownUntil[card.id] = S.t + card.rule.cool;
-      dismiss(card, false);
-    });
     card.node = el;
     listEl().appendChild(el);
     syncEmpty();
