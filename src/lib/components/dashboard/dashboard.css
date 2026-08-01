@@ -1628,7 +1628,7 @@
 	height: 100%;
 }
 .overview-split-stack > .hype-reward-drop {
-	flex: 0 0 12.75rem;
+	flex: 0 0 14.5rem;
 }
 .overview-mini-chat {
 	min-height: 0;
@@ -2475,24 +2475,28 @@
 .hype-reward-drop {
 	display: flex;
 	flex-direction: column;
-	height: 12.75rem;
+	height: 14.5rem;
 	box-sizing: border-box;
 	overflow: hidden;
 }
 .hype-reward-drop h2 {
-	margin: 0 0 0.35rem;
-	font-size: 1.15rem;
+	margin: 0 0 0.3rem;
+	font-size: 1.05rem;
 	line-height: 1.25;
 }
 .hype-reward-drop-detail {
 	margin: 0;
-	font-size: 0.88rem;
-	line-height: 1.45;
-	min-height: 2.55rem;
+	font-size: 0.82rem;
+	line-height: 1.4;
+	min-height: 1.35rem;
 }
 .hype-reward-drop-slot {
 	margin-top: auto;
-	padding-top: 0.55rem;
+	padding-top: 0.45rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	min-height: 0;
 }
 .hype-reward-drop-code {
 	margin: 0;
@@ -2516,14 +2520,14 @@
 	letter-spacing: 0.18em;
 }
 .hype-reward-drop-winners {
-	margin: 0.55rem 0 0;
-	padding: 0;
+	margin: 0;
+	padding: 0 0 0.1rem;
 	display: flex;
 	flex-wrap: wrap;
 	align-content: flex-start;
-	gap: 0.35rem 0.55rem;
-	height: 2.75rem;
-	overflow: hidden;
+	gap: 0.25rem 0.55rem;
+	min-height: 2.4rem;
+	flex: 0 0 auto;
 	list-style: none;
 	font-family: var(--font-sans);
 	font-size: 0.75rem;

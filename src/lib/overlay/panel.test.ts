@@ -25,7 +25,7 @@ describe('overlay panel', () => {
 		}
 		// Action card is insight + three rows — needs room for root padding.
 		expect(overlayPanelMeta('action').size.height).toBeGreaterThanOrEqual(260);
-		expect(overlayPanelMeta('drop').size.height).toBeGreaterThanOrEqual(260);
+		expect(overlayPanelMeta('drop').size.height).toBeGreaterThanOrEqual(300);
 	});
 
 	it('builds a stable panel OBS URL', () => {

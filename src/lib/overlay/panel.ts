@@ -35,7 +35,7 @@ export const OVERLAY_PANELS: readonly OverlayPanelMeta[] = [
 		id: 'drop',
 		label: 'Exclusive drop',
 		detail: 'Hyped/Feral exclusive drop status and winners.',
-		size: { width: 420, height: 280 }
+		size: { width: 420, height: 320 }
 	}
 ] as const;
 
