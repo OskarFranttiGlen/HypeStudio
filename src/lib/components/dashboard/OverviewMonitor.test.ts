@@ -10,7 +10,7 @@ describe('OverviewMonitor', () => {
 		expect(screen.getByRole('heading', { name: 'Hype status' })).toBeVisible();
 		expect(screen.getByLabelText(/Who’s that pet/i)).toBeVisible();
 		expect(screen.getByRole('button', { name: /Reveal pet/i })).toBeVisible();
-		expect(screen.getByRole('heading', { name: /Audience sentiment/i })).toBeVisible();
+		expect(screen.queryByRole('heading', { name: /Audience sentiment/i })).not.toBeInTheDocument();
 		expect(screen.getByRole('heading', { name: /quiet|first-time|new/i })).toBeVisible();
 		expect(screen.getByText(/Suggested action/i)).toBeVisible();
 		expect(screen.getByRole('list', { name: /suggested actions/i })).toBeVisible();

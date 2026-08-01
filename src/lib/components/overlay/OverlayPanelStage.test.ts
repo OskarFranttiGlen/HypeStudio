@@ -44,13 +44,6 @@ describe('OverlayPanelStage', () => {
 			}
 		},
 		{
-			panel: 'sentiment' as const,
-			assert: () => {
-				expect(screen.getByRole('heading', { name: /Audience sentiment/i })).toBeInTheDocument();
-				expect(screen.getByText(/\/100/)).toBeInTheDocument();
-			}
-		},
-		{
 			panel: 'action' as const,
 			assert: () => {
 				expect(screen.getByRole('heading', { name: /wave is rolling/i })).toBeInTheDocument();

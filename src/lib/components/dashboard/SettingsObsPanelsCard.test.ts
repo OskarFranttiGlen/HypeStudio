@@ -17,7 +17,9 @@ describe('SettingsObsPanelsCard', () => {
 		expect(screen.getByRole('textbox', { name: 'Hype status URL' })).toHaveValue(
 			'http://localhost:5173/overlay/00000000-0000-4000-8000-000000000001/panel/hype'
 		);
-		expect(screen.getByRole('textbox', { name: 'Audience sentiment URL' })).toBeInTheDocument();
+		expect(
+			screen.queryByRole('textbox', { name: 'Audience sentiment URL' })
+		).not.toBeInTheDocument();
 		expect(screen.getByRole('textbox', { name: 'Suggested action URL' })).toBeInTheDocument();
 		expect(screen.getByRole('textbox', { name: 'Exclusive drop URL' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: /Copy Hype status URL/i })).toBeInTheDocument();

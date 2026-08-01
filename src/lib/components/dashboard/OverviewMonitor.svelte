@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import AudienceSentimentCard from './AudienceSentimentCard.svelte';
 	import DashboardPageShell from './DashboardPageShell.svelte';
 	import GlancePet from './GlancePet.svelte';
 	import HypeStateScrubber from './HypeStateScrubber.svelte';
@@ -36,7 +35,6 @@
 		</div>
 		<div class="overview-split">
 			<div class="overview-split-stack">
-				<AudienceSentimentCard {hypeState} />
 				<SuggestedActionCard {hypeState} />
 				<HypeRewardDropCard {hypeState} />
 			</div>

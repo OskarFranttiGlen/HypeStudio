@@ -4,26 +4,20 @@ import { OVERLAY_PANELS, buildOverlayPanelUrl, isOverlayPanelId, overlayPanelMet
 describe('overlay panel', () => {
 	it('accepts known panel ids only', () => {
 		expect(isOverlayPanelId('hype')).toBe(true);
-		expect(isOverlayPanelId('sentiment')).toBe(true);
 		expect(isOverlayPanelId('action')).toBe(true);
 		expect(isOverlayPanelId('drop')).toBe(true);
+		expect(isOverlayPanelId('sentiment')).toBe(false);
 		expect(isOverlayPanelId('pet')).toBe(false);
 		expect(isOverlayPanelId('')).toBe(false);
 	});
 
-	it('lists four embeddable Overview panels with OBS sizes', () => {
-		expect(OVERLAY_PANELS.map((panel) => panel.id)).toEqual([
-			'hype',
-			'sentiment',
-			'action',
-			'drop'
-		]);
+	it('lists three embeddable Overview panels with OBS sizes', () => {
+		expect(OVERLAY_PANELS.map((panel) => panel.id)).toEqual(['hype', 'action', 'drop']);
 		expect(overlayPanelMeta('hype').label).toMatch(/Hype status/i);
 		for (const panel of OVERLAY_PANELS) {
 			expect(panel.size.width).toBeGreaterThanOrEqual(360);
 			expect(panel.size.height).toBeGreaterThanOrEqual(180);
 		}
-		// Action card is insight + three rows — needs room for root padding.
 		expect(overlayPanelMeta('action').size.height).toBeGreaterThanOrEqual(260);
 		expect(overlayPanelMeta('drop').size.height).toBeGreaterThanOrEqual(300);
 	});

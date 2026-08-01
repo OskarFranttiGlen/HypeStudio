@@ -1,6 +1,6 @@
 /** Individual OBS browser-source panels (Overview cards). */
 
-export const OVERLAY_PANEL_IDS = ['hype', 'sentiment', 'action', 'drop'] as const;
+export const OVERLAY_PANEL_IDS = ['hype', 'action', 'drop'] as const;
 
 export type OverlayPanelId = (typeof OVERLAY_PANEL_IDS)[number];
 
@@ -18,12 +18,6 @@ export const OVERLAY_PANELS: readonly OverlayPanelMeta[] = [
 		label: 'Hype status',
 		detail: 'Score, state, sparkline, and meter.',
 		size: { width: 480, height: 280 }
-	},
-	{
-		id: 'sentiment',
-		label: 'Audience sentiment',
-		detail: 'Sentiment snapshot for the current hype band.',
-		size: { width: 420, height: 220 }
 	},
 	{
 		id: 'action',

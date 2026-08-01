@@ -1,5 +1,4 @@
 <script lang="ts">
-	import AudienceSentimentCard from '$lib/components/dashboard/AudienceSentimentCard.svelte';
 	import HypeRewardDropCard from '$lib/components/dashboard/HypeRewardDropCard.svelte';
 	import HypeStatusCard from '$lib/components/dashboard/HypeStatusCard.svelte';
 	import SuggestedActionCard from '$lib/components/dashboard/SuggestedActionCard.svelte';
@@ -77,8 +76,6 @@
 <main class="overlay-panel-root" data-panel={panel}>
 	{#if panel === 'hype'}
 		<HypeStatusCard score={hypeScore} {hypeState} {levels} />
-	{:else if panel === 'sentiment'}
-		<AudienceSentimentCard {hypeState} />
 	{:else if panel === 'action'}
 		<SuggestedActionCard {hypeState} />
 	{:else}
