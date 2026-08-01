@@ -1,8 +1,14 @@
 <script lang="ts">
 	import HypeStateIcon from './HypeStateIcon.svelte';
-	import { currentHypeState, studio } from './studio-store.svelte';
+	import HypeStateScrubber from './HypeStateScrubber.svelte';
+	import { resolvePetState } from './studio-config';
+	import { studio } from './studio-store.svelte';
 
-	const state = $derived(currentHypeState());
+	const state = $derived(
+		studio.liveHypeState && !studio.previewScrub
+			? studio.liveHypeState
+			: resolvePetState(studio.sessionScore, studio.sessionVibe, studio.config.levels)
+	);
 	const level = $derived(studio.config.levels[state]);
 	const maxScore = $derived(studio.config.levels.feral.minScore);
 	const fillPct = $derived(Math.min(100, (studio.sessionScore / maxScore) * 100));
@@ -32,4 +38,5 @@
 	>
 		<span style="width: {fillPct}%"></span>
 	</div>
+	<HypeStateScrubber />
 </section>

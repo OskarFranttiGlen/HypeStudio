@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	applyDecayThresholds,
+	applyLiveHypeFromPoll,
+	beginPreviewScrub,
 	clearPetUpload,
 	currentHypeState,
+	endPreviewScrub,
 	flashSaved,
 	hydrateStudioConfig,
 	patchConfig,
@@ -210,13 +213,19 @@ describe('studio store', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('blocks local score scrub while a live session is active', () => {
+	it('blocks local score scrub while live unless preview scrub is active', () => {
 		setHasLiveSession(true);
 		setSessionScore(120);
 		expect(studio.sessionScore).toBe(0);
-		setHasLiveSession(false);
+		beginPreviewScrub();
 		setSessionScore(120);
 		expect(studio.sessionScore).toBe(120);
+		expect(studio.previewScrub).toBe(true);
+		applyLiveHypeFromPoll('idle', 0);
+		expect(studio.sessionScore).toBe(120);
+		endPreviewScrub();
+		applyLiveHypeFromPoll('active', 20);
+		expect(studio.sessionScore).toBe(20);
 	});
 
 	it('resetConfig restores defaults and flashes message', () => {

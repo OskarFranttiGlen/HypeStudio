@@ -17,20 +17,23 @@ export const studio = $state({
 	sessionScore: 0,
 	sessionVibe: null as ChatSentiment | null,
 	liveHypeState: null as HypeState | null,
-	/** True while an active Kick session is running — disables local score scrub preview. */
+	/** True while an active Kick session is running. */
 	hasLiveSession: false,
+	/** Local scrub holds the dashboard pet; poll must not stomp until Follow live. */
+	previewScrub: false,
 	saveMessage: '' as string,
 	levelErrors: [] as string[],
 	configEpoch: 0
 });
 
 export function currentHypeState(): HypeState {
-	if (studio.liveHypeState) return studio.liveHypeState;
+	if (studio.liveHypeState && !studio.previewScrub) return studio.liveHypeState;
 	return resolvePetState(studio.sessionScore, studio.sessionVibe, studio.config.levels);
 }
 
 /** Apply overlay poll / DB-driven hype into the reactive studio store. */
 export function applyLiveHypeFromPoll(state: HypeState, score: number): void {
+	if (studio.previewScrub) return;
 	studio.sessionScore = Math.max(0, score);
 	studio.liveHypeState = state;
 	studio.sessionVibe = null;
@@ -38,6 +41,17 @@ export function applyLiveHypeFromPoll(state: HypeState, score: number): void {
 
 export function setHasLiveSession(live: boolean): void {
 	studio.hasLiveSession = live;
+}
+
+/** Hold local preview so dashboard scrubbing is not overwritten by the poll. */
+export function beginPreviewScrub(): void {
+	studio.previewScrub = true;
+	studio.liveHypeState = null;
+}
+
+/** Resume following polled live hype on the dashboard. */
+export function endPreviewScrub(): void {
+	studio.previewScrub = false;
 }
 
 /** Apply threshold changes from the overlay poll so dashboard pet matches OBS. */
@@ -50,17 +64,17 @@ export function applyDecayThresholds(thresholds: { t1: number; t2: number; t3: n
 }
 
 export function setSessionScore(score: number): void {
-	if (studio.hasLiveSession) return;
+	if (studio.hasLiveSession && !studio.previewScrub) return;
 	studio.liveHypeState = null;
 	studio.sessionScore = Math.max(0, score);
-	publishCurrentOverlay();
+	if (!studio.hasLiveSession) publishCurrentOverlay();
 }
 
 export function setSessionVibe(vibe: ChatSentiment | null): void {
-	if (studio.hasLiveSession) return;
+	if (studio.hasLiveSession && !studio.previewScrub) return;
 	studio.liveHypeState = null;
 	studio.sessionVibe = vibe;
-	publishCurrentOverlay();
+	if (!studio.hasLiveSession) publishCurrentOverlay();
 }
 
 let overlayOwnerId: string | null = null;
@@ -182,6 +196,7 @@ export function resetConfig(): void {
 	studio.sessionVibe = null;
 	studio.liveHypeState = null;
 	studio.hasLiveSession = false;
+	studio.previewScrub = false;
 	studio.levelErrors = [];
 	studio.configEpoch += 1;
 	studio.saveMessage = 'Reset to defaults';
