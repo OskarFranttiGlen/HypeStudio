@@ -14,6 +14,9 @@ describe('OverviewMonitor', () => {
 		expect(screen.getByRole('heading', { name: /quiet|first-time|new/i })).toBeVisible();
 		expect(screen.getByText(/Suggested action/i)).toBeVisible();
 		expect(screen.getByRole('list', { name: /suggested actions/i })).toBeVisible();
+		expect(screen.getByText('Welcome a first-time chatter')).toBeVisible();
+		expect(screen.getByText('Introduce yourself')).toBeVisible();
+		expect(screen.getByText('Recap the stream')).toBeVisible();
 		expect(screen.getByRole('heading', { name: /Unlocks at Hyped/i })).toBeVisible();
 		expect(screen.getByText(/Exclusive drop/i)).toBeVisible();
 		expect(screen.getByRole('heading', { name: /Simulated chat/i })).toBeVisible();

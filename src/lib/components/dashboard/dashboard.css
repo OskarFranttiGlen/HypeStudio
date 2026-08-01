@@ -1608,13 +1608,28 @@
 	height: 100%;
 }
 .dash-page--glance .suggested-action {
-	padding: 0.65rem 0.8rem;
-	min-height: 0;
+	padding: 0.55rem 0.75rem;
+	height: auto;
+	overflow: visible;
+}
+.dash-page--glance .suggested-action-hint {
+	display: none;
+}
+.dash-page--glance .suggested-action h2 {
+	font-size: 0.8rem;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
 	overflow: hidden;
 }
 .dash-page--glance .suggested-action-list {
-	min-height: 0;
-	overflow: hidden;
+	overflow: visible;
+}
+.dash-page--glance .suggested-action-item {
+	padding: 0.28rem 0.4rem;
+}
+.dash-page--glance .suggested-action-item-copy span {
+	display: none;
 }
 .overview-split {
 	display: grid;
@@ -1633,11 +1648,11 @@
 	overflow: hidden;
 }
 .overview-split-stack > .suggested-action {
-	flex: 1 1 auto;
-	min-height: 0;
+	flex: 0 0 auto;
 }
 .overview-split-stack > .hype-reward-drop {
 	flex: 0 0 auto;
+	margin-top: auto;
 }
 .overview-mini-chat {
 	min-height: 0;
