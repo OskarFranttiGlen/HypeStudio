@@ -32,11 +32,24 @@ describe('HypeStatusCard', () => {
 	it('updates sparkline samples when score changes', async () => {
 		render(HypeStatusCard);
 		const graph = screen.getByRole('img', { name: /Activity over time/i });
-		const before = graph.querySelector('polyline')?.getAttribute('points') ?? '';
+		const before = graph.querySelector('.activity-spark__line')?.getAttribute('d') ?? '';
 		setSessionScore(80);
 		await vi.waitFor(() => {
-			const after = graph.querySelector('polyline')?.getAttribute('points') ?? '';
+			const after = graph.querySelector('.activity-spark__line')?.getAttribute('d') ?? '';
 			expect(after).not.toBe(before);
 		});
+	});
+
+	it('renders from explicit OBS panel props without the studio store score', () => {
+		render(HypeStatusCard, {
+			props: {
+				score: 72,
+				hypeState: 'hyped',
+				levels: createDefaultConfig().levels
+			}
+		});
+
+		expect(screen.getByRole('heading', { level: 3, name: 'Hyped' })).toBeInTheDocument();
+		expect(screen.getByText('72')).toBeInTheDocument();
 	});
 });

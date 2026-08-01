@@ -1,17 +1,29 @@
 <script lang="ts">
 	import ActivitySparkline from './ActivitySparkline.svelte';
 	import HypeStateIcon from './HypeStateIcon.svelte';
-	import { resolvePetState } from './studio-config';
+	import { resolvePetState, type HypeState, type StudioConfig } from './studio-config';
 	import { studio } from './studio-store.svelte';
 
+	interface Props {
+		/** When set (OBS panel), bypass studio store for score/state. */
+		score?: number;
+		hypeState?: HypeState;
+		levels?: StudioConfig['levels'];
+	}
+
+	let { score, hypeState, levels }: Props = $props();
+
+	const resolvedLevels = $derived(levels ?? studio.config.levels);
+	const resolvedScore = $derived(score ?? studio.sessionScore);
 	const state = $derived(
-		studio.liveHypeState && !studio.previewScrub
-			? studio.liveHypeState
-			: resolvePetState(studio.sessionScore, studio.sessionVibe, studio.config.levels)
+		hypeState ??
+			(studio.liveHypeState && !studio.previewScrub
+				? studio.liveHypeState
+				: resolvePetState(studio.sessionScore, studio.sessionVibe, resolvedLevels))
 	);
-	const level = $derived(studio.config.levels[state]);
-	const maxScore = $derived(studio.config.levels.feral.minScore);
-	const fillPct = $derived(Math.min(100, (studio.sessionScore / maxScore) * 100));
+	const level = $derived(resolvedLevels[state]);
+	const maxScore = $derived(resolvedLevels.feral.minScore);
+	const fillPct = $derived(Math.min(100, (resolvedScore / maxScore) * 100));
 </script>
 
 <section class="dash-card hype-status-card">
@@ -25,15 +37,15 @@
 			</div>
 		</div>
 		<div class="hype-score">
-			<strong>{studio.sessionScore}</strong>
+			<strong>{resolvedScore}</strong>
 			<span class="dash-muted">score</span>
 		</div>
 	</div>
-	<ActivitySparkline score={studio.sessionScore} levels={studio.config.levels} />
+	<ActivitySparkline score={resolvedScore} levels={resolvedLevels} />
 	<div
 		class="hype-meter"
 		role="meter"
-		aria-valuenow={studio.sessionScore}
+		aria-valuenow={resolvedScore}
 		aria-valuemin={0}
 		aria-valuemax={maxScore}
 	>

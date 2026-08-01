@@ -413,6 +413,27 @@
 .clip-btn:hover {
 	filter: brightness(1.08);
 }
+.obs-panel-list {
+	list-style: none;
+	margin: 0.85rem 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+}
+.obs-panel-row {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+}
+.obs-panel-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+}
+.obs-panel-meta strong {
+	font-size: 0.9rem;
+}
 .obs-checklist {
 	list-style: none;
 	margin: 0.75rem 0 0;
