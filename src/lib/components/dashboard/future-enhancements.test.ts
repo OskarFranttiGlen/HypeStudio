@@ -11,8 +11,6 @@ describe('future-enhancements', () => {
 		const ids = FUTURE_ENHANCEMENTS.map((item) => item.id);
 		expect(ids).toEqual([
 			'interactive-engagement',
-			'richer-states',
-			'pet-embellishment',
 			'pets-vs-meters',
 			'browse-hype-outlines',
 			'streamer-battles',
@@ -30,7 +28,7 @@ describe('future-enhancements', () => {
 	it('attaches compact concept mocks where a screenshot is not used', () => {
 		const withMock = FUTURE_ENHANCEMENTS.filter((item) => item.mock);
 		const withImage = FUTURE_ENHANCEMENTS.filter((item) => item.imageSrc);
-		expect(withMock.length).toBeGreaterThanOrEqual(5);
+		expect(withMock.length).toBeGreaterThanOrEqual(3);
 		expect(withImage).toHaveLength(1);
 		expect(FUTURE_ENHANCEMENTS.every((item) => item.mock || item.imageSrc)).toBe(true);
 	});

@@ -6,9 +6,10 @@
 	interface Props {
 		hypeState: HypeState;
 		messages: DemoChatLine[];
+		title?: string;
 	}
 
-	let { hypeState, messages }: Props = $props();
+	let { hypeState, messages, title = 'Demo chat' }: Props = $props();
 
 	function scrollToLatest(count: number): Attachment<HTMLUListElement> {
 		return (node) => {
@@ -22,7 +23,7 @@
 
 <section class="demo-chat" aria-labelledby="demo-chat-title">
 	<div class="demo-chat-head">
-		<h2 id="demo-chat-title">Demo chat</h2>
+		<h2 id="demo-chat-title">{title}</h2>
 		<span class="dash-muted">{hypeState}</span>
 	</div>
 	<ul class="demo-chat-list" aria-live="polite" {@attach scrollToLatest(messages.length)}>

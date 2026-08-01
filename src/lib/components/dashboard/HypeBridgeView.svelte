@@ -1,18 +1,14 @@
 <script lang="ts">
+	import WildcardLightDemo from './WildcardLightDemo.svelte';
 	import {
 		WILDCARD_COLLAB_VIDEO_SRC,
-		WILDCARD_PITCH_LEAD,
 		WILDCARD_PITCH_PILLARS,
 		WILDCARD_PITCH_VISUALS
 	} from './wildcard-pitch';
 </script>
 
 <div class="bridge-layout wildcard-pitch">
-	<section class="dash-card wildcard-pitch-hero" aria-labelledby="wildcard-pitch-title">
-		<p class="dash-eyebrow">60-second pitch</p>
-		<h2 id="wildcard-pitch-title">Hype that leaves the screen</h2>
-		<p class="wildcard-pitch-lead">{WILDCARD_PITCH_LEAD}</p>
-
+	<section class="dash-card wildcard-pitch-hero" aria-label="Wildcard pitch details">
 		<ul class="wildcard-visuals">
 			{#each WILDCARD_PITCH_VISUALS as visual (visual.id)}
 				<li class="wildcard-visual">
@@ -34,6 +30,8 @@
 			{/each}
 		</ul>
 	</section>
+
+	<WildcardLightDemo />
 
 	<section class="dash-card bridge-collab" aria-labelledby="wildcard-collab-title">
 		<h2 id="wildcard-collab-title">Proof of collaboration</h2>

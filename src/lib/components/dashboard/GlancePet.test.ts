@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createDefaultConfig } from './studio-config';
 import { beginPreviewScrub, setSessionScore, studio } from './studio-store.svelte';
@@ -13,36 +14,39 @@ describe('GlancePet', () => {
 		studio.sessionVibe = null;
 	});
 
-	it('shows the pet name tag above the sprite', () => {
+	it('starts as a who’s-that mystery and keeps the card when hidden', () => {
+		render(GlancePet);
+
+		expect(screen.getByLabelText(/Who’s that pet/i)).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /Reveal pet/i })).toBeInTheDocument();
+		expect(screen.getByText('???')).toBeVisible();
+		expect(screen.queryByRole('img', { name: /pet animation/i })).not.toBeInTheDocument();
+	});
+
+	it('pops the pet in when the mystery is clicked, and can hide again', async () => {
+		const user = userEvent.setup();
 		studio.config.petName = 'Pip';
 		studio.config.overlay.hypeBar = true;
 		render(GlancePet);
 
+		await user.click(screen.getByRole('button', { name: /Reveal pet/i }));
 		expect(screen.getByText('Pip')).toBeVisible();
 		expect(screen.getByLabelText(/Overlay pet/i)).toBeInTheDocument();
+		expect(screen.getByRole('img', { name: /pet animation/i })).toBeVisible();
 		expect(screen.getByRole('meter', { name: 'Hype level' })).toBeInTheDocument();
-		expect(screen.getByText('HYPED')).toBeVisible();
+
+		await user.click(screen.getByRole('button', { name: /Hide pet/i }));
+		expect(screen.getByRole('button', { name: /Reveal pet/i })).toBeInTheDocument();
+		expect(screen.getByLabelText(/Who’s that pet/i)).toBeInTheDocument();
+		expect(screen.queryByRole('img', { name: /pet animation/i })).not.toBeInTheDocument();
 	});
 
-	it('renders the 8-bit hype bar under the pet when enabled', () => {
-		studio.config.overlay.hypeBar = true;
-		render(GlancePet);
-
-		expect(screen.getByLabelText(/Overlay pet/i)).toBeInTheDocument();
-		expect(screen.getByRole('meter', { name: 'Hype level' })).toBeInTheDocument();
-		expect(screen.getByText('HYPED')).toBeVisible();
-	});
-
-	it('hides the hype bar when the studio setting is off', () => {
+	it('swaps the pet sprite when preview scrub changes state after reveal', async () => {
+		const user = userEvent.setup();
 		studio.config.overlay.hypeBar = false;
 		render(GlancePet);
+		await user.click(screen.getByRole('button', { name: /Reveal pet/i }));
 
-		expect(screen.queryByRole('meter', { name: 'Hype level' })).not.toBeInTheDocument();
-	});
-
-	it('swaps the pet sprite when preview scrub changes state', () => {
-		studio.config.overlay.hypeBar = false;
-		render(GlancePet);
 		expect(screen.getByLabelText(/Overlay pet Hyped/i)).toBeInTheDocument();
 		expect(screen.getByAltText(/Hyped pet animation/i)).toHaveAttribute('src', '/pets/hyped.webp');
 

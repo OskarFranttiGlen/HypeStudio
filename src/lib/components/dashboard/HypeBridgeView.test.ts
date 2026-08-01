@@ -6,11 +6,11 @@ describe('HypeBridgeView', () => {
 	it('pitches Wildcard with idea pillars and collab proof at the end', () => {
 		render(HypeBridgeView);
 
-		expect(
-			screen.getByRole('heading', { name: /Hype that leaves the screen/i })
-		).toBeInTheDocument();
-		expect(screen.getByText(/Chat goes feral/i)).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: /Hype that leaves the screen/i })).toBeNull();
+		expect(screen.queryByText(/60-second pitch/i)).toBeNull();
 		expect(screen.getByRole('heading', { name: /Color-reactive lights/i })).toBeInTheDocument();
+		expect(screen.getByLabelText(/Lights and pet demo/i)).toBeInTheDocument();
+		expect(screen.getByLabelText(/Streamer reacting to smart lights/i)).toBeInTheDocument();
 		expect(screen.getByRole('heading', { name: /Google Home/i })).toBeInTheDocument();
 		expect(screen.getByRole('heading', { name: /^Alexa$/i })).toBeInTheDocument();
 		expect(

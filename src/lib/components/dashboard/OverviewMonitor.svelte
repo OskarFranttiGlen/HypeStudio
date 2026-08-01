@@ -6,6 +6,7 @@
 	import GlancePet from './GlancePet.svelte';
 	import HypeStateScrubber from './HypeStateScrubber.svelte';
 	import HypeStatusCard from './HypeStatusCard.svelte';
+	import OverviewMiniChat from './OverviewMiniChat.svelte';
 	import SuggestedActionCard from './SuggestedActionCard.svelte';
 	import { resolvePetState } from './studio-config';
 	import { studio } from './studio-store.svelte';
@@ -32,8 +33,13 @@
 			<HypeStatusCard />
 			<GlancePet />
 		</div>
-		<AudienceSentimentCard {hypeState} />
-		<SuggestedActionCard {hypeState} />
+		<div class="overview-split">
+			<div class="overview-split-stack">
+				<AudienceSentimentCard {hypeState} />
+				<SuggestedActionCard {hypeState} />
+			</div>
+			<OverviewMiniChat {hypeState} />
+		</div>
 	</div>
 	<HypeStateScrubber />
 </DashboardPageShell>

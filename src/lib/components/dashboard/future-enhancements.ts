@@ -1,15 +1,7 @@
 /** Planned product ideas shown on the Future enhancements dashboard tab. */
 
 import type { Component } from 'svelte';
-import {
-	Gauge,
-	Gift,
-	ScanSearch,
-	SlidersHorizontal,
-	Sparkles,
-	Swords,
-	Upload
-} from '@lucide/svelte';
+import { Gauge, Gift, ScanSearch, SlidersHorizontal, Swords } from '@lucide/svelte';
 
 type EnhancementIcon = Component<{
 	size?: number;
@@ -18,8 +10,7 @@ type EnhancementIcon = Component<{
 	'aria-hidden'?: boolean | 'true';
 }>;
 
-export type FutureEnhancementMockId =
-	'interactive' | 'states' | 'upload' | 'avatars-meters' | 'battles' | 'custom';
+export type FutureEnhancementMockId = 'interactive' | 'avatars-meters' | 'battles' | 'custom';
 
 export interface FutureEnhancement {
 	id: string;
@@ -46,22 +37,6 @@ export const FUTURE_ENHANCEMENTS: readonly FutureEnhancement[] = [
 			'Let the pet be poked, fed, and hyped by real Kick interactions — kicks, subs, gifts, tips, and raids — so paid engagement shows up as visible reactions on stream, not just a score tick.',
 		Icon: Gift,
 		mock: 'interactive'
-	},
-	{
-		id: 'richer-states',
-		title: 'Richer pet states',
-		summary:
-			'Expand beyond Idle / Active / Hyped / Feral into more expressive beats driven by chat energy and viewership spikes, so the companion has a clearer emotional arc during a session.',
-		Icon: Sparkles,
-		mock: 'states'
-	},
-	{
-		id: 'pet-embellishment',
-		title: 'Custom uploads & upgradeable premades',
-		summary:
-			'Embellish pets two ways: upload your own art, or start from premade looks that can be upgraded over time as the streamer’s community grows.',
-		Icon: Upload,
-		mock: 'upload'
 	},
 	{
 		id: 'pets-vs-meters',

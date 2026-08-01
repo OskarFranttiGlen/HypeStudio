@@ -14,26 +14,11 @@
 		<div class="fe-mock-chips" aria-hidden="true">
 			<span>Kick</span><span>Sub</span><span>Gift</span><span>Raid</span>
 		</div>
-	{:else if kind === 'states'}
-		<div class="fe-mock-states" aria-hidden="true">
-			<span data-tone="idle">Idle</span>
-			<span data-tone="active">Active</span>
-			<span data-tone="hyped">Hyped</span>
-			<span data-tone="feral">Feral</span>
-			<span data-tone="extra">+more</span>
-		</div>
-	{:else if kind === 'upload'}
-		<div class="fe-mock-split" aria-hidden="true">
-			<div class="fe-mock-panel"><strong>Upload</strong><span>Custom art</span></div>
-			<div class="fe-mock-panel fe-mock-panel--glow">
-				<strong>Premade</strong><span>Lv 1 → 3</span>
-			</div>
-		</div>
 	{:else if kind === 'avatars-meters'}
 		<div class="fe-mock-split" aria-hidden="true">
 			<div class="fe-mock-panel">
-				<div class="fe-mock-pet fe-mock-pet--sm"></div>
-				<span>Avatar</span>
+				<img class="fe-mock-pip" src="/pets/idle.webp" alt="" />
+				<span>Pip</span>
 			</div>
 			<div class="fe-mock-panel">
 				<div class="fe-mock-meter"><i></i></div>
